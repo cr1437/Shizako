@@ -16,12 +16,19 @@ def fdroidBuild = project.hasProperty('fdroid')
 
 android {
     namespace 'moe.shizuku.manager'
+    sourceSets {
+        main {
+            // F-Droid 变体不仅隐藏入口，还必须把专有 AI 服务预设和第三方 APK
+            // 下载地址从编译输入中排除，避免 R8 后仍留下可被扫描到的网络端点。
+            java.srcDirs += (fdroidBuild ? 'src/fdroid/java' : 'src/github/java')
+        }
+    }
     defaultConfig {
         applicationId "com.churan.shizako"
         versionCode rootProject.ext.versionCode
         // F-Droid 版（-Pfdroid）：版本名带 -f 后缀，一眼区分两个变体。
-        //   GitHub 版：./gradlew :manager:assembleRelease          → zako3.13
-        //   F-Droid 版：./gradlew :manager:assembleRelease -Pfdroid → zako3.13-f
+        //   GitHub 版：./gradlew :manager:assembleRelease          → zako4
+        //   F-Droid 版：./gradlew :manager:assembleRelease -Pfdroid → zako4-f
         // 用构建属性而不是 productFlavors：flavor 会把产物路径改成 apk/<flavor>/release/，
         // 影响现有发版脚本与官网下载链接；这里保持路径不变。
         versionName rootProject.ext.versionName + (fdroidBuild ? '-f' : '')

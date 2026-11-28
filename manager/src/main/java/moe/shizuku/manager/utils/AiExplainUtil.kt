@@ -50,57 +50,10 @@ object AiExplainUtil {
         val hint: String = "",
     )
 
-    val PROVIDERS: List<AiProvider> = listOf(
-        AiProvider(
-            "gemini", "Google Gemini", Protocol.GEMINI,
-            "https://generativelanguage.googleapis.com/v1beta",
-            "gemini-2.5-flash",
-            "aistudio.google.com/apikey",
-        ),
-        AiProvider(
-            "openai", "OpenAI", Protocol.OPENAI,
-            "https://api.openai.com/v1", "gpt-4o-mini",
-            "platform.openai.com/api-keys",
-        ),
-        AiProvider(
-            "deepseek", "DeepSeek", Protocol.OPENAI,
-            "https://api.deepseek.com/v1", "deepseek-chat",
-            "platform.deepseek.com",
-        ),
-        AiProvider(
-            "moonshot", "Moonshot (Kimi)", Protocol.OPENAI,
-            "https://api.moonshot.cn/v1", "moonshot-v1-8k",
-            "platform.moonshot.cn",
-        ),
-        AiProvider(
-            "zhipu", "智谱 GLM", Protocol.OPENAI,
-            "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash",
-            "open.bigmodel.cn",
-        ),
-        AiProvider(
-            "dashscope", "通义千问 (DashScope)", Protocol.OPENAI,
-            "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus",
-            "dashscope.console.aliyun.com",
-        ),
-        AiProvider(
-            "openrouter", "OpenRouter", Protocol.OPENAI,
-            "https://openrouter.ai/api/v1", "openai/gpt-4o-mini",
-            "openrouter.ai/keys",
-        ),
-        AiProvider(
-            "siliconflow", "SiliconFlow 硅基流动", Protocol.OPENAI,
-            "https://api.siliconflow.cn/v1", "Qwen/Qwen2.5-7B-Instruct",
-            "cloud.siliconflow.cn",
-        ),
-        AiProvider(
-            "custom", "自定义 (OpenAI 兼容)", Protocol.OPENAI,
-            "", "",
-            "填 base URL（例如 http://192.168.1.2:8000/v1）+ 模型名",
-        ),
-    )
+    val PROVIDERS: List<AiProvider> get() = AiProviderPresets.PROVIDERS
 
     /** 老版本的默认模型，保留给「没设过 provider」的升级用户 */
-    const val DEFAULT_MODEL = "gemini-2.5-flash"
+    val DEFAULT_MODEL: String get() = AiProviderPresets.DEFAULT_MODEL
 
     // ---------------- 偏好 key ----------------
 

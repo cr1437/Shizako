@@ -1416,7 +1416,7 @@ internal fun ModulePolicyPage(
             checked = ModuleSettings.isReCommandEnabled(),
             onChange = { ModuleSettings.setReCommandEnabled(it); recompose() },
         )
-        if (ModuleSettings.isAiCheckerEnabled()) {
+        if (FdroidBuild.allowAiExplain && ModuleSettings.isAiCheckerEnabled()) {
             SettingSwitchRow(
                 palette = palette,
                 title = stringResource(R.string.module_ai_checker),

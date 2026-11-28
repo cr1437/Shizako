@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import moe.shizuku.manager.R
+import moe.shizuku.manager.fdroid.FdroidBuild
 import moe.shizuku.manager.ui.hint.HintCard
 import moe.shizuku.manager.ui.hint.HintNote
 import moe.shizuku.manager.ui.hint.HintPage
@@ -54,7 +55,7 @@ import moe.shizuku.manager.ui.hint.itemEntrance
  *
  * 只做三件事，别的都不做：
  * 1. 列出常用支持应用（名单在 [RecommendedApps]）；
- * 2. 「下载」用**系统浏览器**打开官方页面 —— Shizako 不内置、也不代下别人的安装包；
+ * 2. 「下载」交给宿主下载器；F-Droid 版整页短路，不提供第三方 APK 下载；
  * 3. 显示是否已安装，装了再给一个「打开」。
  *
  * 没有「注入」：授权由应用自己在运行时向 Shizako 申请，这里不碰权限。
@@ -71,6 +72,9 @@ fun AppsDownloadScreen(
     onCollapsedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // F-Droid 版不提供第三方 APK 下载器；内部导航误跳到这里时也不渲染镜像说明。
+    if (!FdroidBuild.allowOneClickInject) return
+
     HintPage(
         listState = listState,
         onCollapsedChange = onCollapsedChange,

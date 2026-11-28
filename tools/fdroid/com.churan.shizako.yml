@@ -16,9 +16,9 @@ RepoType: git
 Repo: https://github.com/cr1437/Shizako.git
 
 Builds:
-  - versionName: zako3.17
-    versionCode: 317
-    commit: 41979314eda0303fc49c8f9519bc6993a9775455
+  - versionName: zako4
+    versionCode: 400
+    commit: c42e51c985069ed26e5c1cab9fdf1fe95bfc2d2b
     subdir: manager
     gradle:
       - yes
@@ -45,15 +45,16 @@ MaintainerNotes: |
 
   The variant switch is the in-repo Gradle property `-Pfdroid`, passed via `gradleprops`.
   It makes versionName carry a `-f` suffix (versionCode is unchanged), turns off the
-  in-app updater and update checks, removes the one-click third-party APK installation
-  and the AI explain feature, stops building and packaging the compatibility placeholder
+  in-app updater and update checks, removes the recommended-app downloader and the AI
+  explain feature, stops building and packaging the compatibility placeholder
   package (the `stub` module is not included, so no APK using the upstream application
   id is produced), declares only our own provider authority, switches the Gradle and
   Maven repositories to the official ones, and drops the `REQUEST_INSTALL_PACKAGES`
-  declaration. Nothing in this variant uses that permission: there is no
-  `PackageInstaller` session and no `ACTION_INSTALL_PACKAGE` in the sources, and the
-  updater hands the downloaded APK to the system installer with `ACTION_VIEW` (the
-  permission is needed by the app that performs the install, not by the caller). It is
+  declaration. The zako4 installer remains available for explicit user action: it
+  accepts local documents selected by the user, or by an external caller whose UID and
+  signing certificate the user has explicitly trusted (untrusted callers require a
+  confirmation). It never downloads APKs, does not update Shizako, and privileged
+  installs run only after the user has activated the Shizuku service. The permission is
   dropped by a `tools:node="remove"` manifest overlay that is fed to the variant only
   when the property is set, through AGP's `androidComponents` - still not a product
   flavour, so no task name, APK path or variant name changes. fdroidserver's build.py
@@ -70,5 +71,5 @@ MaintainerNotes: |
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: build.gradle|versionCode = (\d+)|.|versionName = "([^"]+)"
-CurrentVersion: zako3.17
-CurrentVersionCode: 317
+CurrentVersion: zako4
+CurrentVersionCode: 400
