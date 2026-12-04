@@ -14,7 +14,7 @@ STATUS: ACCUMULATING
 - 准备发版时，将本文件的内容整理成新的根 `更新日志.md` 版本段，并用于 tag/GitHub Release 说明。
 - 新版本成功推送和发布后，把本文件重置为这份空白模板，再开始下一代版本。
 
-当前目标版本：zako4.01
+当前目标版本：待定
 
 ## 新功能
 
@@ -23,13 +23,6 @@ STATUS: ACCUMULATING
 ## 修复
 
 <!-- 这里只写会进入发行说明的用户可见修复。 -->
-
-- 普通「设备管理员」状态现在会被单独识别：激活页与 Dhizuku 应用页都会显示关闭入口，确认后可直接撤销，无需 ADB；Device Owner 仍使用独立的「取消设备所有者」流程。
-- 修复开机后尚未解锁时 Dhizuku Provider 访问凭据加密存储导致的进程崩溃，root 开机自启不再受影响；Dhizuku 特权在解锁后恢复可用。
-- 修复应用已有 Shizuku 授权时切换到 Dhizuku 却不显示 Dhizuku 授权页的问题；两种模式现在分别授权，Dhizuku 权限可在「Dhizuku 应用」页独立管理。
-- 修复部分 Android 16 ROM 无法授予可选写入安全设置权限时管理器 attach 中断的问题，依赖 `bindUserService` 的第三方应用不再一直停在连接中。
-- 修复 root 模式下重启 Shizako 服务后已授权应用丢失授权、需要逐个重新授予的问题；持久化授权会在服务启动时恢复，包括仅声明官方 Shizuku API 权限名的应用。
-- 修复玻璃材质下 Shizako 与 Dhizuku 授权弹窗背景过度透明、文字难以辨认的问题，授权提示现在显示清晰可读的玻璃底。
 
 ## 性能与功耗
 
@@ -45,8 +38,8 @@ STATUS: ACCUMULATING
 
 ## 发布前检查
 
-- 目标版本号：zako4.01 / versionCode 401
-- 构建与设备验证是否完成：Full 门禁通过，debug/release/R8 构建成功，全部 JVM 测试通过。API 31 / Android 12 AVD 已实际验证：Dhizuku Provider 在 `RUNNING_LOCKED` 时返回不可用且无 NPE，解锁后同一进程恢复 Binder；Device Owner 可移除并正确进入普通 Device Admin 分支，普通管理员撤销后系统 active admin 为空；root server 重启后持久化授权恢复；`bindUserService` 在 35 秒后仍以 root 保持连接；release/R8 APK 可安装并打开主界面与 Dhizuku 页面。授权弹窗修复另通过 Module 门禁，并在 API 31 / Android 12 AVD 以 Shizuku Demo 实际发起授权请求，确认玻璃底与文字清晰、拒绝后正常返回客户端；Dhizuku 与 Shizuku 独立授权已有 JVM 策略测试和此前 API 31 AVD 授权页证据，但本轮 Hail 重放因客户端回退行为未稳定复现；stock AVD 无法模拟 Android 16 厂商 ROM 对 `WRITE_SECURE_SETTINGS` 的可选授权拒绝，该分支仍需真机复核。
-- 根 `更新日志.md` 是否已新增同名版本段：已新增。
-- tag / Release 是否已准备：准备推送 `zako4.01` 并附带普通版与 `-f` 版 APK。
+- 目标版本号：
+- 构建与设备验证是否完成：
+- 根 `更新日志.md` 是否已新增同名版本段：
+- tag / Release 是否已准备：
 - 发布成功后是否已清空本文件：
