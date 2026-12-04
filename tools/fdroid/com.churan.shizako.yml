@@ -16,9 +16,9 @@ RepoType: git
 Repo: https://github.com/cr1437/Shizako.git
 
 Builds:
-  - versionName: zako4
-    versionCode: 400
-    commit: c42e51c985069ed26e5c1cab9fdf1fe95bfc2d2b
+  - versionName: zako4.01
+    versionCode: 401
+    commit: 4841ad14455a4b8593d97ba4e53e9bc6c9ae8a17
     subdir: manager
     gradle:
       - yes
@@ -50,7 +50,7 @@ MaintainerNotes: |
   package (the `stub` module is not included, so no APK using the upstream application
   id is produced), declares only our own provider authority, switches the Gradle and
   Maven repositories to the official ones, and drops the `REQUEST_INSTALL_PACKAGES`
-  declaration. The zako4 installer remains available for explicit user action: it
+  declaration. The zako4.01 installer remains available for explicit user action: it
   accepts local documents selected by the user, or by an external caller whose UID and
   signing certificate the user has explicitly trusted (untrusted callers require a
   confirmation). It never downloads APKs, does not update Shizako, and privileged
@@ -71,5 +71,5 @@ MaintainerNotes: |
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: build.gradle|versionCode = (\d+)|.|versionName = "([^"]+)"
-CurrentVersion: zako4
-CurrentVersionCode: 400
+CurrentVersion: zako4.01
+CurrentVersionCode: 401
