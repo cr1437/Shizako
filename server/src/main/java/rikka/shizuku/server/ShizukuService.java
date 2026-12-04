@@ -437,7 +437,10 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             try {
                 PermissionManagerApis.grantRuntimePermission(MANAGER_APPLICATION_ID,
                         WRITE_SECURE_SETTINGS, UserHandleCompat.getUserId(callingUid));
-            } catch (RemoteException e) {
+            } catch (Throwable e) {
+                // WRITE_SECURE_SETTINGS 只是管理器部分功能的可选能力。部分 Android 16 ROM
+                // 会在这里抛 SecurityException；若它穿透到 Binder 客户端，下面的
+                // bindApplication 就不会送达，第三方 bindUserService 会永久停在连接中。
                 LOGGER.w(e, "grant WRITE_SECURE_SETTINGS");
             }
         }

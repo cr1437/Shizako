@@ -28,9 +28,17 @@ class BootCompleteReceiver : BroadcastReceiver() {
             runCatching { WatchdogService.start(context) }
         }
 
-        if (UserHandleCompat.myUserId() > 0 || Shizuku.pingBinder()) return
+        val userId = UserHandleCompat.myUserId()
+        val binderRunning = Shizuku.pingBinder()
+        val launchMode = ShizukuSettings.getLastLaunchMode()
+        Log.i(
+            AppConstants.TAG,
+            "boot action=${intent.action} user=$userId mode=$launchMode binder=$binderRunning"
+        )
 
-        when (ShizukuSettings.getLastLaunchMode()) {
+        if (userId > 0 || binderRunning) return
+
+        when (launchMode) {
             ShizukuSettings.LaunchMethod.ROOT -> ServiceStartHelper.startRoot()
             ShizukuSettings.LaunchMethod.ADB -> {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832

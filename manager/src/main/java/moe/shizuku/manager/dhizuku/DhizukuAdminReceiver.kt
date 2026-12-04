@@ -29,11 +29,18 @@ class DhizukuAdminReceiver : DeviceAdminReceiver() {
 
     override fun onEnabled(context: Context, intent: Intent) {
         super.onEnabled(context, intent)
-        Toast.makeText(context, R.string.dhizuku_device_owner_enabled, Toast.LENGTH_SHORT).show()
+        val message = if (DhizukuSettings.isDeviceOwner(context)) {
+            R.string.dhizuku_device_owner_enabled
+        } else {
+            R.string.dhizuku_device_admin_enabled
+        }
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 
     override fun onDisabled(context: Context, intent: Intent) {
         super.onDisabled(context, intent)
-        Toast.makeText(context, R.string.dhizuku_device_owner_disabled, Toast.LENGTH_SHORT).show()
+        // 停用回调发生时 Owner 身份已经消失，无法可靠反推此前类型；使用普通管理员文案，
+        // 避免从系统设置关闭普通管理员时误报「设备所有者模式已关闭」。
+        Toast.makeText(context, R.string.dhizuku_device_admin_disabled, Toast.LENGTH_SHORT).show()
     }
 }

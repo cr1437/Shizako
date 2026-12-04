@@ -30,6 +30,9 @@
     <string name="dhizuku_device_owner_desc">Required for Dhizuku mode: lets Shizako share her Device Owner privileges with authorized apps.</string>
     <string name="dhizuku_device_owner_enabled">Shizako is now the Device Owner</string>
     <string name="dhizuku_device_owner_disabled">Device Owner mode disabled</string>
+    <string name="dhizuku_device_admin_enabled">Shizako is an active Device Admin</string>
+    <string name="dhizuku_device_admin_desc">Device Owner is not active. Remove the unused Device Admin permission here if you no longer need it.</string>
+    <string name="dhizuku_device_admin_disabled">Device Admin disabled</string>
     <string name="dhizuku_manage_title">Dhizuku authorized apps</string>
     <string name="dhizuku_manage_empty">No apps authorized yet.\nApps that support Dhizuku will ask for permission on first use.</string>
     <string name="dhizuku_revoke_title">Revoke access</string>
@@ -44,6 +47,12 @@
     <string name="dhizuku_clear_owner_message">Authorized apps lose Dhizuku privileges immediately. Android only clears the policies best-effort, so some settings may linger — a factory reset is the only clean way. Shizako still has to be uninstalled separately afterwards.</string>
     <string name="dhizuku_clear_owner_success">Device Owner removed</string>
     <string name="dhizuku_clear_owner_failed">Could not remove Device Owner: %1$s</string>
+    <string name="dhizuku_clear_admin_action">Remove Device Admin</string>
+    <string name="dhizuku_clear_admin_running">Removing…</string>
+    <string name="dhizuku_clear_admin_title">Remove Device Admin?</string>
+    <string name="dhizuku_clear_admin_message">This only deactivates Shizako\'s ordinary Device Admin permission. It does not remove Device Owner.</string>
+    <string name="dhizuku_clear_admin_success">Device Admin removed</string>
+    <string name="dhizuku_clear_admin_failed">Could not remove Device Admin: %1$s</string>
     <string name="dhizuku_refresh">Refresh list</string>
     <string name="dhizuku_what_title">What is this</string>
     <string name="dhizuku_what_body">In Dhizuku mode Shizako is the Device Owner and can lend that privilege to other apps. The apps below borrowed it — tap "Revoke" to take it back; they will ask again next time.</string>

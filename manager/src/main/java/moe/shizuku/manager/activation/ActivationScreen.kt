@@ -58,6 +58,7 @@ import kotlinx.coroutines.launch
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbStarter
+import moe.shizuku.manager.dhizuku.DhizukuAdminState
 import moe.shizuku.manager.starter.ServiceStartHelper
 import moe.shizuku.manager.ui.hint.HintCard
 import moe.shizuku.manager.ui.hint.HintPage
@@ -77,18 +78,19 @@ data class ActivationUiState(
     val serviceMode: ServiceMode = ServiceMode.NOT_RUNNING,
     val dhizukuActive: Boolean = false,
     /**
-     * 设备**真实**的 Device Owner 状态（不受「Dhizuku 模式」软开关影响）。
+     * 设备**真实**的管理身份（不受「Dhizuku 模式」软开关影响）。
      *
-     * 撤销入口要认这个：开关关掉之后 [dhizukuActive] 会变 false，但 Device Owner
-     * 身份还在，必须仍然能退出（issue #12）。
+     * Owner 必须优先于普通 Device Admin，否则撤销入口会调用错的系统 API。
      */
-    val dhizukuDeviceOwner: Boolean = false,
+    val dhizukuAdminState: DhizukuAdminState = DhizukuAdminState.NONE,
     /** 设置里的「Dhizuku 模式」总开关：关掉时本页按钮要置灰（此前只有引导页做了，本页点了只弹 Toast） */
     val dhizukuModeEnabled: Boolean = true,
     val rooted: Boolean = false,
     val activatingDhizuku: Boolean = false,
     /** 正在撤销 Device Owner（issue #12 的退出路径，进行中时按钮转圈/禁用） */
     val clearingDhizuku: Boolean = false,
+    /** 正在撤销普通 Device Admin（非 Device Owner） */
+    val clearingDhizukuAdmin: Boolean = false,
     val supportsWirelessAdb: Boolean = true,
     val isMiui: Boolean = false,
     val adbCommand: String = "",
@@ -134,6 +136,8 @@ fun ActivationScreen(
     onViewDhizukuCommand: () -> Unit,
     /** 撤销 Device Owner（issue #12）：成为设备所有者后必须留一条退出路径 */
     onClearDhizukuOwner: () -> Unit,
+    /** 撤销普通 Device Admin；只在真实状态为 [DhizukuAdminState.DEVICE_ADMIN] 时可用 */
+    onClearDhizukuAdmin: () -> Unit,
     onOpenTerminal: () -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -370,7 +374,7 @@ fun ActivationScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.error,
                 )
-                if (!state.dhizukuDeviceOwner) {
+                if (state.dhizukuAdminState != DhizukuAdminState.DEVICE_OWNER) {
                     HintPrimaryButton(
                         palette = palette,
                         text = stringResource(
@@ -379,10 +383,27 @@ fun ActivationScreen(
                         ),
                         enabled = state.serviceRunning &&
                             !state.activatingDhizuku &&
+                            !state.clearingDhizukuAdmin &&
                             state.dhizukuModeEnabled,
                         onClick = onActivateDhizuku,
                     )
-                } else {
+                }
+                if (state.dhizukuAdminState == DhizukuAdminState.DEVICE_ADMIN) {
+                    Text(
+                        text = stringResource(R.string.dhizuku_device_admin_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.variant,
+                    )
+                    HintSecondaryButton(
+                        palette = palette,
+                        text = stringResource(
+                            if (state.clearingDhizukuAdmin) R.string.dhizuku_clear_admin_running
+                            else R.string.dhizuku_clear_admin_action
+                        ),
+                        enabled = !state.clearingDhizukuAdmin && !state.activatingDhizuku,
+                        onClick = onClearDhizukuAdmin,
+                    )
+                } else if (state.dhizukuAdminState == DhizukuAdminState.DEVICE_OWNER) {
                     // issue #12：设备所有者状态必须能自己退出（adb 帮不上忙）
                     HintSecondaryButton(
                         palette = palette,

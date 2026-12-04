@@ -50,7 +50,7 @@
 
     'nav.shots': 'Screenshots',
     'nav.github': 'GitHub ↗',
-    'hero.sub': 'System privileges without root.',
+    'hero.sub': 'An Android privileged manager built on the Shizuku API.',
     'st.title': 'Four ways <span class="grad">to wake her up</span>.',
     'st.sub': 'No root, no flashing.',
     'st.p': 'Use whatever you have at hand: just the phone, a cable and a computer, or an already-rooted device. Only Dhizuku changes system state — the other three last until the next reboot.',
@@ -128,7 +128,7 @@
     'c3.t': 'Coexists with official Shizuku',
     'c3.d': 'Shizako uses its own package, permission and provider authority, so both can be installed at once: whichever server is running serves the app.',
     'c4.t': 'Why the package name differs',
-    'c4.d': 'Per the upstream license a fork must not use the upstream app id, name or moe.shizuku.manager.permission.* — so this project ships com.churan.shizako and its own permission names.',
+    'c4.d': 'Shizako is an independent manager with its own app id, name and permissions. It follows the upstream license and Shizuku API ecosystem rules without claiming official identifiers.',
 
     'safe.eyebrow': 'Trust',
     'safe.title': 'How to tell an official build',
@@ -159,7 +159,7 @@
     'final.download': 'Download latest',
     'final.star': 'Star the project',
 
-    'footer.desc': 'A catgirl-mascot privileged-API assistant. Open source, free, no ads.',
+    'footer.desc': 'An Android privileged manager built on the Shizuku API. Open source, free, no ads.',
     'footer.links': 'Links',
     'footer.repo': 'GitHub repository',
     'footer.releases': 'Releases',

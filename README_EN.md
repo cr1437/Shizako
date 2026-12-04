@@ -10,7 +10,7 @@
 
 [简体中文](README.md) | **English**
 
-Shizuku-API ecosystem compatible · by [Churan](https://github.com/cr1437)
+Android privileged manager built on the Shizuku API · by [Churan](https://github.com/cr1437)
 
 <!-- All badges are self-hosted under docs/ and referenced with relative paths so they load
      reliably even where shields.io is blocked. The three changing metrics
@@ -20,7 +20,7 @@ Shizuku-API ecosystem compatible · by [Churan](https://github.com/cr1437)
 [![Downloads](docs/badge-downloads.svg)](https://github.com/cr1437/Shizako/releases)
 [![Star](docs/badge-star.svg)](https://github.com/cr1437/Shizako)
 [![Platform](docs/badge-platform.svg)](https://github.com/cr1437/Shizako/releases)
-[![Based on](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku)
+[![Uses](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku-API)
 [![License](docs/badge-license.svg)](LICENSE)
 
 [<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> Website](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> Download latest](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> Report an issue](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star her
@@ -146,7 +146,7 @@ decline, and it's a polite goodbye. Every pass is recorded and revocable from se
 
 ## <img src="docs/assets/icons/readme/plug.svg" width="20" height="20" alt="" /> Ecosystem compatibility
 
-### Built on the Shizuku API
+### A manager built on the Shizuku API
 
 The `api/` directory vendors the full [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) source
 (MIT License). The wire protocol, interfaces and calling conventions are the same as upstream — the exact
@@ -154,7 +154,7 @@ changes are documented in [api/SHIZAKO-CHANGES.md](api/SHIZAKO-CHANGES.md).
 
 ### Official apps connect directly
 
-New name, same temper. Apps written against the official `dev.rikka.shizuku:api` (MT Manager, Ice Box,
+Shizako uses the Shizuku API to communicate with the privileged service. Apps written against the official `dev.rikka.shizuku:api` (MT Manager, Ice Box,
 SystemUI Tuner, …) connect **with no code changes and no recompilation**:
 
 | App written against | Official Shizuku | Shizako |

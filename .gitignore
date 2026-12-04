@@ -23,6 +23,12 @@ HANDOFF.md
 KernelSU-UI重构说明.md
 *.patch
 
+# CodexBridge / prompt tooling and generated Python cache
+/.codexbridge/
+/.dsh-prompt-setting/
+__pycache__/
+/$null
+
 # ── 构建 / 本地环境残留 ──
 .cxx/
 *.keystore

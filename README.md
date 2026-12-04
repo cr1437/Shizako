@@ -10,7 +10,7 @@
 
 **简体中文** | [English](README_EN.md)
 
-兼容 [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) 生态 · 作者 [初然](https://github.com/cr1437)
+使用 [Shizuku API](https://github.com/RikkaApps/Shizuku-API) 的 Android 特权管理器，兼容 Shizuku-API 生态 · 作者 [初然](https://github.com/cr1437)
 
 <!-- 徽章全部自托管在 docs/ 下，用相对路径引用：这类图片由 github.com 自己提供，
      在国内网络也能稳定显示（以前用 shields.io 图床会整排裂图）。
@@ -20,7 +20,7 @@
 [![下载量](docs/badge-downloads.svg)](https://github.com/cr1437/Shizako/releases)
 [![Star](docs/badge-star.svg)](https://github.com/cr1437/Shizako)
 [![平台](docs/badge-platform.svg)](https://github.com/cr1437/Shizako/releases)
-[![基于](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku)
+[![使用](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku-API)
 [![许可](docs/badge-license.svg)](LICENSE)
 
 [<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> 官网](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> 下载最新版](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> 反馈问题](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star 支持她
@@ -132,13 +132,13 @@
 
 ## <img src="docs/assets/icons/readme/plug.svg" width="20" height="20" alt="" /> 生态兼容
 
-### 底层就是 Shizuku 的 API
+### 使用 Shizuku API 的管理器
 
 `api/` 目录装着 [Shizuku-API](https://github.com/RikkaApps/Shizuku-API) 的完整源码（MIT License）。通信协议、接口、调用方式与上游同一套 —— 具体改动见 [api/SHIZAKO-CHANGES.md](api/SHIZAKO-CHANGES.md)。
 
 ### 官方生态应用直连
 
-改了名字，没改脾气。用官方 `dev.rikka.shizuku:api` 写的应用（MT 管理器、冰箱、SystemUI Tuner 等）**不用改代码、不用重编译**，装好就连：
+Shizako 通过 Shizuku API 与特权服务通信。用官方 `dev.rikka.shizuku:api` 写的应用（MT 管理器、冰箱、SystemUI Tuner 等）**不用改代码、不用重编译**，装好就能连接：
 
 | 什么应用 | 连官方 Shizuku | 连 Shizako |
 |----------|:---:|:---:|

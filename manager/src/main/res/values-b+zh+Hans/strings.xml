@@ -26,6 +26,9 @@
     <string name="dhizuku_device_owner_desc">Dhizuku 模式需要：让 Shizako酱 把设备所有者特权分享给已授权的应用。</string>
     <string name="dhizuku_device_owner_enabled">Shizako酱 已成为设备所有者</string>
     <string name="dhizuku_device_owner_disabled">设备所有者模式已关闭</string>
+    <string name="dhizuku_device_admin_enabled">Shizako酱 当前是设备管理员</string>
+    <string name="dhizuku_device_admin_desc">设备所有者未激活。Dhizuku 特权暂不可用；如果不再需要这层管理权限，可以在这里关闭。</string>
+    <string name="dhizuku_device_admin_disabled">设备管理员已关闭</string>
     <string name="dhizuku_manage_title">Dhizuku 授权的应用</string>
     <string name="dhizuku_manage_empty">还没有授权任何应用。\n支持 Dhizuku 的应用会在第一次使用时来敲门申请。</string>
     <string name="dhizuku_revoke_title">收回特权</string>
@@ -38,6 +41,12 @@
     <string name="dhizuku_clear_owner_message">已授权的应用会立刻失去 Dhizuku 特权。Android 只能尽力清理设备策略，部分设置可能残留，最干净的做法是恢复出厂设置；取消后还需要另外卸载 Shizako酱。</string>
     <string name="dhizuku_clear_owner_success">已取消设备所有者</string>
     <string name="dhizuku_clear_owner_failed">取消设备所有者失败：%1$s</string>
+    <string name="dhizuku_clear_admin_action">取消设备管理员</string>
+    <string name="dhizuku_clear_admin_running">正在取消…</string>
+    <string name="dhizuku_clear_admin_title">取消设备管理员？</string>
+    <string name="dhizuku_clear_admin_message">这里只会关闭 Shizako酱 的普通设备管理员权限，不会移除设备所有者。</string>
+    <string name="dhizuku_clear_admin_success">已取消设备管理员</string>
+    <string name="dhizuku_clear_admin_failed">取消设备管理员失败：%1$s</string>
     <string name="dhizuku_refresh">刷新列表</string>
     <string name="dhizuku_what_title">这是什么</string>
     <string name="dhizuku_what_body">Dhizuku 模式下，Shizako酱 是设备所有者，可以把这份特权分给别的应用。这里列的就是借到特权的应用 —— 不想给了就点「收回特权」，下次它要用来敲门重新申请。</string>

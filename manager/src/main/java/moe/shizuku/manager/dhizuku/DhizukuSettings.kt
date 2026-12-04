@@ -4,6 +4,8 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
+import android.os.UserManager
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.ShizukuSettings
 
@@ -15,22 +17,45 @@ object DhizukuSettings {
 
     private const val NAME = "dhizuku"
     private const val KEY_GRANTED_UIDS = "granted_uids"
+    private const val ADMIN_REMOVAL_POLL_ATTEMPTS = 20
+    private const val ADMIN_REMOVAL_POLL_INTERVAL_MS = 100L
 
     @Volatile
     private var preferences: SharedPreferences? = null
 
+    @Volatile
+    private var applicationContext: Context? = null
+
     fun initialize(context: Context) {
-        if (preferences == null) {
-            synchronized(this) {
-                if (preferences == null) {
-                    preferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
-                }
+        applicationContext = context.applicationContext ?: context
+        preferencesIfAvailable()
+    }
+
+    private fun prefs(): SharedPreferences = preferences
+        ?: preferencesIfAvailable()
+        ?: throw IllegalStateException("DhizukuSettings unavailable until user unlock")
+
+    private fun preferencesIfAvailable(): SharedPreferences? {
+        preferences?.let { return it }
+        val context = applicationContext ?: return null
+        if (!isUserUnlocked(context)) return null
+        return synchronized(this) {
+            preferences ?: try {
+                context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+                    .also { preferences = it }
+            } catch (_: IllegalStateException) {
+                // 解锁切换瞬间系统仍可能拒绝 CE 存储；本次按不可用处理。
+                null
             }
         }
     }
 
-    private fun prefs(): SharedPreferences = preferences
-        ?: throw IllegalStateException("DhizukuSettings not initialized")
+    private fun isUserUnlocked(context: Context): Boolean =
+        context.getSystemService(UserManager::class.java)?.isUserUnlocked == true
+
+    /** 凭据加密存储可用前，direct boot 调用必须 fail closed。 */
+    fun isUserUnlocked(): Boolean =
+        applicationContext?.let(::isUserUnlocked) == true
 
     /**
      * Device Admin 组件，作为 `dpm set-device-owner` / `setDelegatedScopes` 的目标。
@@ -85,6 +110,28 @@ object DhizukuSettings {
         return dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)
     }
 
+    /** Shizako 的 [adminComponent] 是否在当前用户中处于 active admin 状态。 */
+    fun isDeviceAdminActive(context: Context): Boolean {
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            ?: return false
+        return dpm.isAdminActive(adminComponent)
+    }
+
+    /**
+     * 读取用于 UI 分支的真实系统状态。
+     *
+     * Owner 与 active admin 分开查询：Owner 的退出路径始终只能走 [clearDeviceOwner]，
+     * 即使某次 active admin 查询结果与预期不一致，也不能误入普通管理员分支。
+     */
+    fun adminState(context: Context): DhizukuAdminState {
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            ?: return DhizukuAdminState.NONE
+        return DhizukuAdminState.resolve(
+            deviceAdminActive = dpm.isAdminActive(adminComponent),
+            deviceOwner = dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID),
+        )
+    }
+
     /**
      * Dhizuku 模式总开关（设置页「Dhizuku 模式」那个开关）。
      *
@@ -125,6 +172,34 @@ object DhizukuSettings {
     }
 
     /**
+     * 撤销普通 Device Admin（非 Device Owner）。
+     *
+     * 该方法只允许处理 [DhizukuAdminState.DEVICE_ADMIN]；如果调用期间状态变成 Owner，
+     * 必须在调用系统接口前拒绝，避免用错 API。`removeActiveAdmin()` 可能异步完成，所以
+     * 返回前要做有上限的复查，不能刚发出请求就告诉用户已经成功。
+     *
+     * @return null 表示确认已不再持有普通管理员身份；否则返回错误信息交给 UI 提示
+     */
+    fun clearDeviceAdmin(context: Context): String? {
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            ?: return "DevicePolicyManager unavailable"
+        if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) {
+            return "still device owner; use clearDeviceOwner"
+        }
+        if (!dpm.isAdminActive(adminComponent)) return null
+        return try {
+            dpm.removeActiveAdmin(adminComponent)
+            repeat(ADMIN_REMOVAL_POLL_ATTEMPTS) {
+                if (!dpm.isAdminActive(adminComponent)) return null
+                SystemClock.sleep(ADMIN_REMOVAL_POLL_INTERVAL_MS)
+            }
+            if (dpm.isAdminActive(adminComponent)) "still active admin" else null
+        } catch (t: Throwable) {
+            t.message ?: t.javaClass.simpleName
+        }
+    }
+
+    /**
      * Dhizuku 特权是否**真正可用**：开关打开 **且** 确实是 Device Owner。
      *
      * UI 判定一律用这个，不要再用裸的 [isDeviceOwner] —— 否则开关关掉后
@@ -134,7 +209,9 @@ object DhizukuSettings {
 
     /** 本地授权白名单（uid 维度） */
     fun isGranted(uid: Int): Boolean =
-        prefs().getStringSet(KEY_GRANTED_UIDS, emptySet())?.contains(uid.toString()) == true
+        preferencesIfAvailable()
+            ?.getStringSet(KEY_GRANTED_UIDS, emptySet())
+            ?.contains(uid.toString()) == true
 
     fun grant(uid: Int) {
         val set = HashSet(prefs().getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
@@ -149,7 +226,7 @@ object DhizukuSettings {
     }
 
     fun grantedUids(): List<Int> =
-        (prefs().getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
+        (preferencesIfAvailable()?.getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
             .mapNotNull { it.toIntOrNull() }
             .sorted()
 }

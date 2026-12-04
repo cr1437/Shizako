@@ -1,0 +1,288 @@
+# Agent 开发过程经验
+
+用途：记录开发和验证这个软件时遇到的非产品性难题，包括检索方法、代码定位方法、
+本机工具链、测试手机和模拟器环境。它不是软件问题清单，也不是任务日志。
+
+## 收录范围
+
+只记录：
+
+- 本机开发工具问题：Git、PowerShell、JDK、Gradle、adb、Python、构建脚本等。
+- 本机环境限制：内存、路径、编码、网络、端口、终端和权限。
+- 手机/模拟器测试环境问题：系统镜像、设备连接、UI 自动化、测试数据写入等。
+- 高效检索、定位和验证方法：如何选关键词、先查什么、如何确认信息可信。
+- 会反复阻塞开发或验证的工具链缺陷及其规避方式。
+- 因缺少设备、镜像、工具而无法验证的长期环境缺口。
+
+不记录：
+
+- App 的 bug、安全漏洞、崩溃或业务逻辑问题。
+- 修复软件问题过程中得到的代码级经验。
+- 第三方 App 不兼容、API 行为、协议设计或功能实现细节。
+- 每次完成了什么、改了哪些文件、测试流水或任务状态。
+
+大多数任务结束后不需要修改本文件。只有第一次遇到某种环境阻碍，且后续 Agent 很可能
+再次踩坑时才写入；已有条目优先合并，不按日期追加。
+
+## 分区规则
+
+- 按工具或环境分区，例如 PowerShell、Gradle、adb、模拟器。
+- 同一工具的问题放在同一分区，不按任务再建一个同名分区。
+- 一个问题只保留一个条目；新现象属于旧问题时补到旧条目。
+- 文档不设体量上限；应删除已失效条目并合并重复内容，保持信息可复用。
+
+## 检索与定位
+
+### 代码搜索从精确标识符开始
+
+- 触发：只知道功能名称，不知道代码位置。
+- 方法：先选最不可能重复的标识符，而不是搜“授权”“安装”等宽泛中文词。
+- 优先搜索：
+  - 类名、方法名、常量名。
+  - manifest action、permission、component。
+  - AIDL transaction、错误码、日志 tag。
+  - 资源 key、设置键、prefs 文件名。
+  - 特殊错误字符串。
+- 命令：
+  ```powershell
+  rg -n -C 3 "ExactSymbol" .
+  rg --files | rg "TargetName|FeatureName"
+  ```
+- 搜索顺序：入口 -> 实现 -> 调用方 -> manifest/AIDL/资源 -> 测试。
+- 不要先通读整个模块，也不要让 Agent 无目标浏览全部源码。
+
+### 错误搜索先精确、再抽象
+
+- 触发：遇到编译、系统 API 或第三方工具错误。
+- 方法：先原样搜索错误关键句，再逐层抽象。
+- 搜索顺序：
+  1. 精确异常类型和方法名。
+  2. 去掉本机路径、用户名、临时目录后的错误模板。
+  3. 官方 Android/Java/Gradle 文档或 issue。
+  4. 对应版本的 AOSP/上游源码和提交历史。
+  5. 社区文章只用于补充线索，不能替代源码验证。
+- 不要直接搜索“怎么修复 + 整个功能描述”，关键词过宽会得到无关结果。
+
+### Android API 以本地 SDK 和官方源码为准
+
+- 触发：不确定方法签名、API level、AIDL 行为或 hidden API。
+- 方法：
+  - 查本地 SDK 对应版本的 `android.jar`。
+  - 用 `javap` 检查真实签名。
+  - 对照 AOSP、Android Developers 和上游项目目标版本源码。
+  - 先确认系统版本条件，再判断实现是否可用。
+- 博客和问答只能帮助建立假设，最终以 SDK/源码/实测为准。
+
+### 上游问题必须核对具体 tag 或 commit
+
+- 触发：第三方项目“最新版”说法与当前 release 行为冲突。
+- 方法：先找报告版本对应的 tag/commit，再查同一提交文件；不要用 main 分支结论代替旧版本。
+- 优先检查仓库 issue、PR、release notes 和文件历史。
+- 包名、协议或权限兼容结论必须能指向具体源码行或实测证据。
+
+### 外部搜索前先查项目内已有证据
+
+- 触发：准备用 Web 搜索一个项目已有实现的问题。
+- 方法：先查架构、环境经验、测试代码和现有日志，再搜外部。
+- 外部搜索只解决“项目知识不足”或“平台行为未知”，不能用它覆盖项目代码事实。
+- 并行搜索时，各 Agent 使用互不重叠的关键词和文件范围，避免重复阅读同一区域。
+
+## PowerShell / 编码
+
+### Windows PowerShell 5.1 读取无 BOM 中文脚本不稳定
+
+- 触发：由 `powershell.exe` 执行含中文、且没有 UTF-8 BOM 的 `.ps1`。
+- 根因：Windows PowerShell 5.1 对无 BOM UTF-8 的解释与 PowerShell 7 不同，
+  可能把中文内容解析错并产生假语法错误。
+- 处理：工具脚本尽量只用 ASCII；必须含非 ASCII 时使用带 BOM 的 UTF-8，
+  或用 `[char]` 码点构造中文；不要仅用 `Get-Content -Encoding utf8` 判断脚本能否解析。
+- 验证：`tools/agent/Test-AgentContext.ps1` 改成 ASCII 后可稳定解析。
+- 遗留：无。
+
+### PowerShell 输出重定向可能混入不同编码
+
+- 触发：先用 `Set-Content -Encoding utf8` 写日志头，再用 `Tee-Object` 追加外部进程输出。
+- 根因：Windows PowerShell 5.1 的流文件编码与显式 UTF-8 写入不一致。
+- 处理：统一用 `[IO.File]::AppendAllText(..., UTF8Encoding)` 写日志；
+  读取时也显式指定 UTF-8。
+- 验证：`Invoke-AgentGate.ps1` 的 JSON 能正确提取 `BUILD SUCCESSFUL`。
+- 遗留：无。
+
+## Git
+
+### 当前 Codex PowerShell 会话可能找不到 git
+
+- 触发：直接运行 `git status` 或 `git rev-parse`。
+- 根因：当前执行环境的 `PATH` 中可能没有 Git 可执行文件。
+- 处理：先检测 `git --version`；不可用时不要伪造状态，改为检查文件和目录。
+  需要 Git 操作时向用户报告环境缺失，或使用已配置的 Git 绝对路径。
+- 验证：本机 Codex 会话曾出现 `git 不是可识别的命令`。
+- 遗留：是否在其他终端可用取决于该终端的 PATH。
+
+## JDK / Gradle
+
+### 构建和模拟器同时运行会压垮宿主
+
+- 触发：8 GB Windows 宿主运行 Android 模拟器；新建 API 31 AVD 在 Gradle 结束后
+  启动也可能触发整机重启。
+- 根因：Emulator 37.3.10 在该硬件组合上存在超出普通内存压力的稳定性问题；
+  API 37.2 和 API 31 都出现过宿主突然掉电式重启。
+- 处理：构建与设备测试必须串行。Event 6008 后不要自动重试；只有用户明确要求时，
+  才优先重试已知可启动的旧 AVD，不新建 AVD，重复异常立即停止。
+- 验证：2026-12-04 两次异常重启发生在 API 37.2；2026-12-05 在 Module 构建完成后、
+  Gradle 已结束的情况下，新建 API 31 AVD 又导致宿主在 0:22:23 意外关机，0:28:25 重启。
+  用户明确要求后，旧 `shizako33` AVD 可启动并完成 `bindUserService` 验证。
+- 遗留：这是硬件/上游模拟器共同限制。
+
+### Gradle 必须使用准备的构建环境
+
+- 触发：使用系统 Java、默认 Gradle home 或 `gradlew.bat`。
+- 根因：项目需要 JDK 21、Gradle 8.14 和已缓存的依赖；默认环境可能拉取错误版本。
+- 处理：使用 `tools/agent/Invoke-AgentGate.ps1`，脚本会设置：
+  `JAVA_HOME=E:\build-env\sdk\jdk\jdk-21.0.2`、
+  `GRADLE_USER_HOME=E:\build-env\gradle-home`、
+  `ANDROID_SDK_ROOT=E:\build-env\sdk`。
+- 验证：Fast 档位已实际跑通。
+- 遗留：依赖未缓存时仍可能需要代理。
+
+### PowerShell 5 会把 javac 提示误判为构建异常
+
+- 触发：Full 构建重新编译 server release Java 时，`javac` 向 stderr 输出
+  deprecated API 提示。
+- 根因：Windows PowerShell 5 在 `ErrorActionPreference=Stop` 下把原生命令 stderr
+  包装成 `NativeCommandError`，即使 Gradle 尚未失败也会终止输出管道。
+- 处理：`Invoke-AgentGate.ps1` 在收集 Gradle 输出时临时使用
+  `ErrorActionPreference=Continue`，日志仍完整保留，最终只按 Gradle 退出码判定。
+- 验证：该分支曾连续中断两次 Full；修正后 Full 已完整通过，release/R8 正常结束。
+
+### AIDL 在中文用户名路径下会触发 UTF-8 编译错误
+
+- 触发：修改任何 `.aidl` 后编译。
+- 根因：`aidl.exe` 把包含中文临时目录的命令行按系统 ANSI/GBK 写入生成文件注释，
+  javac 随后按 UTF-8 读取并报不可映射字符。
+- 处理：保留 `api/aidl/build.gradle` 中清理 `* Using:` 头注释的 `JavaCompile.doFirst`。
+- 验证：该修复位于构建脚本中，当前 AIDL 可正常编译。
+- 遗留：不要用临时改 `TEMP` 的方式替代，Gradle daemon 复用时会失效。
+
+## ADB
+
+### adb 调用可能挂住工具进程
+
+- 触发：adb server 继承标准输入输出，或命令结束后未关闭 server。
+- 根因：继承了交互管道，调用方无法判断命令已经结束。
+- 处理：重定向 stdin/stdout/stderr；命令结束关闭 adb server；脚本中避免长连接等待。
+- 验证：旧流程曾导致工具调用长时间无返回。
+- 遗留：无。
+
+### `pkill -f` 可能把 adb 自己杀掉
+
+- 触发：`adb shell pkill -f <关键字>`，而本机 adb 命令行也包含该关键字。
+- 根因：进程匹配同时命中 adb 自身。
+- 处理：使用明确 pid、`killall <进程名>`，或先 dump 进程列表再按 pid 终止。
+- 验证：本机发生过误杀。
+- 遗留：无。
+
+### `run-as ... cat > file` 可能写出空文件
+
+- 触发：通过管道向 `run-as` 的标准输入写 shared prefs 或测试文件。
+- 根因：API 24 模拟器和 adb/run-as 管道对 EOF、权限和重定向处理不稳定。
+- 处理：优先 `adb root` 后直接写；不行则先写临时文件再 `cp`，最后修正属主和 SELinux label。
+- 验证：API 24 测试中曾出现 0 字节文件。
+- 遗留：不同镜像行为可能不同。
+
+### `adb unroot` 后会带走已启动的特权子进程
+
+- 触发：adb root 下启动 Shizako server，然后切回普通 adb。
+- 根因：adbd 重启会终止其 shell 子进程。
+- 处理：每次 `adb unroot` 后重启 server，再继续设备测试。
+- 验证：不重启时会出现大量假 `NO_SERVICE`。
+- 遗留：无。
+
+## 模拟器
+
+### 无头 AVD 验证双授权切换
+
+- 前置：构建结束、Gradle 退出后优先复用已验证旧 AVD，核对 `sys.boot_completed`、
+  `ro.build.version.sdk` 和真实用户状态。
+- Device Owner：用 `dpm set-device-owner` 设置完整组件名，再用
+  `dumpsys device_policy` 确认。
+- 启动 server：从 `pm path` 推出同目录 `lib/x86_64/libshizuku.so`，执行
+  `<so> --apk=<base.apk>`，用 `ps -A` 确认 `shizako_server`。
+- 客户端流程：Hail 依次选择 `Shizuku - Hide` 和 `Dhizuku - Hide`；每次
+  `input tap` 前先 dump UI，并确认 `DhizukuPermissionActivity`。
+- 证据：保存 UI XML/PNG、logcat、`shared_prefs/dhizuku.xml` 和 Device Policy dump，
+  结束执行 `adb emu kill`。
+- 限制：stock AVD 无法复现 ROM 拒绝可选运行时授权的异常分支；Hail 在 Shizuku
+  server 可用时可能回退到 Shizuku 后端，双授权重放需结合日志判断实际通道。
+
+### API 24 工具集和现代镜像不同
+
+- 触发：在 Android 7 镜像执行 `awk`、复杂管道或现代 toybox 命令。
+- 根因：旧系统 toybox 命令子集不同。
+- 处理：优先 `sed`、`cut`；测试脚本对 API 24 单独分支。
+- 验证：API 24 曾没有 `awk`。
+- 遗留：厂商 ROM 可能又有额外差异。
+
+### 本机 AVD 名称和实际 API 可能不一致
+
+- 触发：按 AVD 名称推断系统版本。
+- 根因：多个 `shizako33/34/35/36` AVD 实际指向同一个 Android 31 镜像。
+- 处理：运行后以 `getprop ro.build.version.sdk` 和 `getprop ro.build.version.sdk_full` 为准；
+  API 37 起的 AVD 还应检查 `getconf PAGE_SIZE`。
+- 验证：本机曾因此无法执行 API 34+ 验证。
+- 遗留：新 AVD 应显式设置 `ANDROID_AVD_HOME=E:\build-env\android-avd`，避免创建到 C 盘用户目录。
+
+### sdkmanager 拉取新镜像可能卡死或拖垮宿主
+
+- 触发：在已运行模拟器和 Gradle 的环境中下载大镜像。
+- 处理：先关模拟器和 Gradle；用腾讯 AndroidSDK 镜像并按 XML SHA-1 校验；
+  镜像相对 URL 失败时可启动本地静态 HTTP 镜像。
+- 验证：本机尝试获取 API 34+ 镜像时曾卡住并导致宿主崩溃。
+- 遗留：镜像压缩包约 2.4 GB，下载期间应保持模拟器关闭。
+
+### API 37.2 的 16 KB 页镜像可能触发 SurfaceFlinger 崩溃
+
+- 触发：启动 `system-images;android-37.2;google_apis_ps16k;x86_64`。
+- 根因：当前 emulator 的 gfxstream 广播 `ReadColorBufferDMA`，但镜像的
+  `mapper.ranchu` 会因颜色缓冲读回断言 `hasReadColorBufferDma` 失败。
+- 处理：使用 `-gpu swiftshader_indirect -feature -Vulkan -screen multi-touch`，
+  并在系统启动后执行 `pm disable-user --user 0 com.android.systemui`；E 盘 AVD
+  `ShizakoAPI37` 的启动入口是 `E:\build-env\android-avd\Launch-ShizakoAPI37.cmd`。
+- 验证：关闭 SystemUI 并禁用 Vulkan 后，AVD 能进入 `RUNNING_UNLOCKED`，报告
+  `sdk_full=37.2`、`PAGE_SIZE=16384`，debug APK 可安装并启动。
+- 遗留：任务快照仍可能触发同一上游断言；镜像或 emulator 更新后需要重新验证。
+
+### 官方 Google APIs AVD 不能直接验证 App 的 root 启动
+
+- 触发：在 stock Google APIs 模拟器选择 ROOT 启动，期望 libsu 通过 `su` 获得 root。
+- 根因：镜像内的 `/system/xbin/su` 面向 adb shell，只接受 `su 0 ...`；
+  App 进程受 `no_new_privs` 和 SELinux 限制，替换或 bind mount wrapper 后仍会被
+  libsu 判定为非 root，最终回退到普通 `sh`。
+- 处理：stock AVD 只验证锁屏前进程不崩溃、启动模式与分支日志；root server 必须使用
+  已 root 的 AVD 或真机。不要为了测试 root 放宽 App 权限或伪装系统身份。
+- 验证：BootReceiver 日志可确认 `mode=ROOT`、`binder=false`，随后
+  `startRoot shell ... root=false`。
+- 遗留：需要提供真正的 rooted AVD 才能闭环 root 开机自启。
+
+## 手机 / 测试数据
+
+### 真机 SAF 行为不能由模拟器完全替代
+
+- 触发：验证持久化目录授权、DocumentsUI、权限回收和文件管理器差异。
+- 根因：模拟器 DocumentsUI 与真机厂商文件管理器不同；persisted URI grant 也不易从 shell 撤销。
+- 处理：模拟器做主流程，真机单独验证 SAF 权限失效和目录选择。
+- 验证：SAF 授权被回收仅有代码路径验证，缺真机复现。
+- 遗留：需要真机测试。
+
+### 某些验证依赖外部设备或工具
+
+- 触发：验证真实 Tasker、微信/QQ 分享、真实 bundletool APKS、真机 OBB/FUSE。
+- 根因：本机没有对应设备、应用或工具，且模拟文件不能证明真实集成行为。
+- 处理：在报告中明确标为未验证，不能用自造文件结果替代真机结论。
+- 验证：现有记录使用 `am start`、手造 APKS 等替代方式。
+- 遗留：仍缺真实环境验证。
+
+## 使用规则
+
+开工时先看当前任务是否涉及本文件中的工具或设备。无关时不要整篇阅读。
+问题解决后如果方法已失效，应修正或删除条目，而不是继续堆叠历史。

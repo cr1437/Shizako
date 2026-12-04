@@ -13,6 +13,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.databinding.ConfirmationDialogBinding
 import moe.shizuku.manager.ktx.toHtml
+import moe.shizuku.manager.ui.glass.GlassWindow
 import moe.shizuku.manager.utils.Logger.LOGGER
 import moe.shizuku.manager.utils.ShizukuState
 import rikka.core.res.resolveColor
@@ -58,6 +59,7 @@ class RequestPermissionActivity : AppActivity() {
         }
         try {
             dialog.show()
+            GlassWindow.applyIfGlass(dialog)
         } catch (ignored: Throwable) {
         }
         return false
@@ -156,5 +158,6 @@ class RequestPermissionActivity : AppActivity() {
                 .create()
         dialog.setCanceledOnTouchOutside(false)
         dialog.show()
+        GlassWindow.applyIfGlass(dialog)
     }
 }

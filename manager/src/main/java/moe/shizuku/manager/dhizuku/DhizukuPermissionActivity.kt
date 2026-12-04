@@ -8,6 +8,7 @@ import android.os.IBinder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.databinding.ConfirmationDialogBinding
+import moe.shizuku.manager.ui.glass.GlassWindow
 import moe.shizuku.manager.utils.Logger.LOGGER
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import rikka.html.text.HtmlCompat
@@ -94,6 +95,7 @@ class DhizukuPermissionActivity : AppActivity() {
             .create()
         dialog.setCanceledOnTouchOutside(false)
         dialog.show()
+        GlassWindow.applyIfGlass(dialog)
     }
 
     override fun onPause() {

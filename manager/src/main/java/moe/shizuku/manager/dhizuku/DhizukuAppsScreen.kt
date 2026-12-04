@@ -67,15 +67,17 @@ data class DhizukuApp(
 fun DhizukuAppsScreen(
     palette: HintPalette,
     listState: LazyListState,
-    deviceOwner: Boolean,
+    adminState: DhizukuAdminState,
     apps: List<DhizukuApp>,
     activating: Boolean,
     clearingDeviceOwner: Boolean,
+    clearingDeviceAdmin: Boolean,
     onRevoke: (DhizukuApp) -> Unit,
     onRefresh: () -> Unit,
     onActivate: () -> Unit,
     onViewCommand: () -> Unit,
     onClearDeviceOwner: () -> Unit,
+    onClearDeviceAdmin: () -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     // F1：多选（与 Shizako 页独立维护，状态由 AppsFragment 持有）
     selectionMode: Boolean = false,
@@ -92,15 +94,24 @@ fun DhizukuAppsScreen(
                     palette = palette,
                     iconRes = R.drawable.ic_dhizuku_24dp,
                     text = stringResource(
-                        if (deviceOwner) R.string.dhizuku_device_owner_enabled
-                        else R.string.dhizuku_device_owner_disabled
+                        when (adminState) {
+                            DhizukuAdminState.DEVICE_OWNER -> R.string.dhizuku_device_owner_enabled
+                            DhizukuAdminState.DEVICE_ADMIN -> R.string.dhizuku_device_admin_enabled
+                            DhizukuAdminState.NONE -> R.string.dhizuku_device_owner_disabled
+                        }
                     ),
-                    secondary = stringResource(R.string.dhizuku_device_owner_desc),
+                    secondary = stringResource(
+                        if (adminState == DhizukuAdminState.DEVICE_ADMIN) {
+                            R.string.dhizuku_device_admin_desc
+                        } else {
+                            R.string.dhizuku_device_owner_desc
+                        }
+                    ),
                 )
             }
         }
 
-        if (!deviceOwner) {
+        if (adminState != DhizukuAdminState.DEVICE_OWNER) {
             item {
                 Box(modifier = Modifier.itemEntrance(1)) {
                     HintCard(palette = palette) {
@@ -110,7 +121,7 @@ fun DhizukuAppsScreen(
                                 if (activating) R.string.activation_dhizuku_activating
                                 else R.string.activation_method_action_activate
                             ),
-                            enabled = !activating,
+                            enabled = !activating && !clearingDeviceAdmin,
                             onClick = onActivate,
                         )
                         HintSecondaryButton(
@@ -118,12 +129,23 @@ fun DhizukuAppsScreen(
                             text = stringResource(R.string.activation_method_action_view_command),
                             onClick = onViewCommand,
                         )
+                        if (adminState == DhizukuAdminState.DEVICE_ADMIN) {
+                            HintSecondaryButton(
+                                palette = palette,
+                                text = stringResource(
+                                    if (clearingDeviceAdmin) R.string.dhizuku_clear_admin_running
+                                    else R.string.dhizuku_clear_admin_action
+                                ),
+                                enabled = !clearingDeviceAdmin && !activating,
+                                onClick = onClearDeviceAdmin,
+                            )
+                        }
                     }
                 }
             }
         }
 
-        if (deviceOwner) {
+        if (adminState == DhizukuAdminState.DEVICE_OWNER) {
             item {
                 Box(modifier = Modifier.itemEntrance(1)) {
                     HintCard(palette = palette) {

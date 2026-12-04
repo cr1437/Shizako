@@ -178,10 +178,26 @@ public class ShizukuConfigManager extends ConfigManager {
                     continue;
                 }
 
+                ShizukuConfig.PackageEntry existing = findLocked(uid);
+                int persistedFlags = existing != null ? existing.flags : 0;
+                int permissionFlags = ShizukuPermissionStartupPolicy.permissionFlagsForStartup(
+                        persistedFlags, allowed);
+
+                // 自有权限已由 Shizako 定义；若用户曾授权但系统层在升级/维护后丢了 grant，
+                // 按持久化决定补回。上游权限属于另一个管理器，不能在这里代授。
+                if (permissionFlags == ConfigManager.FLAG_ALLOWED
+                        && ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
+                    try {
+                        PermissionManagerApis.grantRuntimePermission(pi.packageName, PERMISSION, userId);
+                    } catch (Throwable e) {
+                        LOGGER.w(e, "restoreRuntimePermission: " + pi.packageName);
+                    }
+                }
+
                 List<String> packages = new ArrayList<>();
                 packages.add(pi.packageName);
 
-                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, allowed ? ConfigManager.FLAG_ALLOWED : 0);
+                updateLocked(uid, packages, ConfigManager.MASK_PERMISSION, permissionFlags);
                 changed = true;
             }
         }

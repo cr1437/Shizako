@@ -56,17 +56,24 @@ object ServiceStartHelper {
     fun startRoot(onFinished: ((Boolean) -> Unit)? = null) {
         CoroutineScope(Dispatchers.IO).launch {
             var ok = false
-            if (Shell.getShell().isRoot) {
+            val shell = Shell.getShell()
+            Log.i(TAG, "startRoot shell status=${shell.status} root=${shell.isRoot}")
+            if (shell.isRoot) {
                 // 只看「有没有 root shell」是不够的：starter 自己失败时退出码同样非 0。
                 // 而且**必须记下启动方式** —— 否则看门狗 / 开机自启 / 磁贴里的
                 // `when (getLastLaunchMode())` 全部落空，服务死了不会被拉回来，
                 // 用户只会看到「运行中」凭空变成「未运行」。
                 val result = runCatching { Shell.cmd(Starter.internalCommand).exec() }.getOrNull()
                 ok = result?.isSuccess == true
+                Log.i(
+                    TAG,
+                    "startRoot result code=${result?.code} success=$ok out=${result?.out}"
+                )
                 if (ok) {
                     ShizukuSettings.setLastLaunchMode(ShizukuSettings.LaunchMethod.ROOT)
                 }
             } else {
+                Log.w(TAG, "startRoot skipped: root shell unavailable")
                 Shell.getCachedShell()?.close()
             }
             onFinished?.invoke(ok)

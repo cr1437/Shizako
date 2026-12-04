@@ -27,6 +27,7 @@ import moe.shizuku.manager.adb.AdbPairingState
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.databinding.FragmentSubPageBinding
 import moe.shizuku.manager.dhizuku.DhizukuSettings
+import moe.shizuku.manager.dhizuku.DhizukuAdminState
 import moe.shizuku.manager.starter.ServiceStartHelper
 import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.starter.StarterFragment
@@ -103,6 +104,7 @@ class ActivationFragment : Fragment() {
                 onActivateDhizuku = ::activateDhizuku,
                 onViewDhizukuCommand = ::showDhizukuCommand,
                 onClearDhizukuOwner = ::clearDhizukuOwner,
+                onClearDhizukuAdmin = ::clearDhizukuAdmin,
                 onOpenTerminal = ::openTerminal,
                 onCollapsedChange = { expanded -> shell.appBar.setExpanded(expanded, true) },
             )
@@ -150,7 +152,7 @@ class ActivationFragment : Fragment() {
                 else -> ServiceMode.ADB
             },
             dhizukuActive = DhizukuSettings.isActive(context),
-            dhizukuDeviceOwner = DhizukuSettings.isDeviceOwner(context),
+            dhizukuAdminState = DhizukuSettings.adminState(context),
             dhizukuModeEnabled = DhizukuSettings.isModeEnabled(),
             rooted = EnvironmentUtils.isRooted(),
             paired = hasKey,
@@ -397,6 +399,42 @@ class ActivationFragment : Fragment() {
                     Toast.makeText(
                         context,
                         getString(R.string.dhizuku_clear_owner_failed, error),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                refreshStatus()
+            }
+        }.start()
+    }
+
+    /** 撤销普通 Device Admin；Owner 状态永远走上面的独立入口。 */
+    private fun clearDhizukuAdmin() {
+        val context = context ?: return
+        if (uiState.clearingDhizukuAdmin) return
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.dhizuku_clear_admin_title)
+            .setMessage(R.string.dhizuku_clear_admin_message)
+            .setPositiveButton(R.string.dhizuku_clear_admin_action) { _, _ ->
+                doClearDhizukuAdmin(context)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+            .also { GlassWindow.applyIfGlass(it) }
+    }
+
+    private fun doClearDhizukuAdmin(context: android.content.Context) {
+        if (uiState.clearingDhizukuAdmin) return
+        uiState = uiState.copy(clearingDhizukuAdmin = true)
+        Thread {
+            val error = DhizukuSettings.clearDeviceAdmin(context)
+            view?.post {
+                uiState = uiState.copy(clearingDhizukuAdmin = false)
+                if (error == null) {
+                    Toast.makeText(context, R.string.dhizuku_clear_admin_success, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        getString(R.string.dhizuku_clear_admin_failed, error),
                         Toast.LENGTH_LONG
                     ).show()
                 }

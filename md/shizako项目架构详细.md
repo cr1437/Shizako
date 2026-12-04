@@ -1,0 +1,666 @@
+# Shizako 架构速览
+
+用途：让没有上下文的 Agent 快速理解项目结构、关键路径和安全边界。
+本文件只维护稳定架构，不记录任务过程、提交、当前认领、验证流水或日常改动。
+新增功能必须补进已有功能域，不能按任务或日期另起重复分区。
+代码与本文冲突时以代码为准；本机/手机/模拟器环境问题放在多 Agent 环境经验文档。
+
+## 1. 项目定位
+
+Shizako 是使用 Shizuku API 的 Android 特权管理器，Apache-2.0。
+它的产品定位是“依赖 Shizuku API 的管理器”，不以替代 Shizuku 的衍生产品为定位。
+
+核心模型：
+
+1. 管理器通过 Shizuku API/Binder 使用 shell（uid 2000）或 root（uid 0）特权。
+   native starter 使用 `app_process` 启动本项目特权 server。
+2. server 暴露 `IShizukuService` Binder。
+3. 管理器负责激活、授权和管理。
+4. 第三方 App 通过仓库内 Shizuku-API 兼容层获取 Binder。
+
+作为管理器，Shizako 还提供：
+
+- Dhizuku / Device Owner 模式。
+- ADB 模块、模块目录和 WebUI。
+- 批量授权和权限模板。
+- EXEC_SHELL 自动化广播。
+- APK / APK1 / XAPK / APKS 安装器和队列。
+- `IStorageProxy` 特权存储代理。
+- 应用数据、OBB、APK 备份恢复。
+- 工具箱、终端/rish、更新检查、看门狗和无障碍保活。
+
+合规限制：
+
+- 不使用官方包名 `moe.shizuku.privileged.api` 发布。
+- 不把官方占位 APK 打进 assets。
+- 不通过伪装包名解决第三方硬编码检查。
+
+## 2. 关键身份
+
+```text
+applicationId       com.churan.shizako
+namespace           moe.shizuku.manager
+server 进程名       shizako_server
+server 主类         rikka.shizuku.server.ShizukuService
+
+Shizako API 权限     com.churan.shizako.permission.API_V23
+上游兼容 API 权限   moe.shizuku.manager.permission.API_V23
+管理器权限          com.churan.shizako.permission.MANAGER
+存储代理能力        com.churan.shizako.permission.STORAGE_PROXY
+
+管理器 Provider     com.churan.shizako.shizuku
+客户端 Provider     <client.package>.shizuku
+Dhizuku Provider    com.churan.shizako.dhizuku_server.provider
+```
+
+重要 action：
+
+```text
+com.churan.shizako.intent.action.REQUEST_PERMISSION
+com.churan.shizako.action.REQUEST_DHIZUKU_PERMISSION
+com.churan.shizako.action.EXEC_SHELL
+com.churan.shizako.action.EXEC_SHELL_RESULT
+```
+
+## 3. 技术栈与版本
+
+```text
+Kotlin 2.2.21 + Java
+AGP 8.10.1
+Gradle 8.14
+JDK 21
+compileSdk / targetSdk 36
+minSdk 24
+NDK 29.0.14206865
+Build Tools 36.0.0
+```
+
+当前发布基线：`versionCode=401`，`versionName=zako4.01`。
+
+UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
+`fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
+
+## 4. Gradle 模块
+
+```text
+:manager
+  主 APK，包含 UI、管理器逻辑，并最终打入 server/starter/shell 等模块。
+
+:server
+  IShizukuService 实现、客户端管理、权限配置、审计和特权服务。
+
+:starter
+  用户服务启动器和 ServiceStarter。
+
+:shell
+  构建 rish_shizuku.dex，并复制到 manager assets。
+
+:api / :api:api
+  Shizuku 客户端 SDK。
+
+:api:aidl
+  IShizukuService、IRemoteProcess、IStorageProxy 等 AIDL。
+
+:api:provider
+  客户端 ShizukuProvider，接收 server 推送的 Binder。
+
+:api:server-shared
+  server 与客户端共享的权限、配置和 Service 基类。
+
+:api:rish
+  rish 脚本和 native。
+
+:common / :shared / :hidden-api-stub
+  工具、共享常量和编译期 hidden API 占位。
+```
+
+`server` 和 `starter` 是 library，但 class 会进入 manager APK，再由
+`app_process -Djava.class.path=<APK>` 以独立进程启动。
+
+## 5. 进程与启动
+
+主要进程：
+
+```text
+com.churan.shizako
+  管理器 UI、授权页、Provider、Dhizuku 转发、更新、看门狗等。
+
+shizako_server
+  uid=shell 或 root。运行 ShizukuService，持有特权 Binder。
+
+com.churan.shizako:<suffix>
+  第三方 user service。
+```
+
+启动链路：
+
+```text
+libshizuku.so --apk=<APK>
+  -> 解析 APK 路径
+  -> 选择 root 或 shell
+  -> 设置 cgroup / SELinux context
+  -> 清理旧 server
+  -> app_process --nice-name=shizako_server
+     -Djava.class.path=<APK>
+     rikka.shizuku.server.ShizukuService
+```
+
+激活入口包括：
+
+- 电脑 adb。
+- 无线调试配对。
+- root/libsu。
+- 开机广播和快捷 Tile。
+- `WatchdogService` / `KeepAliveDaemon`。
+
+## 6. Binder 分发与授权
+
+server 不等待客户端主动拉取，而是主动推送：
+
+```text
+ShizukuService.sendBinderToClient()
+  -> 遍历声明 API_V23 的包
+  -> 调 <pkg>.shizuku ContentProvider.call("sendBinder", ...)
+  -> Shizuku.onBinderReceived()
+
+ShizukuService.sendBinderToManager()
+  -> 推送到 com.churan.shizako.shizuku
+```
+
+管理器被系统回收后再启动时可能暂时没有 Binder。server 在弹授权框前必须
+再次 `sendBinderToManager()`，否则用户点“允许”也无法派发结果。
+
+客户端权限状态有两层：
+
+```text
+ClientRecord.allowed
+  server 内存状态，checkSelfPermission() 查询它。
+
+shizuku.json flags
+  持久化状态，server 重启后用于恢复。
+```
+
+授予流程必须同时更新：
+
+1. `ClientRecord.allowed`。
+2. 持久化 flags。
+3. 客户端实际声明的 Android 运行时权限。
+
+客户端可能声明 Shizako 权限名，也可能声明官方 Shizuku API 权限名；不能固定只 grant 一个名字。
+
+server 的 `checkCallerPermission()`：
+
+- 管理器 UID直接放行。
+- 已 attach 的客户端读取 `ClientRecord.allowed`。
+- 其他调用方检查 Android 运行时权限。
+- 每次调用写审计。
+
+## 7. 客户端 API
+
+核心类：
+
+- `rikka.shizuku.Shizuku`
+- `ShizukuProvider`
+- `IShizukuService`
+- `IRemoteProcess`
+- `IShizukuApplication`
+- `IShizukuUserService`
+
+Binder 获取方式：
+
+- server 主动推送 `sendBinder`。
+- 同 App 非 Provider 进程主动请求。
+- server 唤醒客户端后推送。
+- 老客户端兼容 action。
+
+常用能力：
+
+- ping/getUid/getVersion。
+- request/check permission。
+- `transactRemote`。
+- `newProcess`。
+- bind user service。
+
+## 8. 管理器结构
+
+`MainActivity` 是单 Activity + Navigation + 底部导航。`ShizukuApplication`
+初始化设置、语言、主题、hidden API 和 native 库。
+
+主要包：
+
+```text
+activation/       激活页和 ActivationRunner
+adb/              无线调试配对
+authorization/    grant/revoke 和授权弹窗
+automation/       EXEC_SHELL
+batch/            批量授权、模板、撤销
+dhizuku/          Device Owner、白名单、scopes、转发
+home/             首页状态和激活卡
+installer/        安装策略、格式解析、队列、历史
+management/       应用管理
+module/           ADB 模块和 WebUI
+settings/         设置、日志、备份入口
+starter/          Starter/ServiceStartHelper
+storage/          IStorageProxy 客户端和备份恢复
+update/           更新检查、JobScheduler、下载
+utils/            状态、文件安全、图标、备份工具
+watchdog/         保活
+```
+
+主要导航 destination：
+
+```text
+home_fragment
+apps_fragment
+logs_fragment
+modules_fragment
+comput_fragment
+toolbox_fragment
+settings_fragment
+activation_fragment
+adb_pairing_fragment
+terminal_fragment
+starter_fragment
+apps_download_fragment
+tool_page_fragment
+```
+
+简单/进阶模式由 `FeatureMode` 控制，默认简单模式。底栏显隐由 `NavTabs` 和
+`NavUiState` 决定。
+
+## 9. Dhizuku / Device Owner
+
+激活命令的目标组件必须同时使用 applicationId 和真实类名：
+
+```text
+com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver
+```
+
+DO 无法按普通管理员移除；正式包只能由 DO 自己调
+`DevicePolicyManager.clearDeviceOwnerApp()`。
+
+管理身份分三态：`NONE`、`DEVICE_ADMIN`、`DEVICE_OWNER`，由
+`DhizukuAdminState` 统一判定，Owner 始终优先。普通 Device Admin 只能由组件所属
+应用对当前用户调用 `removeActiveAdmin()` 撤销；该调用可能异步完成，确认
+`isAdminActive()` 为 false 后才能报告成功。激活页与「Dhizuku 应用」页共用这一语义，
+Owner 状态不得走普通管理员撤销入口。
+
+`DhizukuProvider` 是导出的 ContentProvider，手写 `onTransact` 转发 DO 能力：
+
+- `remoteTransact` 必须复制转发头之后的数据，不能把原 Parcel 直接交给目标。
+- `remoteProcess`、`setDelegatedScopes`、`remoteTransact` 共用调用方授权检查。
+- 委派 scope 需要 API 26 守卫；软件模式关闭或不是 DO 时应返回不可用。
+
+授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。
+用户解锁前，`DhizukuProvider` 的全部 Device Owner 能力必须 fail closed；
+CE prefs 延迟到解锁后初始化，解锁后的同一进程可直接恢复读取，无需重启。
+
+## 10. 批量授权与模板
+
+批量操作覆盖 Shizuku 权限和 Dhizuku 委派。
+
+必须保持：
+
+- 授予 = 并集，不删除已有权限。
+- 撤销 Dhizuku = 移白名单并清空该包 scopes。
+- “撤销本批次”只还原本批新增；原本已有的权限不能误删。
+- 已存在、无需操作的项目记 `SKIPPED`。
+- server 中断时暂停队列，保留已处理结果。
+- 模板可同时包含两类操作，因此可能产生多条批次记录。
+- 模板导入是版本化 JSON，冲突支持重命名、跳过、覆盖。
+
+批次记录含处理前快照。没有快照的旧记录不能猜测“原本没有权限”，否则可能误撤销。
+
+关键类：`BatchExecutor`、`BatchFlow`、`BatchStore`、`TemplateStore`、
+`DhizukuScopes`。
+
+## 11. EXEC_SHELL 自动化
+
+请求：
+
+```text
+action: com.churan.shizako.action.EXEC_SHELL
+component: com.churan.shizako/moe.shizuku.manager.automation.ExecShellReceiver
+extras: request_id, command, token, optional timeout_ms
+```
+
+结果只发到令牌绑定的包，不回给广播发送方。
+
+安全链：
+
+1. 必须显式指定组件。
+2. 令牌必须解密成功并常量时间比较。
+3. 绑定包当前签名必须匹配。
+4. API 34+ 校验真实发送方 UID/包名。
+5. API 24–33 没有可靠的广播发送方身份，静态签名验证的强度取决于令牌保密。
+6. 命令首词必须在白名单。
+7. shell 元字符默认拒绝，用户可逐项放行。
+
+执行：
+
+```text
+ExecShellReceiver
+  -> AutomationExecService（前台服务）
+  -> 平台拒绝启动时 goAsync（约 50s 上限）
+  -> AutomationRunner
+  -> AutomationExecutor
+  -> Shizuku newProcess / su -c
+```
+
+每个令牌并发上限为 5。输出截断到 64 KB，但必须继续消费管道，避免子进程因 pipe 满而阻塞。
+
+令牌明文不落盘；AES-GCM 密钥在 AndroidKeystore。
+
+## 12. 安装器
+
+外部入口是 `ApkInstallActivity`。判定顺序不能改变：
+
+```text
+读取 launchedFromUid/Package
+  -> 本应用 UI
+  -> 系统 Resolver
+  -> 信任列表“包名 + uid + 当前签名”三项匹配
+  -> 未受信确认框
+  -> 未知调用方或任一不匹配则拒绝
+```
+
+必须在复制、解包或执行 pm 之前完成调用方判定，否则重新打开提权链。
+
+支持：
+
+- 普通 APK。
+- `.apk1` / `.apk.1`。
+- XAPK：`manifest.json`、splits、OBB。
+- APKS：`toc.pb`，失败时退化为扫描 APK。
+
+split 安装使用 shell/root 执行：
+
+```text
+pm install-create -r -t -S <size>
+pm install-write ...
+pm install-commit
+```
+
+取消或失败时 `pm install-abandon`。base 的 split 名必须是 `base.apk`。
+
+安装前校验：
+
+- 恰好一个 base。
+- manifest 包名等于 base 包名。
+- 所有 split 签名一致。
+- 足够磁盘空间。
+
+签名读取不能只依赖 `getPackageArchiveInfo()`；单个 split 可能返回未知签名，
+应解析 APK Signing Block。
+
+批量队列顺序执行，单项失败继续。进程被杀后不自动续跑，只保留未完成列表。
+
+## 13. IStorageProxy 与备份
+
+接口挂在 `IShizukuService`：
+
+```text
+getStorageProxy() = transaction 107
+
+IStorageProxy:
+1  listDirectory
+2  openFile
+3  tarDirectory
+4  restoreTarDirectory
+5  copy
+6  delete
+7  mkdir
+8  exists
+9  info
+10 lastLayer
+```
+
+每次方法调用都必须重新检查：
+
+1. Shizuku 授权。
+2. `FLAG_STORAGE_PROXY` 能力位。
+
+管理器 UID 放行；普通 Shizuku 授权不会自动带存储代理能力。
+
+路径安全检查顺序：
+
+1. 绝对路径。
+2. 拒绝 `..` 段、控制字符和 shell 元字符。
+3. canonicalize。
+4. canonical 路径必须位于白名单根。
+5. 删除时额外保护白名单根、祖先和关键 Android 目录。
+
+白名单根：
+
+```text
+/data/data
+/data/user
+/data/app
+/data/local/tmp
+/sdcard
+/storage/emulated
+/mnt/user
+/data/media
+```
+
+允许 `~`，因为现代 `/data/app/~~hash==/.../base.apk` 包含它；shell 调用必须
+按 `"$1"` 传参，不能做波浪号或 glob 展开。
+
+访问降级：
+
+```text
+direct
+  -> shell pipe
+  -> run-as（仅 ADB/shell 且 debuggable）
+  -> content://
+```
+
+写操作只走可靠直连层。`run-as` 不得绕过硬性 debuggable 检查。
+
+tar：
+
+- ustar + gzip。
+- 仅普通文件和目录。
+- 拒绝绝对路径、`..`、反斜杠、控制字符、符号链接和设备文件。
+- 校验 checksum。
+- 条目数上限 20 万。
+- 单文件超过 8 GiB 直接失败。
+- 恢复 mtime；权限 best-effort。
+
+备份输出：
+
+```text
+<package>_<version>_<time>.tar.gz
+<package>_<version>_<time>.obb.tar.gz
+<package>_<version>_<time>.apk
+<package>.meta.json
+```
+
+恢复默认是替换语义：先解到同文件系统的 staging，成功后替换顶层目录；失败只清 staging，
+旧数据保持不变。
+
+## 14. 模块、更新、保活和终端
+
+ADB 模块：
+
+- 目录：`files/adb_modules/<id>`。
+- 执行时设置 `MODDIR`。
+- WebUI JS Bridge 的命令 cwd 必须受模块目录约束。
+- 非 root 读不到 App 私有模块目录；exec 可回退 `/data/local/tmp`，但路径逃逸仍须拒绝。
+
+更新：
+
+- `UpdateChecker` 查 GitHub release 和镜像。
+- JobScheduler 周期检查，旧的 RTC_WAKEUP 只保留兼容/开机兜底。
+- 安装通过系统安装器。
+
+保活：
+
+- `WatchdogService` + `KeepAliveDaemon`。
+- shell 心跳；新鲜心跳存在时不重启。
+- 无障碍服务按前台、息屏、省电状态改变心跳间隔。
+
+终端：
+
+- `rish` 脚本和 `rish_shizuku.dex` 必须同目录。
+- server 通过 `newProcess` 提供 shell 身份。
+
+## 15. 数据与日志路径
+
+```text
+server 授权配置
+  /data/user_de/0/com.android.shell/shizuku.json
+
+管理器 DE 设置
+  /data/user_de/0/com.churan.shizako/shared_prefs/settings.xml
+
+管理器 CE prefs
+  /data/data/com.churan.shizako/shared_prefs/
+    dhizuku.xml
+    batch_store.xml
+    permission_templates.xml
+    batch_audit.xml
+    automation.xml
+    trusted_installers.xml
+    install_history.xml
+    install_queue.xml
+
+API 审计
+  /data/local/tmp/shizako-api.log
+  /data/local/tmp/shizako-api.log.off
+  /data/local/tmp/shizako-api.log.old
+
+API 日志轮转大小
+  512 KiB
+```
+
+改 shared prefs 前必须 force-stop App，避免进程内缓存回写覆盖。直接改文件时注意属主和 SELinux label。
+
+## 16. 必须保持的安全不变量
+
+- 所有导出的高权限入口 fail closed。
+- 外部 Activity 必须先确认真实启动方，未知即拒绝。
+- 每个 Binder 方法重新校验调用方，不能只校验获取代理。
+- 存储代理权限位与普通 Shizuku 授权分离。
+- 路径 canonical 前后都必须检查。
+- tar、APK、XAPK、APKS 只接受预期的普通条目。
+- shell 命令参数使用固定参数形式，不拼接未验证字符串。
+- 自动化广播必须显式组件、令牌、签名，并尽可能校验发送方。
+- 服务端改动必须重启 server 后验证。
+- 不放宽系统检查来“让功能可用”。
+
+## 17. 已知高风险项
+
+以下属于软件架构风险，不是开发环境经验。改相关模块前必须重新查证代码和测试：
+
+1. `DhizukuProvider.isCallerAuthorized()` 可能把普通 Shizuku 授权也算作 Dhizuku 授权。
+2. `DhizukuScopes.writeInternal()` 可能过滤系统上未知委派 scope，批量写回有数据丢失风险。
+3. 模板套用可能漏掉“已有全部 scopes，但没有 Dhizuku 白名单”的应用。
+4. 批量快照缺失时若按“原本无权限”处理，会误撤销非本批新增授权。
+5. API 34+ 自动化的发送方校验和真机 Tasker 调用缺少完整验证。
+6. Android 13+ 存储代理降级、真实 content URI、ENOSPC、OBB 单独失败缺少设备验证。
+7. release/R8 包没有完成与 debug 等价的设备回归。
+8. split 应用备份只保存 base APK，恢复提示不能等同于完整拆分安装包。
+
+## 18. 构建
+
+Windows 下不要依赖 `gradlew.bat`。准备：
+
+```text
+JAVA_HOME=E:\build-env\sdk\jdk\jdk-21.0.2
+GRADLE_USER_HOME=E:\build-env\gradle-home
+ANDROID_SDK_ROOT=E:\build-env\sdk
+ANDROID_HOME=E:\build-env\sdk
+```
+
+推荐统一入口：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Fast
+powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Compile
+powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Module
+powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Full
+```
+
+档位：
+
+- Fast：定向或全部 JVM 单测。
+- Compile：manager debug 编译。
+- Module：debug 编译 + 全部单测。
+- Full：debug + 全部单测 + release。
+
+F-Droid 变体使用 `-Pfdroid`，产物版本名自动追加 `-f`，并启用
+`src/fdroid/java` 与减项 manifest；普通发行版启用 `src/github/java`。
+AI 服务商预设和推荐应用下载地址只能放在各自源码集，F-Droid 包内不得出现
+专有 AI 端点或第三方 APK 镜像地址。自更新、推荐应用下载、AI 入口和非官方
+更新反代仍统一由 `FdroidBuild` fail closed。
+
+日志和 JSON 摘要位于 `build/agent-gate/`。
+
+不要同时运行模拟器和 Gradle 构建。本机内存压力曾导致宿主崩溃。
+
+签名配置位于 gitignore 的 `signing.properties` 和 `shizako.jks`，不得提交或外传。
+
+## 19. 测试
+
+当前纯 JVM 测试组：
+
+```text
+AutomationPolicyTest
+InstallPolicyTest
+InstallQueueModelTest
+ArchivePlanTest
+StorageModelsTest
+StoragePathsTest
+TarRoundTripTest
+```
+
+验证优先级：
+
+1. 纯逻辑单测。
+2. debug 编译。
+3. Android 虚拟机/AVD 最小闭环。
+4. release/R8。
+
+JVM 单测和编译不等于 Android 运行时验证。涉及 UI、Binder、server、权限、安装、
+存储、自动化、Dhizuku 或模块的改动，必须安装 debug APK 到 Android 虚拟机并留下
+实际运行证据。真机只用于补充厂商差异或用户明确要求的场景。
+
+常用设备命令：
+
+```text
+pidof shizako_server
+cat /data/user_de/0/com.android.shell/shizuku.json
+tail -20 /data/local/tmp/shizako-api.log
+uiautomator dump
+logcat -d -s AndroidRuntime:E
+```
+
+模拟器环境曾包含 API 24、26、31。不同 API 的 hidden API、PackageManager
+方法签名、FUSE 和权限行为可能不同。
+
+## 20. 代码定位
+
+```text
+激活/启动       ActivationRunner, ServiceStartHelper, Starter, starter.cpp
+server 权限     ShizukuService, ClientRecord, ConfigManager
+授权 UI         AuthorizationManager, RequestPermissionActivity
+Dhizuku         DhizukuProvider, DhizukuSettings, DhizukuAdminState, DhizukuScopes
+批量/模板       batch/*
+自动化          automation/*
+安装            installer/*
+存储/备份       server/storage/*, manager/storage/*
+模块            AdbModuleManager, ModuleJsBridge, ModuleWebViewActivity
+更新            UpdateChecker, AutoUpdateScheduler, UpdateCheckJobService
+保活            WatchdogService, KeepAliveDaemon
+```
+
+## 21. 代码约定
+
+- 中文注释说明“为什么”和平台限制，不复述语句表面行为。
+- minSdk 24；API 26+/30+ 调用加版本守卫。
+- 新增文案同步英文、简中、繁中。
+- 用户可见失败必须有日志和明确结果，禁止空 catch。
+- 新页面优先复用现有子页面壳、Hint 组件和双主题。
+- server 和 manager 是两个进程；跨进程改动必须重启服务验证。
+- 不提交签名、token、local.properties 或桌面交接材料。

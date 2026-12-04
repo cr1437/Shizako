@@ -385,6 +385,12 @@
 <string name="dhizuku_clear_owner_message">已授權的應用會立刻失去 Dhizuku 特權。Android 只能盡力清理裝置策略，部分設定可能殘留，最乾淨的做法是恢復原廠設定；取消後還需要另外解除安裝 Shizako酱。</string>
 <string name="dhizuku_clear_owner_success">已取消裝置擁有者</string>
 <string name="dhizuku_clear_owner_failed">取消裝置擁有者失敗：%1$s</string>
+<string name="dhizuku_clear_admin_action">取消裝置管理員</string>
+<string name="dhizuku_clear_admin_running">正在取消…</string>
+<string name="dhizuku_clear_admin_title">取消裝置管理員？</string>
+<string name="dhizuku_clear_admin_message">這裡只會關閉 Shizako酱 的一般裝置管理員權限，不會移除裝置擁有者。</string>
+<string name="dhizuku_clear_admin_success">已取消裝置管理員</string>
+<string name="dhizuku_clear_admin_failed">取消裝置管理員失敗：%1$s</string>
 <string name="settings_bg_crop_cancel">取消</string>
 <string name="settings_bg_crop_apply">應用</string>
 <string name="settings_bg_crop_locked">已鎖定原圖比例 · %1$s</string>
@@ -466,6 +472,8 @@
 <string name="setup_activate_failed">啟動失敗</string>
 <string name="star_prompt_message">她用著還順手的話，去 GitHub 點個 Star 就是最大的鼓勵 —— 也能讓更多搞機的人看到她。\n\n點「不再提醒」就再也不提了。</string>
 <string name="dhizuku_device_owner_enabled">Shizako醬 已成為設備所有者</string>
+<string name="dhizuku_device_admin_enabled">Shizako醬 目前是裝置管理員</string>
+<string name="dhizuku_device_admin_desc">裝置擁有者尚未啟用。Dhizuku 特權暫不可用；如果不再需要這層管理權限，可以在這裡關閉。</string>
 <string name="download_not_installed">未安裝</string>
 <string name="home_info_service">服務</string>
 <string name="accessibility_manager">無障礙管理器</string>
@@ -533,6 +541,7 @@
 <string name="update_checking">正在檢查更新\u2026</string>
 <string name="home_info_service_running">運行中 · %1$s</string>
 <string name="dhizuku_device_owner_disabled">設備所有者模式已關閉</string>
+<string name="dhizuku_device_admin_disabled">裝置管理員已關閉</string>
 <string name="tasker_already_running">Shizako醬 已在運行</string>
 <string name="settings_live_blur">實時磨砂（頂欄 / 底欄）</string>
 <string name="notify_install_channel">更新</string>

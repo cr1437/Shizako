@@ -13,7 +13,6 @@ import android.os.IBinder
 import android.os.Parcel
 import android.os.ParcelFileDescriptor
 import moe.shizuku.manager.BuildConfig
-import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.utils.Logger.LOGGER
 import java.io.File
 import java.io.FileInputStream
@@ -36,28 +35,43 @@ class DhizukuProvider : ContentProvider() {
 
     private fun isDeviceOwnerActive(): Boolean {
         val context = context ?: return false
+        // Kotlin 会先求值全部实参，不能依赖 canExposeDeviceOwner() 内部再判断 locked。
+        // Provider 可能先于 Application.onCreate() 被 direct boot 唤起，此时
+        // ShizukuSettings 还没初始化；提前返回既保证 fail closed，也避免空 prefs NPE。
+        if (!DhizukuSettings.isUserUnlocked()) {
+            LOGGER.w("Dhizuku: client call ignored (user locked)")
+            return false
+        }
         // 「Dhizuku 模式」开关关掉后这里必须一起拦：本 provider 是 exported 的，
         // 只在 UI 上隐藏入口属于「假关闭」—— 任意 Dhizuku-API 应用照样能 call 进来。
-        if (!DhizukuSettings.isModeEnabled()) return false
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
             ?: return false
-        return dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)
+        // Dhizuku 授权数据在 CE 存储中，解锁前禁止向任何调用方暴露 Device Owner Binder。
+        return DhizukuBootPolicy.canExposeDeviceOwner(
+            userUnlocked = DhizukuSettings.isUserUnlocked(),
+            modeEnabled = DhizukuSettings.isModeEnabled(),
+            deviceOwner = dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID),
+        )
     }
 
-    /** Shizaku 授权记录（server 在线时）∪ Dhizuku 本地白名单 */
+    /**
+     * Dhizuku 本地白名单。
+     *
+     * 不能复用 Shizuku 授权表：Dhizuku-API 客户端会先用 isPermissionGranted()
+     * 决定是否拉起授权页。若把已有 Shizuku 授权当成 Dhizuku 授权，客户端会跳过
+     * Dhizuku 授权，导致两种模式的权限边界混在一起（issue #21）。
+     */
     private fun isCallerAuthorized(): Boolean {
+        if (!DhizukuSettings.isUserUnlocked()) return false
         val callingUid = Binder.getCallingUid()
-        if (callingUid == android.os.Process.myUid()) return true
-        val packageName = context?.packageManager?.getPackagesForUid(callingUid)?.firstOrNull()
-            ?: return false
-        val viaShizaku = try {
-            AuthorizationManager.granted(packageName, callingUid)
-        } catch (t: Throwable) {
-            // server 未运行时查授权记录会失败，落到本地白名单
-            LOGGER.w("Dhizuku: Shizaku grant check failed: ${t.message}")
-            false
-        }
-        return viaShizaku || DhizukuSettings.isGranted(callingUid)
+        val hasResolvablePackage =
+            context?.packageManager?.getPackagesForUid(callingUid)?.isNotEmpty() == true
+        return DhizukuAuthorizationPolicy.isCallerAuthorized(
+            callerUid = callingUid,
+            managerUid = android.os.Process.myUid(),
+            callerHasResolvablePackage = hasResolvablePackage,
+            dhizukuGranted = DhizukuSettings.isGranted(callingUid),
+        )
     }
 
     private inner class DhizukuBinder : Binder() {

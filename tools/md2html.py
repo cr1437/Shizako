@@ -42,7 +42,7 @@ PAGE = """<!DOCTYPE html>
 <meta name="theme-color" content="#07080d">
 <link rel="icon" type="image/png" sizes="64x64" href="{p}assets/icon-64.png">
 <link rel="apple-touch-icon" href="{p}assets/icon.png">
-<link rel="stylesheet" href="{p}assets/site.css?v=18">
+<link rel="stylesheet" href="{p}assets/site.css?v=20">
 </head>
 <body>
 
@@ -132,7 +132,7 @@ PAGE = """<!DOCTYPE html>
           <img src="{p}assets/icon.png" alt="" width="30" height="30">
           <span>Shizako</span>
         </a>
-        <p data-i18n="footer.desc">猫耳看板娘的系统特权助手。开源、免费、无广告。</p>
+        <p data-i18n="footer.desc">使用 Shizuku API 的 Android 特权管理器。开源、免费、无广告。</p>
       </div>
       <div>
         <h4 data-i18n="footer.links">链接</h4>
