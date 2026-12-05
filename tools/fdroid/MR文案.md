@@ -44,10 +44,10 @@ extra UI and tooling. Submitting the dedicated F-Droid build variant.
 - NDK 29.0.14206865 (declared in the recipe and root build.gradle)
 - No ads, no analytics, no tracking (DAU feature was removed), no
   Firebase/Google Play services
-- Note: the app intentionally declares the official Shizuku provider authority,
-  so it cannot be installed alongside the official Shizuku app. This is a
-  deliberate, documented design of this fork (see README), and the app uses its
-  own app id / permission names as required by the upstream license (NOTICE).
+- The app declares only its own provider authority
+  (`com.churan.shizako.shizuku`) and does not claim any official Shizuku
+  identity, so it can be installed alongside the official Shizuku app. Each
+  manager grants app permissions independently.
 ```
 
 ## 提交步骤

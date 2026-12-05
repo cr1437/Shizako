@@ -20,4 +20,4 @@ FOUR WAYS TO ACTIVATE
 
 NOTE
 
-The app intentionally declares the official Shizuku provider authority, so it cannot be installed alongside the official Shizuku app. This is a deliberate design decision of this fork, and it uses its own application id and permission names as required by the upstream license.
+The app declares only its own provider authority, `com.churan.shizako.shizuku`, and does not claim any official Shizuku identity. It can therefore be installed alongside the official Shizuku app. Each manager grants permissions independently, and whichever server is running provides privileged access.

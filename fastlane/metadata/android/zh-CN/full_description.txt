@@ -20,4 +20,4 @@ Shizako 是一个安卓系统权限助手：通过 Root、无线调试、电脑 
 
 注意
 
-本应用刻意占用了官方 Shizuku 的 provider authority，因此不能与官方 Shizuku 同时安装 —— 这是本 fork 的设计取舍；按上游许可要求，应用 id 与权限名均为自有。
+本应用只声明自己的 provider authority `com.churan.shizako.shizuku`，不占用官方 Shizuku 的任何标识，因此可以与官方 Shizuku 同时安装。两个管理器各自维护授权，哪个正在运行就由哪个提供特权服务。
