@@ -310,16 +310,27 @@
   /* ── 数据卡片：兜底值 → stats.json → GitHub API ────────────────────────── */
   function fmt(v) { return Number(v).toLocaleString('en-US'); }
 
-  function countUp(el, target) {
+  var statFrames = {};
+
+  function stopCountUp(key) {
+    if (statFrames[key]) {
+      cancelAnimationFrame(statFrames[key]);
+      delete statFrames[key];
+    }
+  }
+
+  function countUp(el, target, key) {
+    stopCountUp(key);
     if (reduceMotion || !isFinite(target)) { el.textContent = fmt(target); return; }
     var start = performance.now(), dur = 900;
     function step(now) {
       var p = Math.min(1, (now - start) / dur);
       var eased = 1 - Math.pow(1 - p, 3);
       el.textContent = fmt(Math.round(target * eased));
-      if (p < 1) requestAnimationFrame(step);
+      if (p < 1) statFrames[key] = requestAnimationFrame(step);
+      else delete statFrames[key];
     }
-    requestAnimationFrame(step);
+    statFrames[key] = requestAnimationFrame(step);
   }
 
   var statDone = {};      // key -> 已经写过真实数据（stats.json 或实时接口）
@@ -330,14 +341,16 @@
     var s = String(value);
     var numeric = /^\d+$/.test(s);
     statDone[key] = true;
-    [].slice.call(document.querySelectorAll('[data-stat="' + key + '"]')).forEach(function (el) {
-      if (numeric && !statAnimated[key]) {
-        statAnimated[key] = true;
-        countUp(el, Number(s));
-      } else {
-        el.textContent = numeric ? fmt(Number(s)) : s;
-      }
-    });
+    var els = [].slice.call(document.querySelectorAll('[data-stat="' + key + '"]'));
+    if (numeric) {
+      // stats.json / API 到得比兜底滚动快时，旧动画最后一帧不能覆盖真实值。
+      stopCountUp(key);
+      statAnimated[key] = true;
+      els.forEach(function (el) { el.textContent = fmt(Number(s)); });
+    } else {
+      stopCountUp(key);
+      els.forEach(function (el) { el.textContent = s; });
+    }
   }
 
   function initStats() {
@@ -353,7 +366,7 @@
       var raw = txt.replace(/[^\d]/g, '');
       if (!raw) return;
       statAnimated[key] = true;
-      countUp(el, Number(raw));
+      countUp(el, Number(raw), key);
     });
 
     // 2) 同源 stats.json（badges.yml 每小时刷新；api.github.com 被墙时就是它兜底）
