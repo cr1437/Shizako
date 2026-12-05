@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Her şey hazır. Bitirmek için devam et ya da Dhizuku uygulamaları için aşağıdan Cihaz Sahibi modunu etkinleştir.</string>
     <string name="comput_history_hint">Geçmişte gezinmek için klavyenin yukarı / aşağı tuşlarını kullan.</string>
     <string name="activation_tag_easiest">En kolay</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">WebView internet erişimi kapalı olduğu için dış bağlantılar engellendi.</string>
     <string name="activation_status_dhizuku">Cihaz Sahibi (Dhizuku)</string>
-    <string name="glass_material_glass">Buzlu cam</string>
     <string name="catalog_installing">Yükleniyor…</string>
     <string name="settings_ui_style">Arayüz stili</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d modül bulundu</string>
     <string name="update_download_failed_title">İndirme başarısız</string>
     <string name="download_action_open">Aç</string>
-    <string name="settings_glass_material">Materyal</string>
     <string name="adb_modules_title">ADB modülleri</string>
     <string name="accessibility_manager_unpin">Sabitlemeyi kaldır</string>
     <string name="lab_stub_note_body">Stub yalnızca imzalı bir APK\'dır: Shizuku ile aynı API izinlerini bildirir ama hiçbir şey uygulamaz. Gerçek ayrıcalık denetimleri yine Shizako\'nun kendisinden geçer. Kurulum sırasıyla Shizuku sunucusu, root ve kablosuz ADB üzerinden denenir; kaldırma yer tutucu paketi tekrar siler.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Çıktıyı kopyala</string>
     <string name="terminal_step_edit_title">Terminal uygulamanın paket adını gir</string>
     <string name="settings_greeting_morning">Günaydın, efendim</string>
-    <string name="settings_glass_material_summary">Buzlu cam / Akrilik / Mica, ayarlar Salt Player\'dan alındı</string>
     <string name="adb_modules_step_3_body">webui/ içine bir index.html koy; \"WebUI\" düğmesi onu yerel bir WebView\'de açar.</string>
     <string name="comput_warning_not_running">Zaten çalışan bir komut var. Önce onu durdur.</string>
     <string name="settings_high_refresh_rate_summary">Animasyonları ekranın en yüksek yenileme hızında çalıştır; kapatırsan sistem varsayılanına uyar (daha az güç harcar)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/sn</string>
     <string name="lab_connectors_uri">Sağlayıcı adresi (salt okunur, command adlı tek sütun):</string>
-    <string name="glass_material_none">Kapalı (yarı saydam)</string>
     <string name="setup_activate_running">Hizmet çalışıyor — o uyandı bile!</string>
     <string name="module_webui_close">Kapat</string>
     <string name="settings_auto_disable_usb_debugging">Açılışta USB hata ayıklamayı kapat</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s artık güvenilir değil.</string>
     <string name="comput_title">Comput konsolu</string>
     <string name="settings_module_policy_summary">Erişim modu, arka plan eylemleri, WebUI köprüsü</string>
-    <string name="settings_show_logs_tab_summary">Alt gezinme çubuğunda API çağrı günlüğü girişini göster</string>
     <string name="lab_stub_uninstall">Kaldır</string>
     <string name="adb_modules_toggle_failed">Modül durumu değiştirilemedi: %1$s</string>
     <string name="settings_api_log">API çağrı günlüğü</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Root olmadan arka plan uygulamalarının gizlice çalışmasını engelle.</string>
     <string name="comput_macros_empty">Henüz makro yok. Aşağıdaki düğmeyle bir tane ekle.</string>
     <string name="adb_modules_install_success">%1$s yüklendi</string>
-    <string name="glass_material_acrylic">Akrilik</string>
     <string name="accessibility_manager_keep_alive_group">Canlı tutma</string>
     <string name="activation_dhizuku_steps">Hizmet çalışıyorsa: aşağıdaki \"Etkinleştir\"e dokun, tek dokunuşla biter.\nHizmet çalışmıyorsa: komutu görüntüle ve bir bilgisayardan bir kez çalıştır.</string>
     <string name="activation_root_desc_detail">Cihazın zaten root\'luysa bu en kolay yoldur: süper kullanıcı iznini ver ve doğrudan başlat.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Nasıl okunur</string>
     <string name="module_only_in_custom">Yalnızca \"Özel\" modda etkili olur</string>
     <string name="watchdog_notification_title">Shizako bekçisi</string>
-    <string name="settings_ui_style_summary">Standart Material 3 ile cam materyali arasında geçiş yap</string>
     <string name="notify_install_title">Shizako güncellemesi hazır</string>
     <string name="settings_group_accessibility">Erişilebilirlik &amp; laboratuvar</string>
     <string name="home_info_apps">Yetkili uygulamalar</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makrolar</string>
     <string name="accessibility_manager_keep_alive_summary">Ön planda bir arka plan servisi çalıştırır: sistem tarafından kapatılan \"sabitlenmiş\" erişilebilirlik hizmetlerini otomatik olarak yeniden etkinleştirir. Shizuku gerekir.</string>
     <string name="star_no_browser">Açılabilecek bir tarayıcı bulunamadı, proje adresi panoya kopyalandı</string>
-    <string name="settings_show_logs_tab">Günlük sekmesini göster</string>
     <string name="adb_modules_trust_hint">Bir karta uzun basarak modülü \"Tam Güven\" olarak işaretle: bundan sonra erişim modu politikasını atlar.</string>
     <string name="terminal_section_manual">Elle kurulum</string>
     <string name="comput_output_title">Çıktı</string>

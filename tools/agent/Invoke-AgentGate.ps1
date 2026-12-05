@@ -157,26 +157,54 @@ $header = @(
     [Text.UTF8Encoding]::new($false)
 )
 
+$child = $null
 Push-Location $RepoRoot
 try {
-    # Windows PowerShell 5 会把原生命令写到 stderr 的普通提示包装成
-    # NativeCommandError；在 ErrorActionPreference=Stop 时，这会让 ForEach-Object
-    # 提前终止（例如 javac 的 deprecated API 提示），即使 Gradle 仍在正常构建。
-    # 这里仍把所有输出写入日志，成败只以 Gradle 的进程退出码为准。
-    $ErrorActionPreference = 'Continue'
-    & $java @gradleArgs *>&1 | ForEach-Object {
-        $line = [string]$_
-        Write-Host $line
+    # Windows PowerShell 5 wraps ordinary native stderr output as
+    # NativeCommandError. An independent hidden process with redirected
+    # stdout/stderr keeps javac warnings from truncating the gate; only the
+    # process exit code decides success.
+    $quotedArgs = foreach ($argument in $gradleArgs) {
+        if ($argument -match '\s') {
+            '"' + $argument + '"'
+        } else {
+            $argument
+        }
+    }
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $java
+    $startInfo.Arguments = $quotedArgs -join ' '
+    $startInfo.WorkingDirectory = $RepoRoot
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $true
+    $startInfo.RedirectStandardOutput = $true
+    $startInfo.RedirectStandardError = $true
+
+    $child = New-Object System.Diagnostics.Process
+    $child.StartInfo = $startInfo
+    if (-not $child.Start()) {
+        throw 'Failed to start Gradle process.'
+    }
+    $stdoutTask = $child.StandardOutput.ReadToEndAsync()
+    $stderrTask = $child.StandardError.ReadToEndAsync()
+    $child.WaitForExit()
+    $stdoutText = $stdoutTask.Result
+    $stderrText = $stderrTask.Result
+    $exitCode = $child.ExitCode
+    $outputText = $stdoutText + $stderrText
+    if ($outputText) {
+        Write-Host $outputText
         [IO.File]::AppendAllText(
             $logFile,
-            $line + [Environment]::NewLine,
+            $outputText,
             [Text.UTF8Encoding]::new($false)
         )
     }
-    $exitCode = $LASTEXITCODE
-    $ErrorActionPreference = 'Stop'
 }
 finally {
+    if ($child) {
+        $child.Dispose()
+    }
     Pop-Location
 }
 

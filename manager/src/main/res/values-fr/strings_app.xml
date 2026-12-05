@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">C\'est prêt. Continue pour terminer, ou active en bas le mode Propriétaire d\'appareil pour les applis Dhizuku.</string>
     <string name="comput_history_hint">Utilise les flèches haut / bas du clavier pour parcourir l\'historique.</string>
     <string name="activation_tag_easiest">Le plus simple</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">L\'ouverture des liens externes est bloquée car l\'accès Internet de la WebView est désactivé.</string>
     <string name="activation_status_dhizuku">Propriétaire d\'appareil (Dhizuku)</string>
-    <string name="glass_material_glass">Verre dépoli</string>
     <string name="catalog_installing">Installation…</string>
     <string name="settings_ui_style">Style de l\'interface</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d modules trouvés</string>
     <string name="update_download_failed_title">Échec du téléchargement</string>
     <string name="download_action_open">Ouvrir</string>
-    <string name="settings_glass_material">Matériau</string>
     <string name="adb_modules_title">Modules ADB</string>
     <string name="accessibility_manager_unpin">Détacher</string>
     <string name="lab_stub_note_body">Le stub est un APK de signature seule : il déclare les mêmes permissions d\'API que Shizuku mais ne l\'implémente pas. Les vraies vérifications de privilèges passent toujours par Shizako elle-même. L\'installation est tentée via le serveur Shizuku, puis root, puis le débogage sans fil ; la désinstallation supprime à nouveau le paquet factice.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Copier la sortie</string>
     <string name="terminal_step_edit_title">Indique ton appli de terminal</string>
     <string name="settings_greeting_morning">Bonjour, maître</string>
-    <string name="settings_glass_material_summary">Verre dépoli / Acrylic / Mica, les mêmes recettes que Salt Player</string>
     <string name="adb_modules_step_3_body">Mets un index.html dans webui/ et le bouton « WebUI » l\'ouvrira dans une WebView locale.</string>
     <string name="comput_warning_not_running">Une commande est déjà en cours. Arrête-la d\'abord.</string>
     <string name="settings_high_refresh_rate_summary">Faire tourner les animations de Shizako au taux de rafraîchissement maximal de l\'écran ; désactive pour suivre la valeur par défaut du système (économie d\'énergie)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adresse du provider (lecture seule, une colonne nommée command) :</string>
-    <string name="glass_material_none">Désactivé (translucide)</string>
     <string name="setup_activate_running">Le service tourne — elle est réveillée !</string>
     <string name="module_webui_close">Fermer</string>
     <string name="settings_auto_disable_usb_debugging">Couper le débogage USB au démarrage</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s n\'est plus de confiance.</string>
     <string name="comput_title">Console Comput</string>
     <string name="settings_module_policy_summary">Mode d\'accès, actions en arrière-plan, pont WebUI</string>
-    <string name="settings_show_logs_tab_summary">Afficher l\'entrée du journal des appels d\'API dans la barre du bas</string>
     <string name="lab_stub_uninstall">Désinstaller</string>
     <string name="adb_modules_toggle_failed">Impossible de changer l\'état du module : %1$s</string>
     <string name="settings_api_log">Journal des appels d\'API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Empêcher les applis en arrière-plan de tourner, sans root.</string>
     <string name="comput_macros_empty">Aucune macro pour l\'instant. Ajoute-en une avec le bouton ci-dessous.</string>
     <string name="adb_modules_install_success">%1$s installé</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Maintien en vie</string>
     <string name="activation_dhizuku_steps">Service en marche : appuie sur Activer ci-dessous, c\'est fait en un appui.\nService arrêté : regarde la commande et exécute-la une fois depuis un ordinateur.</string>
     <string name="activation_root_desc_detail">Si ton appareil est déjà rooté, c\'est la façon la plus simple : accorde l\'accès superutilisateur et démarre directement.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Comment le lire</string>
     <string name="module_only_in_custom">Ne prend effet qu\'en mode Personnalisé</string>
     <string name="watchdog_notification_title">Watchdog de Shizako</string>
-    <string name="settings_ui_style_summary">Basculer entre le Material 3 standard et le verre liquide</string>
     <string name="notify_install_title">Mise à jour Shizako prête</string>
     <string name="settings_group_accessibility">Accessibilité et labo</string>
     <string name="home_info_apps">Applis autorisées</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Macros</string>
     <string name="accessibility_manager_keep_alive_summary">Lance un démon en premier plan qui réactive les services d\'accessibilité épinglés chaque fois que le système les coupe. Nécessite Shizuku.</string>
     <string name="star_no_browser">Aucun navigateur disponible — l\'URL du projet a été copiée</string>
-    <string name="settings_show_logs_tab">Afficher l\'onglet des journaux</string>
     <string name="adb_modules_trust_hint">Appuie longuement sur une carte pour marquer un module comme Confiance totale : il contourne alors la politique du mode d\'accès.</string>
     <string name="terminal_section_manual">Configuration manuelle</string>
     <string name="comput_output_title">Sortie</string>

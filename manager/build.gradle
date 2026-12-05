@@ -291,13 +291,6 @@ dependencies {
     // 背景图取色：Palette API（dominantSwatch → titleTextColor / bodyTextColor）
     implementation 'androidx.palette:palette-ktx:1.0.0'
 
-    // 背景模糊 / 材质：Haze（chrisbanes）—— 椒盐音乐的 Salt UI 用的就是它。
-    // SaltUI 的 SaltHazeStyles（blurryGlass / acrylic / mica）直接跑在 Haze 上，
-    // 所以这里用同一个库、同一套参数，材质观感才能对上。
-    // 2.0.x 需要 Compose 1.12 / Kotlin 2.4（本项目工具链是 2.2.21 / Compose 1.9.4），
-    // 1.6.10 正好是「Compose 1.8 起、Kotlin 2.1 起」的版本，功能和 API 够用。
-    implementation 'dev.chrisbanes.haze:haze:1.6.10'
-
     implementation 'com.github.topjohnwu.libsu:core:6.0.0'
 
     // Real-time frosted glass for the app bar: https://github.com/Dimezis/BlurView

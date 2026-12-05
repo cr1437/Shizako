@@ -317,18 +317,7 @@ object BackgroundHelper {
         }
     }
 
-    /**
-     * Compose 侧用的背景 Bitmap（Haze 的 hazeSource 需要真像素，不能只是 View 的 windowBackground）。
-     * 没设置自定义图片时返回 null —— 这时候页面底色就是主题纯色。
-     *
-     * 同样按屏幕尺寸采样解码：Haze 取像本来就会自己缩，没必要拿 4K 原图。
-     */
-    fun loadBitmap(context: Context): Bitmap? {
-        val file = currentFile(context) ?: return null
-        return decodeSampled(file, screenMaxEdge(context))
-    }
-
-    /** 当前底图的版本号（文件修改时间）：换图/裁切/调模糊后用它让 Compose 重新记 Bitmap。 */
+    /** 当前底图的版本号（文件修改时间）：换图 / 裁切 / 调模糊后让相关缓存失效。 */
     fun imageVersion(context: Context): Long = currentFile(context)?.lastModified() ?: 0L
 
     // ---- 复用的解码结果：自适应文字取色要反复读这张图，不能每次都解码 ----

@@ -58,6 +58,7 @@ ext {
     // 继续叫 3.20 反而容易让用户低估这次升级。versionCode 同步跳到 400。
     // zako4.01：补齐 Dhizuku 授权与 Device Owner 生命周期，恢复 root 服务重启后的
     // 持久化授权，并修复玻璃风格授权弹窗的可读性。
-    versionCode = 401
-    versionName = "zako4.01"
+    // zako4.02：补齐首次启动权限准备，精简外观与导航设置，并修复设备管理员撤销。
+    versionCode = 402
+    versionName = "zako4.02"
 }

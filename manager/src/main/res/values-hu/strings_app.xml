@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Minden kész. Folytasd a befejezéshez, vagy aktiváld lent az Eszköztulajdonos módot a Dhizuku-alkalmazásokhoz.</string>
     <string name="comput_history_hint">A beviteli mezőben a billentyűzet fel / le nyilaival jársz végig az előzményeken.</string>
     <string name="activation_tag_easiest">Legegyszerűbb</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">A külső hivatkozások megnyitása tiltott, mert a WebView internet-hozzáférése ki van kapcsolva.</string>
     <string name="activation_status_dhizuku">Eszköztulajdonos (Dhizuku)</string>
-    <string name="glass_material_glass">Elmosott üveg</string>
     <string name="catalog_installing">Telepítés…</string>
     <string name="settings_ui_style">Felület stílusa</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d modul található</string>
     <string name="update_download_failed_title">A letöltés nem sikerült</string>
     <string name="download_action_open">Megnyitás</string>
-    <string name="settings_glass_material">Anyag</string>
     <string name="adb_modules_title">ADB-modulok</string>
     <string name="accessibility_manager_unpin">Rögzítés feloldása</string>
     <string name="lab_stub_note_body">A stub egy csak aláírással rendelkező APK: ugyanazokat az API-engedélyeket deklarálja, mint a Shizuku, de semmit nem valósít meg. A valódi engedélyellenőrzést továbbra is maga Shizako végzi. A telepítés a Shizuku szerveren, majd a rooton, végül a vezeték nélküli ADB-n keresztül történik; az eltávolítás törli a helyettesítő csomagot.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kimenet másolása</string>
     <string name="terminal_step_edit_title">Add meg a terminálalkalmazásod csomagnevét</string>
     <string name="settings_greeting_morning">Jó reggelt, gazdám</string>
-    <string name="settings_glass_material_summary">Elmosott üveg / Akril / Mica, ugyanazok a receptek, mint a Salt Playerben</string>
     <string name="adb_modules_step_3_body">Tegyél egy index.html fájlt a webui/ könyvtárba, és a „WebUI" gomb egy helyi WebView-ban megnyitja.</string>
     <string name="comput_warning_not_running">Már fut egy parancs. Először állítsd le.</string>
     <string name="settings_high_refresh_rate_summary">Az animációk a kijelző legmagasabb frissítési gyakoriságán futnak; kikapcsolva a rendszer alapértelmezését követi (takarékosabb)</string>
@@ -276,7 +272,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider-címe (csak olvasható, egy oszlop, a neve command):</string>
-    <string name="glass_material_none">Kikapcsolva (áttetsző)</string>
     <string name="setup_activate_running">A szolgáltatás fut — már ébren van!</string>
     <string name="module_webui_close">Bezárás</string>
     <string name="settings_auto_disable_usb_debugging">USB-hibakeresés kikapcsolása rendszerindításkor</string>
@@ -284,7 +279,6 @@
     <string name="adb_modules_trust_off">%1$s már nem megbízható.</string>
     <string name="comput_title">Comput konzol</string>
     <string name="settings_module_policy_summary">Hozzáférési mód, háttérműveletek, WebUI-híd</string>
-    <string name="settings_show_logs_tab_summary">Az API-hívásnapló bejegyzés megjelenítése az alsó navigációban</string>
     <string name="lab_stub_uninstall">Eltávolítás</string>
     <string name="adb_modules_toggle_failed">A modul állapotát nem sikerült megváltoztatni: %1$s</string>
     <string name="settings_api_log">API-hívásnapló</string>
@@ -346,7 +340,6 @@
     <string name="download_app_brevent_desc">Akadályozd meg, hogy a háttéralkalmazások root nélkül fussanak.</string>
     <string name="comput_macros_empty">Még nincs makró. Adj hozzá egyet a lenti gombbal.</string>
     <string name="adb_modules_install_success">%1$s telepítve</string>
-    <string name="glass_material_acrylic">Akril</string>
     <string name="accessibility_manager_keep_alive_group">Életben tartás</string>
     <string name="activation_dhizuku_steps">Ha a szolgáltatás fut: koppints lent az Aktiválás gombra, és egy koppintással kész.\nHa nem fut: nézd meg a parancsot, és futtasd egyszer számítógépről.</string>
     <string name="activation_root_desc_detail">Ha az eszközöd már rootolt, ez a legegyszerűbb út: adj superuser hozzáférést, és indítsd el közvetlenül.</string>
@@ -434,7 +427,6 @@
     <string name="lab_connectors_query_title">Hogyan olvasd</string>
     <string name="module_only_in_custom">Csak „Egyéni" módban lép érvénybe</string>
     <string name="watchdog_notification_title">Shizako watchdog</string>
-    <string name="settings_ui_style_summary">Váltás a szabványos Material 3 és az üveghatás között</string>
     <string name="notify_install_title">A Shizako frissítés készen áll</string>
     <string name="settings_group_accessibility">Kisegítő lehetőségek és&amp; labor</string>
     <string name="home_info_apps">Engedélyezett alkalmazások</string>
@@ -456,7 +448,6 @@
     <string name="comput_settings_macros">Makrók</string>
     <string name="accessibility_manager_keep_alive_summary">Háttérben futó démont indít, amely újra engedélyezi a rögzített kisegítő szolgáltatásokat, valahányszor a rendszer kikapcsolja őket. Shizuku szükséges.</string>
     <string name="star_no_browser">Nincs elérhető böngésző — a projekt URL-je a vágólapra került.</string>
-    <string name="settings_show_logs_tab">Naplófül megjelenítése</string>
     <string name="adb_modules_trust_hint">Hosszan nyomj meg egy kártyát, hogy a modult Teljesen megbízhatónak jelöld: ezután megkerüli a hozzáférési mód szabályzatát.</string>
     <string name="terminal_section_manual">Kézi beállítás</string>
     <string name="comput_output_title">Kimenet</string>

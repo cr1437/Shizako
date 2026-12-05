@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Готово. Продължете към финалния екран или активирайте режима „владелец на устройството“ по-долу за приложенията с Dhizuku.</string>
     <string name="comput_history_hint">Ползвайте стрелките нагоре / надолу на клавиатурата, за да минавате през историята.</string>
     <string name="activation_tag_easiest">Най-лесно</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Отварянето на външни връзки е блокирано, защото достъпът на WebView до интернет е изключен.</string>
     <string name="activation_status_dhizuku">Владелец на устройството (Dhizuku)</string>
-    <string name="glass_material_glass">Матова стъклена повърхност</string>
     <string name="catalog_installing">Инсталиране…</string>
     <string name="settings_ui_style">Стил на интерфейса</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Намерени модули: %1$d</string>
     <string name="update_download_failed_title">Изтеглянето не успя</string>
     <string name="download_action_open">Отвори</string>
-    <string name="settings_glass_material">Материал</string>
     <string name="adb_modules_title">ADB модули</string>
     <string name="accessibility_manager_unpin">Откачи</string>
     <string name="lab_stub_note_body">Stub пакетът е APK само с подпис: декларира същите API разрешения като Shizuku, но не съдържа никаква реализация. Истинските проверки на правата пак минават през самата Shizako. Инсталирането се опитва първо през услугата Shizuku, после през root, после през безжичен ADB; деинсталирането премахва пакета-заместител.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Копирай изхода</string>
     <string name="terminal_step_edit_title">Въведете името на пакета на вашия терминал</string>
     <string name="settings_greeting_morning">Добро утро, господарю</string>
-    <string name="settings_glass_material_summary">Матова стъклена повърхност / Acrylic / Mica, същите параметри като в Salt Player</string>
     <string name="adb_modules_step_3_body">Поставете index.html в webui/ и бутонът „WebUI“ ще го отвори в локален WebView.</string>
     <string name="comput_warning_not_running">Вече се изпълнява команда. Първо я спрете.</string>
     <string name="settings_high_refresh_rate_summary">Анимациите на Shizako да вървят на максималната честота на екрана; изключете, за да следвате системната настройка (по-икономично)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Адрес на доставчика (само за четене, една колона с име command):</string>
-    <string name="glass_material_none">Изключено (полупрозрачно)</string>
     <string name="setup_activate_running">Услугата работи — тя се събуди!</string>
     <string name="module_webui_close">Затвори</string>
     <string name="settings_auto_disable_usb_debugging">Изключи USB отстраняването на грешки при стартиране</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s вече не е доверен.</string>
     <string name="comput_title">Конзола Comput</string>
     <string name="settings_module_policy_summary">Режим на достъп, фонови действия, WebUI мост</string>
-    <string name="settings_show_logs_tab_summary">Показване на дневника с API извиквания в долната навигация</string>
     <string name="lab_stub_uninstall">Деинсталирай</string>
     <string name="adb_modules_toggle_failed">Състоянието на модула не можа да се промени: %1$s</string>
     <string name="settings_api_log">Дневник на API извикванията</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Спрете фоновите приложения да работят скришом, без root.</string>
     <string name="comput_macros_empty">Още няма макрос. Добавете такъв с бутона по-долу.</string>
     <string name="adb_modules_install_success">Инсталирано: %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Поддържане на живо</string>
     <string name="activation_dhizuku_steps">Когато услугата работи: натиснете „Активирай“ по-долу и е готово с едно докосване.\nКогато услугата не работи: вижте командата и я изпълнете веднъж от компютър.</string>
     <string name="activation_root_desc_detail">Ако устройството вече е с root, това е най-лесният начин: дайте права на суперпотребител и стартирайте директно.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Как се чете</string>
     <string name="module_only_in_custom">Влиза в сила само в режим „Персонализиран“</string>
     <string name="watchdog_notification_title">Shizako watchdog</string>
-    <string name="settings_ui_style_summary">Превключване между стандартния Material 3 и стъкления материал</string>
     <string name="notify_install_title">Новата версия на Shizako е готова</string>
     <string name="settings_group_accessibility">Достъпност &amp; лаборатория</string>
     <string name="home_info_apps">Упълномощени приложения</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Макроси</string>
     <string name="accessibility_manager_keep_alive_summary">Стартира фонова услуга, която включва отново закрепените услуги за достъпност, щом системата ги изключи. Изисква Shizuku.</string>
     <string name="star_no_browser">Няма наличен браузър — адресът на проекта е копиран</string>
-    <string name="settings_show_logs_tab">Показвай раздела с дневника</string>
     <string name="adb_modules_trust_hint">Задръжте карта, за да отбележите модула като „напълно доверен“: тогава той заобикаля политиката за режим на достъп.</string>
     <string name="terminal_section_manual">Ръчна настройка</string>
     <string name="comput_output_title">Изход</string>

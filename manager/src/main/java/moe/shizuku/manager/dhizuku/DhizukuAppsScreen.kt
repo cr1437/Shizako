@@ -78,6 +78,7 @@ fun DhizukuAppsScreen(
     onViewCommand: () -> Unit,
     onClearDeviceOwner: () -> Unit,
     onClearDeviceAdmin: () -> Unit,
+    onClearProfileOwner: () -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     // F1：多选（与 Shizako 页独立维护，状态由 AppsFragment 持有）
     selectionMode: Boolean = false,
@@ -96,15 +97,16 @@ fun DhizukuAppsScreen(
                     text = stringResource(
                         when (adminState) {
                             DhizukuAdminState.DEVICE_OWNER -> R.string.dhizuku_device_owner_enabled
+                            DhizukuAdminState.PROFILE_OWNER -> R.string.dhizuku_profile_owner_enabled
                             DhizukuAdminState.DEVICE_ADMIN -> R.string.dhizuku_device_admin_enabled
                             DhizukuAdminState.NONE -> R.string.dhizuku_device_owner_disabled
                         }
                     ),
                     secondary = stringResource(
-                        if (adminState == DhizukuAdminState.DEVICE_ADMIN) {
-                            R.string.dhizuku_device_admin_desc
-                        } else {
-                            R.string.dhizuku_device_owner_desc
+                        when (adminState) {
+                            DhizukuAdminState.DEVICE_ADMIN -> R.string.dhizuku_device_admin_desc
+                            DhizukuAdminState.PROFILE_OWNER -> R.string.dhizuku_profile_owner_desc
+                            else -> R.string.dhizuku_device_owner_desc
                         }
                     ),
                 )
@@ -138,6 +140,16 @@ fun DhizukuAppsScreen(
                                 ),
                                 enabled = !clearingDeviceAdmin && !activating,
                                 onClick = onClearDeviceAdmin,
+                            )
+                        } else if (adminState == DhizukuAdminState.PROFILE_OWNER) {
+                            HintSecondaryButton(
+                                palette = palette,
+                                text = stringResource(
+                                    if (clearingDeviceAdmin) R.string.dhizuku_clear_admin_running
+                                    else R.string.dhizuku_clear_profile_owner_action
+                                ),
+                                enabled = !clearingDeviceAdmin && !activating,
+                                onClick = onClearProfileOwner,
                             )
                         }
                     }

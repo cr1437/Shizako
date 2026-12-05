@@ -29,6 +29,8 @@
     <string name="dhizuku_device_admin_enabled">Shizako酱 当前是设备管理员</string>
     <string name="dhizuku_device_admin_desc">设备所有者未激活。Dhizuku 特权暂不可用；如果不再需要这层管理权限，可以在这里关闭。</string>
     <string name="dhizuku_device_admin_disabled">设备管理员已关闭</string>
+    <string name="dhizuku_profile_owner_enabled">Shizako酱 当前是配置文件所有者</string>
+    <string name="dhizuku_profile_owner_desc">设备所有者未激活。如果不再需要这层配置文件所有者权限，可以在这里取消。</string>
     <string name="dhizuku_manage_title">Dhizuku 授权的应用</string>
     <string name="dhizuku_manage_empty">还没有授权任何应用。\n支持 Dhizuku 的应用会在第一次使用时来敲门申请。</string>
     <string name="dhizuku_revoke_title">收回特权</string>
@@ -47,6 +49,11 @@
     <string name="dhizuku_clear_admin_message">这里只会关闭 Shizako酱 的普通设备管理员权限，不会移除设备所有者。</string>
     <string name="dhizuku_clear_admin_success">已取消设备管理员</string>
     <string name="dhizuku_clear_admin_failed">取消设备管理员失败：%1$s</string>
+    <string name="dhizuku_clear_profile_owner_action">取消配置文件所有者</string>
+    <string name="dhizuku_clear_profile_owner_title">取消配置文件所有者？</string>
+    <string name="dhizuku_clear_profile_owner_message">这会把配置文件所有者身份交还系统，并移除 Shizako酱 设置的相关设备策略。不会移除设备所有者。</string>
+    <string name="dhizuku_clear_profile_owner_success">已取消配置文件所有者</string>
+    <string name="dhizuku_clear_profile_owner_failed">取消配置文件所有者失败：%1$s</string>
     <string name="dhizuku_refresh">刷新列表</string>
     <string name="dhizuku_what_title">这是什么</string>
     <string name="dhizuku_what_body">Dhizuku 模式下，Shizako酱 是设备所有者，可以把这份特权分给别的应用。这里列的就是借到特权的应用 —— 不想给了就点「收回特权」，下次它要用来敲门重新申请。</string>
@@ -451,7 +458,7 @@
     <!-- Shizako: 补充翻译 -->
     <string name="setup_welcome_title">初次见面，主人</string>
     <string name="setup_welcome_subtitle">只需几步简单的调教，Shizako酱就能为主人效劳了。</string>
-    <string name="setup_welcome_detail">1 · 读完免责声明并同意\n2 · 选语言和外观\n3 · 选一条你最喜欢的激活方式\n4 · 就在引导里当场把她叫醒\n5 · 完成——之后所有选择都能在「调教设置」里改\n\n她不上传任何数据、不需要账号；每一个权限都由主人当面点头。</string>
+    <string name="setup_welcome_detail">1 · 读完免责声明并同意\n2 · 选语言和外观\n3 · 准备通知与后台保活权限\n4 · 选一条你最喜欢的激活方式\n5 · 就在引导里当场把她叫醒\n\n她不上传任何数据、不需要账号；每一个权限都由主人当面点头。</string>
     <string name="setup_welcome_feat_title">她会为主人做什么？</string>
     <string name="setup_welcome_feat_apps">应用管理</string>
     <string name="setup_welcome_feat_apps_desc">授权、冻结、卸载，或让她成为「设备所有者」，替主人看管手机里的应用。</string>
@@ -477,6 +484,27 @@
     <string name="setup_mode_follow_system">跟随系统</string>
     <string name="setup_mode_light">浅色</string>
     <string name="setup_mode_dark">深色</string>
+    <string name="setup_permissions_title">准备权限</string>
+    <string name="setup_permissions_subtitle">继续前需要通知与后台保活两项设备权限。部分系统还会额外限制应用后台活动，所有弹窗都由主人亲自处理。</string>
+    <string name="setup_permissions_required_title">本设备需要</string>
+    <string name="setup_permission_notification_title">通知</string>
+    <string name="setup_permission_notification_body">用于显示无线配对码、下载与安装进度、服务状态。Android 13 及以上会以运行时权限的形式申请。</string>
+    <string name="setup_permission_battery_title">后台保活</string>
+    <string name="setup_permission_battery_body">把 Shizako 加入电池优化白名单，让服务从最近任务划掉后仍能自动恢复连接。</string>
+    <string name="setup_permission_status_granted">已就绪</string>
+    <string name="setup_permission_status_missing">待获取</string>
+    <string name="setup_permission_status_manual">需手动确认</string>
+    <string name="setup_permission_open_settings">前往设置</string>
+    <string name="setup_permission_vendor_title">厂商后台限制</string>
+    <string name="setup_permission_vendor_body">部分系统会另外限制自启动、关联启动、后台活动或后台高耗电。这些开关无法自动检测，请在系统页面中手动确认。</string>
+    <string name="setup_permissions_grant_all">获取缺失权限</string>
+    <string name="setup_permissions_all_ready">两项可检测权限均已生效。如果页面提供了厂商后台限制，请一并手动确认。</string>
+    <string name="setup_permissions_note">如果系统页面没有提供对应选项，可以先跳过，之后在设置中开启。跳过不会授予任何特权。</string>
+    <string name="setup_permissions_skip">跳过</string>
+    <string name="setup_permissions_incomplete">请先获取两项权限，或选择跳过。</string>
+    <string name="setup_permissions_battery_unavailable">此设备无法打开电池优化设置。</string>
+    <string name="setup_permissions_settings_unavailable">无法打开系统权限页面，请手动进入设置。</string>
+    <string name="setup_permissions_vendor_fallback">此系统的专用后台页面不可用，已改为打开应用信息页。</string>
     <string name="setup_start_method_title">选择激活方式</string>
     <string name="setup_start_method_subtitle">选一条现在最方便的路，下一步就照它来。之后想换，在「一站式激活」里随时可以。</string>
     <string name="setup_start_method_adb_detail">既没有 root、系统又低于 Android 11？连上电脑执行一次命令即可；命令下一步会显示。</string>
@@ -555,13 +583,10 @@
     <string name="search">搜索</string>
 
     <string name="settings_theme_color">主题色</string>
-    <string name="settings_show_logs_tab">显示日志标签页</string>
-    <string name="settings_show_logs_tab_summary">在底部导航中显示 API 调用日志入口</string>
     <string name="theme_color_default">默认（樱花粉）</string>
     <string name="theme_color_sakura">樱花粉</string>
 
     <string name="settings_ui_style">界面风格</string>
-    <string name="settings_ui_style_summary">在标准 Material 3 与玻璃材质之间切换</string>
 <string name="ui_style_md3">Material 3</string>
 <string name="ui_style_glass">玻璃材质</string>
 
@@ -668,13 +693,7 @@
     <string name="settings_nav_drag_to_sort">拖动排序</string>
 
     <!-- 玻璃材质（照搬 Salt Player / Salt UI 的三档材质） -->
-    <string name="settings_glass_material">材质</string>
-    <string name="settings_glass_material_summary">毛玻璃 / 亚克力 / 云母，参数照搬椒盐音乐</string>
     <string name="settings_glass_blur">材质模糊</string>
-    <string name="glass_material_glass">毛玻璃</string>
-    <string name="glass_material_acrylic">亚克力</string>
-    <string name="glass_material_mica">云母</string>
-    <string name="glass_material_none">关闭（半透明）</string>
     <string name="settings_live_blur">实时磨砂（顶栏 / 底栏）</string>
     <string name="settings_live_blur_summary">顶栏底栏实时模糊下方滚动内容。默认关闭：它每帧要把整屏重录一遍再模糊，滚动会掉帧，而且模糊比内容慢一帧（卡片边缘拖影）。</string>
     <string name="update_no_network">没有网络连接 —— 其它功能离线照样能用</string>

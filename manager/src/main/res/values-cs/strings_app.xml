@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Hotovo. Můžeš pokračovat na konec, nebo níž aktivovat režim vlastníka zařízení pro aplikace Dhizuku.</string>
     <string name="comput_history_hint">V políčku procházej historii klávesami nahoru / dolů.</string>
     <string name="activation_tag_easiest">Nejjednodušší</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Otevírání externích odkazů je zablokované, protože WebView nemá přístup k internetu.</string>
     <string name="activation_status_dhizuku">Vlastník zařízení (Dhizuku)</string>
-    <string name="glass_material_glass">Rozostřené sklo</string>
     <string name="catalog_installing">Instaluji…</string>
     <string name="settings_ui_style">Vzhled rozhraní</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Nalezené moduly: %1$d</string>
     <string name="update_download_failed_title">Stahování selhalo</string>
     <string name="download_action_open">Otevřít</string>
-    <string name="settings_glass_material">Materiál</string>
     <string name="adb_modules_title">ADB moduly</string>
     <string name="accessibility_manager_unpin">Odepnout</string>
     <string name="lab_stub_note_body">Stub je APK jen s podpisem: deklaruje stejná API oprávnění jako Shizuku, ale nic neimplementuje. Skutečné kontroly oprávnění pořád dělá samo Shizako. Instalace se zkouší přes server Shizuku, pak root a nakonec bezdrátové ADB; odinstalace zástupný balíček zase odstraní.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopírovat výstup</string>
     <string name="terminal_step_edit_title">Zadej balíček své terminálové aplikace</string>
     <string name="settings_greeting_morning">Dobré ráno, pane</string>
-    <string name="settings_glass_material_summary">Rozostřené sklo / Akryl / Mica, stejné recepty jako v Salt Playeru</string>
     <string name="adb_modules_step_3_body">Vlož index.html do webui/ a tlačítko „WebUI“ ho otevře v místním WebView.</string>
     <string name="comput_warning_not_running">Už běží jiný příkaz. Nejdřív ho zastav.</string>
     <string name="settings_high_refresh_rate_summary">Nechat animace běžet na nejvyšší obnovovací frekvenci displeje; vypnutím se appka drží systémové předvolby (šetří baterii)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adresa poskytovatele (jen pro čtení, jeden sloupec s názvem command):</string>
-    <string name="glass_material_none">Vypnuto (průsvitné)</string>
     <string name="setup_activate_running">Služba běží — už je vzhůru!</string>
     <string name="module_webui_close">Zavřít</string>
     <string name="settings_auto_disable_usb_debugging">Vypnout USB ladění po startu</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s už není důvěryhodný.</string>
     <string name="comput_title">Konzole Comput</string>
     <string name="settings_module_policy_summary">Režim přístupu, akce na pozadí, můstek WebUI</string>
-    <string name="settings_show_logs_tab_summary">Zobrazit položku protokolu volání API ve spodní navigaci</string>
     <string name="lab_stub_uninstall">Odinstalovat</string>
     <string name="adb_modules_toggle_failed">Stav modulu nešlo změnit: %1$s</string>
     <string name="settings_api_log">Protokol volání API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Zabraň aplikacím běžet na pozadí i bez rootu.</string>
     <string name="comput_macros_empty">Zatím žádné makro. Přidej ho tlačítkem níž.</string>
     <string name="adb_modules_install_success">Nainstalováno %1$s</string>
-    <string name="glass_material_acrylic">Akryl</string>
     <string name="accessibility_manager_keep_alive_group">Trvalý běh</string>
     <string name="activation_dhizuku_steps">Když služba běží: ťukni níž na „Aktivovat“ a je to na jedno ťuknutí.\nKdyž služba neběží: zobraz si příkaz a jednou ho spusť z počítače.</string>
     <string name="activation_root_desc_detail">Když má zařízení root, je tohle nejjednodušší cesta: uděl superuživateli přístup a rovnou spusť službu.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Jak to číst</string>
     <string name="module_only_in_custom">Funguje jen v režimu „Vlastní“</string>
     <string name="watchdog_notification_title">Hlídač Shizako</string>
-    <string name="settings_ui_style_summary">Přepni mezi standardním Material 3 a Liquid Glass</string>
     <string name="notify_install_title">Nová verze Shizako je připravena</string>
     <string name="settings_group_accessibility">Usnadnění a laboratoř</string>
     <string name="home_info_apps">Povolené aplikace</string>
@@ -458,7 +450,6 @@
     <string name="comput_settings_macros">Makra</string>
     <string name="accessibility_manager_keep_alive_summary">Spouští daemon na pozadí, který znovu zapne připnuté služby usnadnění, kdykoli je systém vypne. Vyžaduje Shizuku.</string>
     <string name="star_no_browser">Nenašel se žádný prohlížeč — adresa projektu je zkopírovaná</string>
-    <string name="settings_show_logs_tab">Zobrazit kartu protokolů</string>
     <string name="adb_modules_trust_hint">Dlouhým stiskem karty můžeš modul označit jako „plná důvěra“: pak obchází zásadu režimu přístupu.</string>
     <string name="terminal_section_manual">Ruční nastavení</string>
     <string name="comput_output_title">Výstup</string>

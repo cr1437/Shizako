@@ -151,9 +151,11 @@
   deprecated API 提示。
 - 根因：Windows PowerShell 5 在 `ErrorActionPreference=Stop` 下把原生命令 stderr
   包装成 `NativeCommandError`，即使 Gradle 尚未失败也会终止输出管道。
-- 处理：`Invoke-AgentGate.ps1` 在收集 Gradle 输出时临时使用
-  `ErrorActionPreference=Continue`，日志仍完整保留，最终只按 Gradle 退出码判定。
-- 验证：该分支曾连续中断两次 Full；修正后 Full 已完整通过，release/R8 正常结束。
+ - 处理：`Invoke-AgentGate.ps1` 通过隐藏的 .NET 子进程运行 Gradle，异步消费 stdout 和
+   stderr，再只按真实进程退出码判定。脚本本身必须保持 ASCII，否则 Windows PowerShell
+   5.1 在无 BOM 脚本中遇到中文注释时可能解析失败。
+ - 验证：2026-12-05 的 `Full` 完整通过并正常完成 release/R8，
+   `BUILD SUCCESSFUL in 4m 14s`。
 
 ### AIDL 在中文用户名路径下会触发 UTF-8 编译错误
 
@@ -231,6 +233,15 @@
   API 37 起的 AVD 还应检查 `getconf PAGE_SIZE`。
 - 验证：本机曾因此无法执行 API 34+ 验证。
 - 遗留：新 AVD 应显式设置 `ANDROID_AVD_HOME=E:\build-env\android-avd`，避免创建到 C 盘用户目录。
+
+### 单个 AVD 的包管理器可能损坏
+
+- 触发：APK 在 API 31 AVD 安装成功，`dumpsys package` 能列出 Activity，但同包所有
+  Activity 启动都返回 `Error type 3`。
+- 排除：卸载重装、重启 AVD、直接使用完整组件名均不能修复；不是 App 崩溃或清单缺失。
+- 处理：关闭该 AVD，改用另一个真实 API 相同的已知可启动 AVD。2026-12-05
+  `shizako31` 出现该问题，`shizako33` 虽实为 API 31，但安装与启动正常。
+- 遗留：先核对实际 API 和包启动结果，再判断是否继续测试。
 
 ### sdkmanager 拉取新镜像可能卡死或拖垮宿主
 

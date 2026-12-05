@@ -38,12 +38,10 @@
     <string name="setup_activate_hint_done">Semua siap. Teruskan untuk menamatkan, atau aktifkan mod Pemilik Peranti di bawah untuk aplikasi Dhizuku.</string>
     <string name="comput_history_hint">Guna kekunci atas / bawah papan kekunci untuk menyelak sejarah.</string>
     <string name="activation_tag_easiest">Paling mudah</string>
-    <string name="glass_material_mica">Mika</string>
     <string name="module_webui_external_blocked">Membuka pautan luar disekat kerana akses internet WebView dimatikan.</string>
     <string name="dialog_adb_discovery_message">\"Sila hidupkan \"Penyahpepijatan wayarles\" dalam \"Pilihan pembangun\". \"Penyahpepijatan wayarles\" dimatikan secara automatik apabila rangkaian berubah. Perhatian, jangan matikan \"Pilihan pembangun\" atau \"Penyahpepijatan USB\", jika tidak Shizako akan berhenti.\"</string>
     <string name="activation_status_dhizuku">Pemilik Peranti (Dhizuku)</string>
     <string name="settings_crash_logs_empty">Tiada log ranap</string>
-    <string name="glass_material_glass">Kaca kabur</string>
     <string name="catalog_installing">Memasang…</string>
     <string name="settings_ui_style">Gaya antara muka</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -180,7 +178,6 @@
     <string name="catalog_results">%1$d modul ditemui</string>
     <string name="update_download_failed_title">Muat turun gagal</string>
     <string name="download_action_open">Buka</string>
-    <string name="settings_glass_material">Bahan</string>
     <string name="adb_modules_title">Modul ADB</string>
     <string name="accessibility_manager_unpin">Nyahsemat</string>
     <string name="lab_stub_note_body">Stub ialah APK tandatangan sahaja: ia mengisytiharkan kebenaran API yang sama seperti Shizuku tetapi tidak melaksanakan apa-apa. Pemeriksaan keistimewaan sebenar masih melalui Shizako sendiri. Pemasangan dicuba melalui pelayan Shizuku, kemudian root, kemudian ADB wayarles; penyahpasangan akan membuang semula pakej pemegang tempat itu.</string>
@@ -216,7 +213,6 @@
     <string name="comput_toolbar_copy">Salin output</string>
     <string name="terminal_step_edit_title">Tetapkan nama pakej aplikasi terminal anda</string>
     <string name="settings_greeting_morning">Selamat pagi, tuan</string>
-    <string name="settings_glass_material_summary">Kaca kabur / Akrilik / Mika, resipi sama seperti Salt Player</string>
     <string name="adb_modules_step_3_body">Letakkan index.html ke dalam webui/ dan butang WebUI akan membukanya dalam WebView setempat.</string>
     <string name="comput_warning_not_running">Satu arahan sedang berjalan. Hentikannya dahulu.</string>
     <string name="settings_high_refresh_rate_summary">Jalankan animasi pada kadar muat semula tertinggi skrin; matikan untuk mengikut lalai sistem (jimat kuasa)</string>
@@ -343,7 +339,6 @@
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Alamat pembekal (baca sahaja, satu lajur bernama command):</string>
     <string name="settings_title">Tetapan</string>
-    <string name="glass_material_none">Mati (lutsinar)</string>
     <string name="setup_activate_running">Perkhidmatan sedang berjalan — dia sudah bangun!</string>
     <string name="module_webui_close">Tutup</string>
     <string name="settings_auto_disable_usb_debugging">Matikan penyahpepijatan USB semasa but</string>
@@ -354,7 +349,6 @@
     <string name="comput_title">Konsol Comput</string>
     <string name="dialog_stop_message">Perkhidmatan Shizako akan dihentikan.</string>
     <string name="settings_module_policy_summary">Mod akses, tindakan latar belakang, jambatan WebUI</string>
-    <string name="settings_show_logs_tab_summary">Tunjukkan entri log panggilan API dalam navigasi bawah</string>
     <string name="lab_stub_uninstall">Nyahpasang</string>
     <string name="notification_working">Sedang bekerja…</string>
     <string name="adb_modules_toggle_failed">Tidak dapat menukar keadaan modul: %1$s</string>
@@ -426,7 +420,6 @@
     <string name="download_app_brevent_desc">Halang aplikasi latar belakang daripada berjalan tanpa root.</string>
     <string name="comput_macros_empty">Belum ada makro. Tambah satu dengan butang di bawah.</string>
     <string name="adb_modules_install_success">Telah dipasang %1$s</string>
-    <string name="glass_material_acrylic">Akrilik</string>
     <string name="accessibility_manager_keep_alive_group">Kekal hidup</string>
     <string name="dialog_adb_pairing_title">Pasangkan dengan peranti</string>
     <string name="activation_dhizuku_steps">Dengan perkhidmatan berjalan: ketik Aktifkan di bawah dan ia selesai dengan satu ketikan.\nTanpa perkhidmatan: lihat arahan dan jalankannya sekali dari komputer.</string>
@@ -528,7 +521,6 @@
     <string name="module_only_in_custom">Hanya berkesan dalam mod Tersuai</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Sila cuba matikan dan hidupkan semula \"Penyahpepijatan wayarles\" jika ia terus mencari.</string>
     <string name="watchdog_notification_title">Pengawas Shizako</string>
-    <string name="settings_ui_style_summary">Tukar antara Material 3 standard dan Liquid Glass</string>
     <string name="notify_install_title">Kemas kini Shizako sedia</string>
     <string name="settings_use_system_color">Guna warna tema sistem</string>
     <string name="settings_crash_logs_count">%1$d log ranap</string>
@@ -562,7 +554,6 @@
     <string name="star_no_browser">Tiada pelayar tersedia — URL projek telah disalin.</string>
     <string name="activation_status_activated">Diaktifkan</string>
     <string name="settings_debug">Nyahpepijat</string>
-    <string name="settings_show_logs_tab">Tunjuk tab log</string>
     <string name="adb_modules_trust_hint">Tekan lama kad untuk menandakan modul sebagai Kepercayaan Penuh: ia kemudian memintas polisi mod akses.</string>
     <string name="terminal_section_manual">Persediaan manual</string>
     <string name="comput_output_title">Output</string>

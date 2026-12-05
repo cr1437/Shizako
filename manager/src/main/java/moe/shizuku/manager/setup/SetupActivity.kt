@@ -6,8 +6,10 @@ import android.app.ForegroundServiceStartNotAllowedException
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -47,8 +49,10 @@ import java.util.Locale
 /**
  * 首次启动引导（**全面重构 · Compose 版**）。
  *
- * 七页 / 五步，**一步都不给跳过**：欢迎 → 免责声明 → 语言 → 外观（MD3 / 玻璃 + 深色模式）
- * → 激活方式 → 叫醒她（真激活）→ 完成。界面全部在 [SetupScreen] 里（Compose + 双风格）。
+ * 八页 / 六步：欢迎 → 免责声明 → 语言 → 外观（MD3 / 玻璃 + 深色模式）
+ * → 权限准备 → 激活方式 → 叫醒她（真激活）→ 完成。
+ * 权限准备必须实际生效后才能继续，但允许用户明确跳过；其余步骤仍不允许跳过。
+ * 界面全部在 [SetupScreen] 里（Compose + 双风格）。
  *
  * 本类只干四件事：
  * 1. 持有全部页面状态（Compose 侧直接读，改了立刻重组）；
@@ -61,6 +65,10 @@ class SetupActivity : AppActivity() {
     companion object {
         private const val KEY_STEP = "setup_step"
         private const val KEY_DISCLAIMER_AGREED = "setup_disclaimer_agreed"
+        private const val KEY_NOTIFICATION_REQUEST_ATTEMPTED =
+            "setup_notification_request_attempted"
+        private const val KEY_PENDING_NOTIFICATION_REQUEST =
+            "setup_pending_notification_request"
 
         /** 连点保护窗口：一次切页动画内不再接受新的切页请求（和底栏切页的合并窗口同一思路）。 */
         private const val NAV_LOCK_MS = 360L
@@ -73,6 +81,12 @@ class SetupActivity : AppActivity() {
          */
         @Volatile
         private var dhizukuActivationInFlight = false
+
+        private enum class NotificationRequestOrigin {
+            NONE,
+            PAIRING,
+            SETUP_PERMISSIONS,
+        }
     }
 
     // ---------- 页面状态（Compose 直接读这些可变状态） ----------
@@ -89,6 +103,11 @@ class SetupActivity : AppActivity() {
     private var paired by mutableStateOf(false)
     private var canAutoAdb by mutableStateOf(false)
     private var notificationsAllowed by mutableStateOf(true)
+    private var batteryOptimizationIgnored by mutableStateOf(false)
+    /** ROM 私有后台页只用于人工检查，不参与可自动检测权限的放行判定。 */
+    private val vendorBackgroundSettingsAvailable by lazy {
+        VendorBackgroundSettings.isAvailable(this)
+    }
     private var nightMode by mutableIntStateOf(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
     private var blackNight by mutableStateOf(false)
     private var systemColor by mutableStateOf(true)
@@ -104,28 +123,39 @@ class SetupActivity : AppActivity() {
         runOnUiThread { refreshStates() }
     }
 
-    /** 通知权限授权后就地继续那次「开始配对」（只有 Android 13+ 会用到）。 */
-    private var pairingAfterPermission = false
+    /** 通知权限结果回来后要继续的动作。只能有一个，避免配对和权限页互相抢回调。 */
+    private var pendingNotificationRequest = NotificationRequestOrigin.NONE
+
+    /** 本次引导是否已弹过 Android 13+ 的运行时通知授权。被永久拒绝后改走系统设置。 */
+    private var notificationRequestAttempted = false
 
     /**
      * Android 13+ 的 POST_NOTIFICATIONS 运行时授权。
      *
      * 配对流程要靠一条**带输入框的通知**把配对码送进来，所以没有这个权限就配不成。
-     * 以前这里直接把人丢进系统设置页（白跑一趟），现在就地申请、授权后自动接着配对；
-     * 用户拒绝才提示并给一个去设置的入口。
+     * 配对页与首次引导权限页共用。授权后按 [pendingNotificationRequest] 继续原动作：
+     * 配对就地继续；权限页则继续申请电池优化白名单。
      */
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         notificationsAllowed = granted || isNotificationEnabled()
-        val resumePairing = pairingAfterPermission && granted
-        pairingAfterPermission = false
-        when {
-            resumePairing -> startWirelessPairing()
-            !notificationsAllowed -> {
+        val origin = pendingNotificationRequest
+        pendingNotificationRequest = NotificationRequestOrigin.NONE
+        when (origin) {
+            NotificationRequestOrigin.PAIRING -> if (granted) {
+                startWirelessPairing()
+            } else if (!notificationsAllowed) {
                 Toast.makeText(this, R.string.setup_wadb_need_notification, Toast.LENGTH_LONG).show()
                 openNotificationSettings()
             }
+            NotificationRequestOrigin.SETUP_PERMISSIONS -> {
+                refreshStates()
+                if (!isFinishing && !isDestroyed && !batteryOptimizationIgnored) {
+                    requestBatteryOptimizationExemption()
+                }
+            }
+            NotificationRequestOrigin.NONE -> Unit
         }
     }
 
@@ -135,6 +165,13 @@ class SetupActivity : AppActivity() {
         step = SetupStep.entries.getOrNull(savedInstanceState?.getInt(KEY_STEP, 0) ?: 0)
             ?: SetupStep.WELCOME
         disclaimerAgreed = savedInstanceState?.getBoolean(KEY_DISCLAIMER_AGREED, false) ?: false
+        notificationRequestAttempted = savedInstanceState?.getBoolean(
+            KEY_NOTIFICATION_REQUEST_ATTEMPTED,
+            false,
+        ) ?: false
+        pendingNotificationRequest = NotificationRequestOrigin.entries.getOrNull(
+            savedInstanceState?.getInt(KEY_PENDING_NOTIFICATION_REQUEST, 0) ?: 0,
+        ) ?: NotificationRequestOrigin.NONE
 
         refreshStates()
         detectDefaultMethodIfNeeded()
@@ -171,6 +208,8 @@ class SetupActivity : AppActivity() {
                     paired = paired,
                     canAutoAdb = canAutoAdb,
                     notificationsAllowed = notificationsAllowed,
+                    batteryOptimizationIgnored = batteryOptimizationIgnored,
+                    vendorBackgroundSettingsAvailable = vendorBackgroundSettingsAvailable,
                     nightMode = nightMode,
                     blackNight = blackNight,
                     systemColor = systemColor,
@@ -192,6 +231,10 @@ class SetupActivity : AppActivity() {
                 onStartPairing = { startWirelessPairing() },
                 onOpenDeveloperOptions = { openDeveloperOptions() },
                 onOpenNotificationSettings = { openNotificationSettings() },
+                onOpenBatteryOptimizationSettings = { openBatteryOptimizationSettings() },
+                onOpenVendorBackgroundSettings = { openVendorBackgroundSettings() },
+                onRequestPermissions = { requestMissingSetupPermissions() },
+                onSkipPermissions = { skipPermissions() },
                 onViewCommand = { showAdbCommand() },
                 onActivateDhizuku = { activateDhizuku() },
             )
@@ -202,6 +245,8 @@ class SetupActivity : AppActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_STEP, step.ordinal)
         outState.putBoolean(KEY_DISCLAIMER_AGREED, disclaimerAgreed)
+        outState.putBoolean(KEY_NOTIFICATION_REQUEST_ATTEMPTED, notificationRequestAttempted)
+        outState.putInt(KEY_PENDING_NOTIFICATION_REQUEST, pendingNotificationRequest.ordinal)
     }
 
     override fun onResume() {
@@ -232,6 +277,9 @@ class SetupActivity : AppActivity() {
         }.getOrDefault(false)
         canAutoAdb = ServiceStartHelper.canAdbAutoStart(this)
         notificationsAllowed = isNotificationEnabled()
+        batteryOptimizationIgnored =
+            (getSystemService(POWER_SERVICE) as? PowerManager)
+                ?.isIgnoringBatteryOptimizations(packageName) == true
         nightMode = ShizukuSettings.getNightMode()
         blackNight = ThemeHelper.isBlackNightTheme(this)
         systemColor = ThemeHelper.isUsingSystemColor()
@@ -269,9 +317,29 @@ class SetupActivity : AppActivity() {
         if (!canNav()) return
         when (step) {
             SetupStep.DISCLAIMER -> if (!disclaimerAgreed) return else advance()
+            SetupStep.PERMISSIONS -> {
+                refreshStates()
+                if (!SetupPermissionPolicy.canContinue(currentPermissionStatus())) {
+                    Toast.makeText(
+                        this,
+                        R.string.setup_permissions_incomplete,
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    return
+                }
+                advance()
+            }
             SetupStep.FINISH -> finishSetup()
             else -> advance()
         }
+    }
+
+    /** 权限页的“跳过”只跳过当前两项权限，不绕过免责声明或后续激活步骤。 */
+    private fun skipPermissions() {
+        if (step != SetupStep.PERMISSIONS || !canNav()) return
+        markNav()
+        step = SetupStep.entries[step.ordinal + 1]
+        refreshStates()
     }
 
     private fun advance() {
@@ -340,6 +408,120 @@ class SetupActivity : AppActivity() {
         recreate()
     }
 
+    // ---------- 首次引导权限 ----------
+
+    private fun currentPermissionStatus() = SetupPermissionStatus(
+        notificationsAllowed = notificationsAllowed,
+        batteryOptimizationIgnored = batteryOptimizationIgnored,
+    )
+
+    private fun requestMissingSetupPermissions() {
+        if (step != SetupStep.PERMISSIONS) return
+        refreshStates()
+        when (SetupPermissionPolicy.nextMissing(currentPermissionStatus())) {
+            SetupPermission.NOTIFICATIONS -> requestSetupNotificationPermission()
+            SetupPermission.BATTERY_OPTIMIZATION -> requestBatteryOptimizationExemption()
+            null -> Unit
+        }
+    }
+
+    private fun requestSetupNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            if (!notificationRequestAttempted) {
+                notificationRequestAttempted = true
+                pendingNotificationRequest =
+                    NotificationRequestOrigin.SETUP_PERMISSIONS
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                // 已拒绝或选择“不再询问”：重复 launch 不会再弹，直接给系统设置入口。
+                openNotificationSettings()
+            }
+            return
+        }
+
+        // 低于 Android 13，或运行时权限已给但应用/配对通知渠道被关闭。
+        openNotificationSettings()
+    }
+
+    private fun requestBatteryOptimizationExemption() {
+        val powerManager = getSystemService(POWER_SERVICE) as? PowerManager
+        if (powerManager == null) {
+            Toast.makeText(
+                this,
+                R.string.setup_permissions_battery_unavailable,
+                Toast.LENGTH_LONG,
+            ).show()
+            return
+        }
+        if (powerManager.isIgnoringBatteryOptimizations(packageName)) {
+            batteryOptimizationIgnored = true
+            return
+        }
+
+        val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+            data = Uri.parse("package:$packageName")
+        }
+        try {
+            startActivity(direct)
+        } catch (_: Throwable) {
+            // 部分 ROM 不允许直接按包名申请，退回到白名单列表让用户手动选择。
+            openBatteryOptimizationSettings()
+        }
+    }
+
+    /** 权限行的点击入口：打开系统的电池优化白名单设置页。 */
+    private fun openBatteryOptimizationSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (e: Throwable) {
+            Log.e(AppConstants.TAG, "open battery optimization settings", e)
+            openAppDetailsSettingsOrWarn()
+        }
+    }
+
+    /**
+     * ROM 后台限制通常是自启动/后台活动，不属于标准电池优化，也无法可靠读取状态。
+     * 只有能够解析到厂商入口时才展示；跳转失败则退回应用信息页。
+     */
+    private fun openVendorBackgroundSettings() {
+        if (VendorBackgroundSettings.open(this)) return
+        Toast.makeText(
+            this,
+            R.string.setup_permissions_vendor_fallback,
+            Toast.LENGTH_LONG,
+        ).show()
+        openAppDetailsSettingsOrWarn()
+    }
+
+    private fun openAppDetailsSettingsOrWarn() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            addCategory(Intent.CATEGORY_DEFAULT)
+            data = Uri.parse("package:$packageName")
+        }
+        try {
+            startActivity(intent)
+        } catch (e: Throwable) {
+            Log.e(AppConstants.TAG, "open app details settings", e)
+            openGeneralSettingsOrWarn()
+        }
+    }
+
+    private fun openGeneralSettingsOrWarn() {
+        try {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        } catch (e: Throwable) {
+            Log.e(AppConstants.TAG, "open general settings", e)
+            Toast.makeText(
+                this,
+                R.string.setup_permissions_settings_unavailable,
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+
     // ---------- 激活动作（真做事） ----------
 
     private fun startWithRoot() {
@@ -403,7 +585,7 @@ class SetupActivity : AppActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
-            pairingAfterPermission = true
+            pendingNotificationRequest = NotificationRequestOrigin.PAIRING
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             return
         }
@@ -464,8 +646,9 @@ class SetupActivity : AppActivity() {
         }
         try {
             startActivity(intent)
-        } catch (e: Exception) {
-            e.printStackTrace()
+        } catch (e: Throwable) {
+            Log.e(AppConstants.TAG, "open notification settings", e)
+            openAppDetailsSettingsOrWarn()
         }
     }
 

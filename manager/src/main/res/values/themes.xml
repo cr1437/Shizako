@@ -9,7 +9,7 @@
         <item name="appColorPrimary">@color/app_color_light</item>
         <item name="homeCardStyle">@style/Card.Light</item>
 
-        <!-- KernelSU 设计系统（M3E 默认）：统一形状 + 卡片样式 + 分组背景 -->
+        <!-- KernelSU 设计系统（MD3 默认）：统一形状 + 卡片样式 + 分组背景 -->
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Ksu.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Ksu.Large</item>
         <item name="ksuCardStyle">@style/Widget.Ksu.Card</item>
@@ -40,7 +40,7 @@
         <item name="appColorPrimary">@color/app_color_dark</item>
         <item name="homeCardStyle">@style/Card</item>
 
-        <!-- KernelSU 设计系统（M3E 默认）：统一形状 + 卡片样式 + 分组背景 -->
+        <!-- KernelSU 设计系统（MD3 默认）：统一形状 + 卡片样式 + 分组背景 -->
         <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Ksu.Medium</item>
         <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Ksu.Large</item>
         <item name="ksuCardStyle">@style/Widget.Ksu.Card</item>

@@ -2,7 +2,7 @@
 <!-- 首页的「使用模式」开关：简单模式 / 进阶模式。
      放在首页而不是设置里 —— 这是「界面该有多复杂」的总开关，用户抱怨功能太多的
      时候应该一进首页就能看到，而不是翻到设置最深处。
-     卡片样式跟随 ?ksuCardStyle（M3E / Miuix 自动切换圆角与底色）。 -->
+     卡片样式跟随 ?ksuCardStyle（MD3 / 玻璃自动切换圆角与底色）。 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     style="?ksuCardStyle"
     android:layout_width="match_parent"

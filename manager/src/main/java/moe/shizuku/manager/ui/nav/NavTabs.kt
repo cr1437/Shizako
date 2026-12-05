@@ -109,6 +109,8 @@ object NavTabs {
     private val defaultHidden: Set<String> get() = all.map { it.key }.filter { it !in DEFAULT_VISIBLE }.toSet()
 
     private const val PREF_DEFAULTS_VERSION = "nav_tab_defaults_version"
+    private const val PREF_LEGACY_LOGS_MIGRATED = "nav_tab_legacy_logs_migrated"
+    private const val LEGACY_SHOW_LOGS_TAB = "show_logs_tab"
 
     /** 默认配置的版本号：+1 = 老安装升级上来时也切到新默认（之后主人的自定义不再动） */
     private const val DEFAULTS_VERSION = 2
@@ -127,8 +129,35 @@ object NavTabs {
             .apply()
     }
 
+    /**
+     * 旧版外观页还有一个 show_logs_tab 开关，会覆盖底部栏里的日志入口，
+     * 导致底部栏页显示“已启用”但日志仍然消失。迁移一次，之后只由 NavTabs 管理。
+     */
+    private fun migrateLegacyLogsVisibilityIfNeeded() {
+        val prefs = prefs()
+        if (prefs.getBoolean(PREF_LEGACY_LOGS_MIGRATED, false)) return
+
+        val hidden = prefs.getString(PREF_HIDDEN, null)
+            ?.let(::split)
+            ?.toMutableSet()
+            ?: defaultHidden.toMutableSet()
+
+        if (prefs.contains(LEGACY_SHOW_LOGS_TAB) &&
+            !prefs.getBoolean(LEGACY_SHOW_LOGS_TAB, true)
+        ) {
+            hidden.add(KEY_LOGS)
+        }
+
+        prefs.edit()
+            .putString(PREF_HIDDEN, hidden.joinToString(","))
+            .putBoolean(PREF_LEGACY_LOGS_MIGRATED, true)
+            .remove(LEGACY_SHOW_LOGS_TAB)
+            .apply()
+    }
+
     init {
         migrateDefaultsIfNeeded()
+        migrateLegacyLogsVisibilityIfNeeded()
     }
 
     private var version by mutableIntStateOf(0)

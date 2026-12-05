@@ -37,13 +37,11 @@
     <string name="setup_activate_hint_done">הכול מוכן. אפשר להמשיך לסיום, או להפעיל למטה מצב בעלים של המכשיר לאפליקציות Dhizuku.</string>
     <string name="comput_history_hint">השתמשו במקשי למעלה / למטה כדי לדפדף בהיסטוריה.</string>
     <string name="activation_tag_easiest">הכי פשוט</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">פתיחת קישורים חיצוניים נחסמה כיוון שהגישה לאינטרנט ב-WebView כבויה.</string>
     <string name="dialog_adb_discovery_message">אנא הפעילו \"ניפוי באגים אלחוטי\" ב\"אפשרויות מפתח\". \"ניפוי באגים אלחוטי\" מושבת אוטומטית כשהרשת משתנה. שימו לב: אל תשביתו את \"אפשרויות מפתח\" או \"ניפוי באגים ב-USB\", אחרת Shizako תיעצר.</string>
     <string name="activation_status_dhizuku">בעלים של המכשיר (Dhizuku)</string>
     <string name="settings_crash_logs_empty">אין יומני קריסה</string>
     <string name="setup_start_method_subtitle">בחרו איך להתחיל את Shizako. הדף הראשי יציג את השיטה הזו קודם.</string>
-    <string name="glass_material_glass">זכוכית מטושטשת</string>
     <string name="catalog_installing">מתקין\u2026</string>
     <string name="setup_get_started">בואו נתחיל</string>
     <string name="settings_ui_style">סגנון ממשק</string>
@@ -185,7 +183,6 @@
     <string name="catalog_results">נמצאו %1$d מודולים</string>
     <string name="update_download_failed_title">ההורדה נכשלה</string>
     <string name="download_action_open">פתח</string>
-    <string name="settings_glass_material">חומר</string>
     <string name="adb_modules_title">מודולי ADB</string>
     <string name="accessibility_manager_unpin">בטל הצמדה</string>
     <string name="lab_stub_note_body">חבילת המילוי היא APK חתום בלבד: היא מצהירה על אותן הרשאות API כמו Shizuku אבל לא מממשת דבר. בדיקות ההרשאה האמיתיות עדיין עוברות דרך Shizako עצמה. ההתקנה מנסה קודם דרך שרת Shizuku, אחר כך root, ואז ADB אלחוטי; ההסרה מוחקת שוב את חבילת המילוי.</string>
@@ -223,7 +220,6 @@
     <string name="setup_next">הבא</string>
     <string name="terminal_step_edit_title">הגדירו את אפליקציית המסוף שלכם</string>
     <string name="settings_greeting_morning">בוקר טוב, אדוני</string>
-    <string name="settings_glass_material_summary">זכוכית מטושטשת / Acrylic / Mica, אותם מתכונים כמו ב-Salt Player</string>
     <string name="adb_modules_step_3_body">שימו index.html בתוך webui/ והכפתור \"WebUI\" יפתח אותו ב-WebView מקומי.</string>
     <string name="comput_warning_not_running">פקודה כבר רצה. עצרו אותה קודם.</string>
     <string name="settings_high_refresh_rate_summary">הריצו אנימציות בקצב הרענון הגבוה ביותר של המסך; כבו כדי לחזור לברירת המחדל של המערכת (חוסך סוללה)</string>
@@ -352,7 +348,6 @@
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">כתובת ה-provider (לקריאה בלבד, עמודה אחת בשם command):</string>
     <string name="settings_title">הגדרות</string>
-    <string name="glass_material_none">כבוי (שקוף למחצה)</string>
     <string name="setup_activate_running">השירות פועל — היא ערה!</string>
     <string name="module_webui_close">סגור</string>
     <string name="settings_auto_disable_usb_debugging">כבה ניפוי באגים ב-USB באתחול</string>
@@ -363,7 +358,6 @@
     <string name="comput_title">קונסולת Comput</string>
     <string name="dialog_stop_message">שירות Shizako ייעצר.</string>
     <string name="settings_module_policy_summary">מצב גישה, פעולות רקע, גשר WebUI</string>
-    <string name="settings_show_logs_tab_summary">הצג את כניסת יומן קריאות ה-API בניווט התחתון</string>
     <string name="lab_stub_uninstall">הסר התקנה</string>
     <string name="notification_working">עובד\u2026</string>
     <string name="adb_modules_toggle_failed">לא הצלחנו לשנות את מצב המודול: %1$s</string>
@@ -437,7 +431,6 @@
     <string name="download_app_brevent_desc">מונע מאפליקציות רקע לרוץ בלי root.</string>
     <string name="comput_macros_empty">עוד אין מאקרו. הוסיפו אחד עם הכפתור למטה.</string>
     <string name="adb_modules_install_success">%1$s הותקן</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">שמירה פעילה</string>
     <string name="dialog_adb_pairing_title">צימוד עם המכשיר</string>
     <string name="activation_dhizuku_steps">כשהשירות פועל: הקישו על \"הפעל\" למטה והכול נעשה בלחיצה אחת.\nכשהשירות לא פועל: הציגו את הפקודה והריצו אותה פעם אחת מהמחשב.</string>
@@ -539,7 +532,6 @@
     <string name="module_only_in_custom">נכנס לתוקף רק במצב \"מותאם אישית\"</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">אם החיפוש לא נגמר, נסו לכבות ולהדליק את \"ניפוי באגים אלחוטי\".</string>
     <string name="watchdog_notification_title">כלב השמירה של Shizako</string>
-    <string name="settings_ui_style_summary">מעבר בין Material 3 רגיל לבין Liquid Glass</string>
     <string name="notify_install_title">עדכון Shizako מוכן</string>
     <string name="settings_use_system_color">השתמשו בצבע ערכת המערכת</string>
     <string name="settings_crash_logs_count">%1$d יומני קריסה</string>
@@ -573,7 +565,6 @@
     <string name="star_no_browser">אין דפדפן זמין — כתובת הפרויקט הועתקה.</string>
     <string name="activation_status_activated">הופעל</string>
     <string name="settings_debug">ניפוי באגים</string>
-    <string name="settings_show_logs_tab">הצג לשונית יומנים</string>
     <string name="adb_modules_trust_hint">לחצו לחיצה ארוכה על כרטיס כדי לסמן מודול כאמין לחלוטין: הוא יעקוף את מדיניות מצב הגישה.</string>
     <string name="terminal_section_manual">הגדרה ידנית</string>
     <string name="comput_output_title">פלט</string>

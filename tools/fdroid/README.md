@@ -123,12 +123,41 @@ F-Droid 不用 GitHub，走 **GitLab**：
 5. ⚠️ **MR 时验证**：recipe `UpdateCheckData` 从根 build.gradle 提取的 versionName
    不带 `-f` 后缀 → 若 fdroiddata linter 报不一致，把后缀下沉进根 versionName
 
-## 5. 执行顺序（与 变体方案.md 第六节同步）
+## 5. 常规发版流程（GitHub + F-Droid）
 
-1. ✅ 预编译二进制改成「构建时生成」→ 双变体构建验证
-2. ✅ 镜像与 NDK（`-Pfdroid` 变体集中差异）→ 纯官方源 + `--offline` 模拟验证
-3. ⬜ 发一个**与 recipe 完全对应的 tag**（例如 `zako3.13`），versionCode 递增
-4. ⬜ 用 `com.churan.shizako.yml` 提 MR（先过第 4 节两个 ⚠️）
+发布分为 GitHub 版和 F-Droid 版两条结果链。只生成 `-f` APK、只更新仓库
+recipe，或只打开 fdroiddata MR，都不等于 F-Droid 已发布。
+
+1. 在应用仓库更新 `versionCode` / `versionName`，把版本草稿整理进根
+   `更新日志.md`，同步架构基线。
+2. 先跑 Full 门禁，再单独运行 `:manager:assembleRelease -Pfdroid` 构建
+   `-f` 变体。两个 release APK 都要做 `aapt2 dump badging`、`apksigner verify`
+   和 SHA-256 校验。
+3. 提交源码并推送 `main`，创建与根版本名相同的 tag。记下该版本对应的完整
+   commit 哈希，供 fdroiddata recipe 使用。
+4. GitHub Release 默认只上传普通版 APK；`-f` 变体由 F-Droid 构建和签名。
+   如果用户明确要求 GitHub 同时附带其他文件，再按当次要求追加。
+5. 更新应用仓库的 `tools/fdroid/com.churan.shizako.yml`：保留旧版本构建项，
+   在 `Builds` 顶部新增目标版本项，`commit` 填第 3 步的完整哈希，并同步
+   `CurrentVersion` / `CurrentVersionCode`。只做版本相关最小改动。
+6. 从官方 `fdroid/fdroiddata` 的最新 `master` 建立 fork 分支，不直接复用旧
+   MR 分支或旧 fork master，否则会出现历史与冲突。更新
+   `metadata/com.churan.shizako.yml` 后推送分支，向官方仓库创建更新 MR。
+7. MR 的验收条件是目标版本字段正确、`mergeable` 且无冲突。fork 侧流水线
+   可能直接 `failed` 且没有任何 job，这是 fork CI 环境噪声，不等于 metadata
+   校验失败；不要把它当作发布完成。
+8. 维护者合并 MR 后，等 F-Droid 构建完成，再查询：
+
+   ```text
+   https://f-droid.org/api/v1/packages/com.churan.shizako
+   ```
+
+   只有返回的 `versionCode` 达到本次目标值，且 `versionName` 出现对应
+   `-f` 版本，才能报告“F-Droid 已更新”。在此之前只能报告“已提交 MR”或
+   “等待合并/构建”。
+
+GitHub Release 和 F-Droid 是两个独立发布通道：GitHub 推送成功不代表
+F-Droid 更新完成，F-Droid MR 打开也不代表应用页已经可下载新版本。
 
 ## 6. 本机构建环境备忘（给以后的会话）
 

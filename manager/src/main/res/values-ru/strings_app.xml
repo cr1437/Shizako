@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Готово. Продолжайте до конца или включите ниже режим владельца устройства для приложений Dhizuku.</string>
     <string name="comput_history_hint">Перебирайте историю стрелками вверх / вниз на клавиатуре.</string>
     <string name="activation_tag_easiest">Проще всего</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Внешние ссылки заблокированы: у WebView выключен доступ в интернет.</string>
     <string name="activation_status_dhizuku">Владелец устройства (Dhizuku)</string>
-    <string name="glass_material_glass">Матовое стекло</string>
     <string name="catalog_installing">Установка\u2026</string>
     <string name="settings_ui_style">Стиль интерфейса</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Найдено модулей: %1$d</string>
     <string name="update_download_failed_title">Ошибка скачивания</string>
     <string name="download_action_open">Открыть</string>
-    <string name="settings_glass_material">Материал</string>
     <string name="adb_modules_title">Модули ADB</string>
     <string name="accessibility_manager_unpin">Снять закрепление</string>
     <string name="lab_stub_note_body">Заглушка — это APK только с подписью: она объявляет те же права API, что и Shizuku, но ничего не реализует. Настоящие проверки прав по-прежнему выполняет сама Shizako. Установка идёт по очереди: служба Shizuku, затем root, затем отладка по Wi-Fi; удаление снова убирает пакет-заглушку.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Скопировать вывод</string>
     <string name="terminal_step_edit_title">Укажите ваше приложение-терминал</string>
     <string name="settings_greeting_morning">Доброе утро, господин</string>
-    <string name="settings_glass_material_summary">Матовое стекло / Acrylic / Mica, те же рецепты, что в Salt Player</string>
     <string name="adb_modules_step_3_body">Положите index.html в webui/ — и кнопка «WebUI» откроет его в локальном WebView.</string>
     <string name="comput_warning_not_running">Команда уже выполняется. Сначала остановите её.</string>
     <string name="settings_high_refresh_rate_summary">Гнать анимации Shizako на максимальной частоте экрана; выключите, чтобы следовать системной настройке (экономнее)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Адрес провайдера (только для чтения, один столбец с именем command):</string>
-    <string name="glass_material_none">Выкл. (полупрозрачность)</string>
     <string name="setup_activate_running">Служба работает — она проснулась!</string>
     <string name="module_webui_close">Закрыть</string>
     <string name="settings_auto_disable_usb_debugging">Выключать отладку по USB при загрузке</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s больше не доверенный.</string>
     <string name="comput_title">Консоль Comput</string>
     <string name="settings_module_policy_summary">Режим доступа, фоновые действия, мост WebUI</string>
-    <string name="settings_show_logs_tab_summary">Показывать пункт журнала вызовов API в нижней навигации</string>
     <string name="lab_stub_uninstall">Удалить</string>
     <string name="adb_modules_toggle_failed">Не удалось изменить состояние модуля: %1$s</string>
     <string name="settings_api_log">Журнал вызовов API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Не давайте фоновым приложениям работать без root.</string>
     <string name="comput_macros_empty">Макросов пока нет. Добавьте первый кнопкой ниже.</string>
     <string name="adb_modules_install_success">Установлено: %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Постоянная работа</string>
     <string name="activation_dhizuku_steps">Служба работает: нажмите ниже «Активировать» — и всё в один тап.\nСлужба не работает: откройте команду и один раз выполните её с компьютера.</string>
     <string name="activation_root_desc_detail">Если на устройстве уже есть root, это самый простой способ: дайте права суперпользователя и запускайте сразу.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Как это читать</string>
     <string name="module_only_in_custom">Работает только в режиме «Свой»</string>
     <string name="watchdog_notification_title">Сторожевой пёс Shizako</string>
-    <string name="settings_ui_style_summary">Переключение между стандартным Material 3 и Liquid Glass</string>
     <string name="notify_install_title">Обновление Shizako готово</string>
     <string name="settings_group_accessibility">Доступность &amp; эксперименты</string>
     <string name="home_info_apps">Авторизованные приложения</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Макросы</string>
     <string name="accessibility_manager_keep_alive_summary">Запускает фоновый демон, который снова включает закреплённые службы доступности, если система их выключила. Требуется Shizuku.</string>
     <string name="star_no_browser">Не нашлось браузера для открытия — адрес проекта скопирован</string>
-    <string name="settings_show_logs_tab">Показывать вкладку журнала</string>
     <string name="adb_modules_trust_hint">Долгое нажатие на карточку помечает модуль как «полное доверие»: после этого он обходит политику режима доступа.</string>
     <string name="terminal_section_manual">Ручная настройка</string>
     <string name="comput_output_title">Вывод</string>

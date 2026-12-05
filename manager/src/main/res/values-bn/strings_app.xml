@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">搞定。继续前往完成页，或者点下面给 Dhizuku 应用激活设备所有者模式。</string>
     <string name="comput_history_hint">输入框里用键盘的上 / 下方向键翻历史。</string>
     <string name="activation_tag_easiest">最省事</string>
-    <string name="glass_material_mica">云母</string>
     <string name="module_webui_external_blocked">WebView 联网没开，外链已拦截。</string>
     <string name="activation_status_dhizuku">设备所有者（Dhizuku）</string>
-    <string name="glass_material_glass">毛玻璃</string>
     <string name="catalog_installing">安装中…</string>
     <string name="settings_ui_style">界面风格</string>
     <string name="tile_wireless_adb_subtitle">Shizako酱</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">找到 %1$d 个模块</string>
     <string name="update_download_failed_title">下载失败</string>
     <string name="download_action_open">打开</string>
-    <string name="settings_glass_material">材质</string>
     <string name="adb_modules_title">ADB 模块</string>
     <string name="accessibility_manager_unpin">取消固定</string>
     <string name="lab_stub_note_body">占位包只有清单、没有任何实现：它声明的 API 权限和 Shizuku 一致，真正的权限校验仍然由 Shizako 本体完成。安装时依次尝试 Shizuku 服务、root、无线 ADB 三条通道；卸载会把占位包删掉。</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">复制输出</string>
     <string name="terminal_step_edit_title">填上你的终端应用包名</string>
     <string name="settings_greeting_morning">主人，早上好</string>
-    <string name="settings_glass_material_summary">毛玻璃 / 亚克力 / 云母，参数照搬椒盐音乐</string>
     <string name="adb_modules_step_3_body">把 index.html 放进 webui/，「WebUI」按钮就会用本地 WebView 打开它。</string>
     <string name="comput_warning_not_running">已有命令在执行，先停止它。</string>
     <string name="settings_high_refresh_rate_summary">让 Shizako酱 的动画跑满屏幕最高刷新率；关闭则跟随系统默认（更省电）</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant"></string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider 地址（只读，一列，列名 command）：</string>
-    <string name="glass_material_none">关闭（半透明）</string>
     <string name="setup_activate_running">服务运行中——她已经醒啦！</string>
     <string name="module_webui_close">关闭</string>
     <string name="settings_auto_disable_usb_debugging">开机自动关闭 USB 调试</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s 已取消信任。</string>
     <string name="comput_title">Comput 控制台</string>
     <string name="settings_module_policy_summary">访问模式、后台动作、WebUI 桥</string>
-    <string name="settings_show_logs_tab_summary">在底部导航中显示 API 调用日志入口</string>
     <string name="lab_stub_uninstall">卸载</string>
     <string name="adb_modules_toggle_failed">无法切换模块状态：%1$s</string>
     <string name="settings_api_log">API 调用日志</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">不用 Root 就能阻止后台应用偷偷跑。</string>
     <string name="comput_macros_empty">还没有宏。用下面的按钮添加一个。</string>
     <string name="adb_modules_install_success">已安装 %1$s</string>
-    <string name="glass_material_acrylic">亚克力</string>
     <string name="accessibility_manager_keep_alive_group">常驻</string>
     <string name="activation_dhizuku_steps">服务运行中：点下方「激活」，一键搞定。\n服务未运行：点「查看指令」，在电脑上执行一次即可。</string>
     <string name="activation_root_desc_detail">设备已经有 Root 权限的话，这是最省事的方式：授予超级用户权限后直接启动。</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">怎么读</string>
     <string name="module_only_in_custom">只在「自定义」模式下生效</string>
     <string name="watchdog_notification_title">Shizako酱 看门狗</string>
-    <string name="settings_ui_style_summary">在标准 Material 3 与玻璃材质之间切换</string>
     <string name="notify_install_title">Shizako 新版本已就绪</string>
     <string name="settings_group_accessibility">无障碍与实验</string>
     <string name="home_info_apps">授权应用</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">宏</string>
     <string name="accessibility_manager_keep_alive_summary">以后台守护进程运行：已被系统关闭的「已固定」无障碍服务会被自动重新启用。需要 Shizuku。</string>
     <string name="star_no_browser">没找到能打开的浏览器，项目地址已经复制</string>
-    <string name="settings_show_logs_tab">显示日志标签页</string>
     <string name="adb_modules_trust_hint">长按卡片可把模块标为「完全信任」：之后它绕过访问模式策略。</string>
     <string name="terminal_section_manual">手动方式</string>
     <string name="comput_output_title">输出</string>

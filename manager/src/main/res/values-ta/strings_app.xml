@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">எல்லாம் தயார். முடிவுப் பக்கத்திற்குச் செல்லவும், அல்லது Dhizuku செயலிகளுக்காக கீழே Device Owner பயன்முறையை செயல்படுத்தவும்.</string>
     <string name="comput_history_hint">வரலாற்றில் செல்ல விசைப்பலகையின் மேல் / கீழ் விசைகளைப் பயன்படுத்தவும்.</string>
     <string name="activation_tag_easiest">மிக எளிது</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">WebView இணைய அணுகல் அணைக்கப்பட்டிருப்பதால் வெளி இணைப்புகள் தடுக்கப்பட்டன.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">மங்கல் கண்ணாடி</string>
     <string name="catalog_installing">நிறுவுகிறது\u2026</string>
     <string name="settings_ui_style">இடைமுக பாணி</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d மாட்யூல்கள் கிடைத்தன</string>
     <string name="update_download_failed_title">பதிவிறக்கம் தோல்வி</string>
     <string name="download_action_open">திற</string>
-    <string name="settings_glass_material">பொருள்</string>
     <string name="adb_modules_title">ADB மாட்யூல்கள்</string>
     <string name="accessibility_manager_unpin">பொருத்தலை நீக்கு</string>
     <string name="lab_stub_note_body">stub என்பது கையொப்பம் மட்டுமே உள்ள APK: Shizuku போன்ற அதே API அனுமதிகளை அறிவிக்கிறது, ஆனால் எதையும் செயல்படுத்துவதில்லை. உண்மையான சிறப்புரிமை சரிபார்ப்பு இன்னும் Shizako வழியாகவே நடக்கும். நிறுவல் Shizuku சேவை, பின் root, பின் வயர்லெஸ் ADB என்ற வரிசையில் முயலப்படும்; நீக்கம் இடைநிலை தொகுப்பை மீண்டும் அகற்றும்.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">வெளியீட்டை நகலெடு</string>
     <string name="terminal_step_edit_title">உங்கள் முனைய செயலியை அமைக்கவும்</string>
     <string name="settings_greeting_morning">காலை வணக்கம், எஜமானரே</string>
-    <string name="settings_glass_material_summary">மங்கல் கண்ணாடி / Acrylic / Mica, Salt Player இன் அதே அளவுகள்</string>
     <string name="adb_modules_step_3_body">webui/ கோப்பகத்தில் index.html ஐ வைக்கவும், "WebUI" பொத்தான் அதை உள்ளூர் WebView இல் திறக்கும்.</string>
     <string name="comput_warning_not_running">ஏற்கனவே ஒரு கட்டளை இயங்குகிறது. முதலில் அதை நிறுத்தவும்.</string>
     <string name="settings_high_refresh_rate_summary">Shizako வின் அனிமேஷன்களைத் திரையின் அதிகபட்ச புதுப்பிப்பு வீதத்தில் இயக்கும்; அணைத்தால் கணினி இயல்புநிலையைப் பின்பற்றும் (மின்சாரம் சேமிக்கும்)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/வி</string>
     <string name="lab_connectors_uri">Provider முகவரி (படிக்க-மட்டும், ஒரே நிரல், நிரல் பெயர் command):</string>
-    <string name="glass_material_none">அணைப்பு (அரை-ஒளிபுகும்)</string>
     <string name="setup_activate_running">சேவை இயங்குகிறது \u2014 அவள் விழித்துவிட்டாள்!</string>
     <string name="module_webui_close">மூடு</string>
     <string name="settings_auto_disable_usb_debugging">தொடக்கத்தில் USB டீபக்கிங்கை அணை</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s இனி நம்பகமானதல்ல.</string>
     <string name="comput_title">Comput console</string>
     <string name="settings_module_policy_summary">அணுகல் பயன்முறை, பின்னணி செயல்கள், WebUI பாலம்</string>
-    <string name="settings_show_logs_tab_summary">கீழ் வழிசெலுத்தலில் API அழைப்பு பதிவு உள்ளீட்டைக் காட்டு</string>
     <string name="lab_stub_uninstall">நீக்கு</string>
     <string name="adb_modules_toggle_failed">மாட்யூல் நிலையை மாற்ற முடியவில்லை: %1$s</string>
     <string name="settings_api_log">API அழைப்பு பதிவு</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">root இல்லாமல் பின்னணி செயலிகள் ரகசியமாக இயங்குவதைத் தடு.</string>
     <string name="comput_macros_empty">இன்னும் மேக்ரோ இல்லை. கீழே உள்ள பொத்தானால் ஒன்றைச் சேர்க்கவும்.</string>
     <string name="adb_modules_install_success">%1$s நிறுவப்பட்டது</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">இயங்கவைத்திருத்தல்</string>
     <string name="activation_dhizuku_steps">சேவை இயங்குகிறது: கீழே "செயல்படுத்து" என்பதைத் தட்டினால் ஒரே தட்டலில் முடிந்தது.\nசேவை இயங்கவில்லை: கட்டளையைப் பார்த்து, கணினியில் ஒரு முறை இயக்கவும்.</string>
     <string name="activation_root_desc_detail">உங்கள் சாதனம் ஏற்கனவே root செய்யப்பட்டிருந்தால், இதுவே மிக எளிதான வழி: சூப்பர் யூசர் அணுகலை வழங்கி நேரடியாகத் தொடங்கவும்.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">இதை எப்படிப் படிப்பது</string>
     <string name="module_only_in_custom">"தனிப்பயன்" பயன்முறையில் மட்டுமே செயலில் வரும்</string>
     <string name="watchdog_notification_title">Shizako watchdog</string>
-    <string name="settings_ui_style_summary">வழக்கமான Material 3 மற்றும் Liquid Glass இடையே மாற்று</string>
     <string name="notify_install_title">Shizako புதுப்பிப்பு தயார்</string>
     <string name="settings_group_accessibility">அணுகல்தன்மை &amp; lab</string>
     <string name="home_info_apps">அதிகாரம் பெற்ற செயலிகள்</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">மேக்ரோக்கள்</string>
     <string name="accessibility_manager_keep_alive_summary">முன்னணி டீமன் ஒன்றை இயக்கும்: கணினி அணைக்கும் போதெல்லாம் பொருத்தப்பட்ட அணுகல்தன்மை சேவைகளை மீண்டும் இயக்கும். Shizuku தேவை.</string>
     <string name="star_no_browser">திறக்க உலாவி இல்லை \u2014 திட்ட முகவரி நகலெடுக்கப்பட்டது.</string>
-    <string name="settings_show_logs_tab">பதிவு தாவலைக் காட்டு</string>
     <string name="adb_modules_trust_hint">அட்டையை நீண்ட அழுத்தி மாட்யூலை "Full Trust" ஆகக் குறிக்கவும்: பிறகு அது access mode கொள்கையைத் தாண்டும்.</string>
     <string name="terminal_section_manual">கைமுறை அமைப்பு</string>
     <string name="comput_output_title">வெளியீடு</string>

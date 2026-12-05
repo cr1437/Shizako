@@ -33,6 +33,8 @@
     <string name="dhizuku_device_admin_enabled">Shizako is an active Device Admin</string>
     <string name="dhizuku_device_admin_desc">Device Owner is not active. Remove the unused Device Admin permission here if you no longer need it.</string>
     <string name="dhizuku_device_admin_disabled">Device Admin disabled</string>
+    <string name="dhizuku_profile_owner_enabled">Shizako is an active Profile Owner</string>
+    <string name="dhizuku_profile_owner_desc">Device Owner is not active. Remove Shizako\'s Profile Owner role here if you no longer need it.</string>
     <string name="dhizuku_manage_title">Dhizuku authorized apps</string>
     <string name="dhizuku_manage_empty">No apps authorized yet.\nApps that support Dhizuku will ask for permission on first use.</string>
     <string name="dhizuku_revoke_title">Revoke access</string>
@@ -53,6 +55,11 @@
     <string name="dhizuku_clear_admin_message">This only deactivates Shizako\'s ordinary Device Admin permission. It does not remove Device Owner.</string>
     <string name="dhizuku_clear_admin_success">Device Admin removed</string>
     <string name="dhizuku_clear_admin_failed">Could not remove Device Admin: %1$s</string>
+    <string name="dhizuku_clear_profile_owner_action">Remove Profile Owner</string>
+    <string name="dhizuku_clear_profile_owner_title">Remove Profile Owner?</string>
+    <string name="dhizuku_clear_profile_owner_message">This hands the Profile Owner role back to Android. Device policies set by Shizako may be removed. This does not remove Device Owner.</string>
+    <string name="dhizuku_clear_profile_owner_success">Profile Owner removed</string>
+    <string name="dhizuku_clear_profile_owner_failed">Could not remove Profile Owner: %1$s</string>
     <string name="dhizuku_refresh">Refresh list</string>
     <string name="dhizuku_what_title">What is this</string>
     <string name="dhizuku_what_body">In Dhizuku mode Shizako is the Device Owner and can lend that privilege to other apps. The apps below borrowed it — tap "Revoke" to take it back; they will ask again next time.</string>
@@ -265,8 +272,8 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="setup_mode_light">Light</string>
     <string name="setup_mode_dark">Dark</string>
 
-    <!-- ══════════ 引导（首次启动，8 步，不给跳过）══════════ -->
-    <string name="setup_welcome_detail">1 · Read the disclaimer and agree\n2 · Pick language and looks\n3 · Choose a way to activate\n4 · Wake her up right here\n5 · Done — everything can be changed later in Settings\n\nNothing is uploaded, no account needed. Every permission is granted by you, personally.</string>
+    <!-- ══════════ 引导（首次启动，8 页 / 6 个内容步骤；仅权限页可跳过）══════════ -->
+    <string name="setup_welcome_detail">1 · Read the disclaimer and agree\n2 · Pick language and looks\n3 · Prepare notifications and background keep-alive\n4 · Choose a way to activate\n5 · Wake her up right here\n\nNothing is uploaded, no account needed. Every permission is granted by you, personally.</string>
     <string name="setup_welcome_feat_title">What she can do for you</string>
     <string name="setup_welcome_feat_apps">App management</string>
     <string name="setup_welcome_feat_apps_desc">Grant, freeze, uninstall — or let her become the Device Owner and watch over apps for you.</string>
@@ -285,6 +292,27 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="setup_dark_subtitle">Follow the system, or pin it. Only affects the app.</string>
     <string name="setup_dark_detail">Pick how Shizako behaves at night. If you choose dark, an extra option for a pure-black night theme shows up right here.</string>
     <string name="setup_step_counter_hint">Step %1$d of %2$d</string>
+    <string name="setup_permissions_title">Prepare permissions</string>
+    <string name="setup_permissions_subtitle">Shizako needs these two device permissions before continuing. Some ROMs also apply separate vendor background limits. Every system prompt is handled by you.</string>
+    <string name="setup_permissions_required_title">Required on this device</string>
+    <string name="setup_permission_notification_title">Notifications</string>
+    <string name="setup_permission_notification_body">Used for wireless pairing codes, download and install progress, and service status. Android 13+ asks for this as a runtime permission.</string>
+    <string name="setup_permission_battery_title">Background keep-alive</string>
+    <string name="setup_permission_battery_body">Exempts Shizako from battery optimization so the service can reconnect after being removed from recents.</string>
+    <string name="setup_permission_status_granted">Ready</string>
+    <string name="setup_permission_status_missing">Required</string>
+    <string name="setup_permission_status_manual">Check manually</string>
+    <string name="setup_permission_open_settings">Open settings</string>
+    <string name="setup_permission_vendor_title">Vendor background limits</string>
+    <string name="setup_permission_vendor_body">This ROM may separately block autostart, background activity, or high-power background use. These switches cannot be verified automatically; set them manually on the system page.</string>
+    <string name="setup_permissions_grant_all">Grant missing permissions</string>
+    <string name="setup_permissions_all_ready">Both detectable permissions are active. If a vendor background setting is shown, confirm it manually too.</string>
+    <string name="setup_permissions_note">If a system page does not offer the option, skip this step and enable it later in Settings. Skipping never grants any privilege.</string>
+    <string name="setup_permissions_skip">Skip</string>
+    <string name="setup_permissions_incomplete">Grant both permissions first, or choose Skip.</string>
+    <string name="setup_permissions_battery_unavailable">Battery optimization controls are unavailable on this device.</string>
+    <string name="setup_permissions_settings_unavailable">Could not open the system permission page. Please open Settings manually.</string>
+    <string name="setup_permissions_vendor_fallback">This ROM\'s dedicated background page was unavailable. Opened app details instead.</string>
     <string name="setup_start_method_title">Activation method</string>
     <string name="setup_start_method_subtitle">Pick the route that suits you now — the next step follows it. You can switch anytime later.</string>
     <string name="setup_start_method_wadb">Wireless debugging</string>
@@ -592,13 +620,10 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="search">Search</string>
 
     <string name="settings_theme_color">Theme color</string>
-    <string name="settings_show_logs_tab">Show logs tab</string>
-    <string name="settings_show_logs_tab_summary">Show the API call log entry in the bottom navigation</string>
     <string name="theme_color_default">Default (Sakura)</string>
     <string name="theme_color_sakura">Sakura pink</string>
 
     <string name="settings_ui_style">Interface style</string>
-    <string name="settings_ui_style_summary">Switch between standard Material 3 and Liquid Glass</string>
 <string name="ui_style_md3">Material 3</string>
 <string name="ui_style_glass">Liquid Glass</string>
 
@@ -705,13 +730,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="settings_nav_drag_to_sort">Drag to reorder</string>
 
     <!-- 玻璃材质（照搬 Salt Player / Salt UI 的三档材质） -->
-    <string name="settings_glass_material">Material</string>
-    <string name="settings_glass_material_summary">Blurred glass / Acrylic / Mica, same recipes as Salt Player</string>
     <string name="settings_glass_blur">Material blur</string>
-    <string name="glass_material_glass">Blurred glass</string>
-    <string name="glass_material_acrylic">Acrylic</string>
-    <string name="glass_material_mica">Mica</string>
-    <string name="glass_material_none">Off (translucent)</string>
     <string name="settings_live_blur">Live blur (top/bottom bars)</string>
     <string name="settings_live_blur_summary">Real frosted glass over scrolling content. Off by default: it re-records the whole screen every frame, so scrolling drops frames and the blur trails one frame behind.</string>
     <string name="update_no_network">No network connection — everything else still works offline</string>

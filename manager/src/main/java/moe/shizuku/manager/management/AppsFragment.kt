@@ -570,6 +570,7 @@ class AppsFragment : Fragment() {
                 onViewCommand = ::showDhizukuCommand,
                 onClearDeviceOwner = ::clearDhizukuOwner,
                 onClearDeviceAdmin = ::clearDhizukuAdmin,
+                onClearProfileOwner = ::clearDhizukuProfileOwner,
                 onCollapsedChange = { expanded -> binding.appBar.setExpanded(expanded, true) },
                 // F1：Dhizuku 页的多选（与 Shizako 页独立维护）
                 selectionMode = dhizukuSelectionMode,
@@ -731,6 +732,41 @@ class AppsFragment : Fragment() {
                             Toast.makeText(
                                 appContext,
                                 getString(R.string.dhizuku_clear_admin_failed, error),
+                                Toast.LENGTH_LONG,
+                            ).show()
+                        }
+                        refreshDhizuku()
+                    }
+                }.start()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+            .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
+    }
+
+    private fun clearDhizukuProfileOwner() {
+        val context = context ?: return
+        if (dhizukuClearingAdmin) return
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.dhizuku_clear_profile_owner_title)
+            .setMessage(R.string.dhizuku_clear_profile_owner_message)
+            .setPositiveButton(R.string.dhizuku_clear_profile_owner_action) { _, _ ->
+                dhizukuClearingAdmin = true
+                val appContext = context.applicationContext
+                Thread {
+                    val error = DhizukuSettings.clearProfileOwner(appContext)
+                    activity?.runOnUiThread {
+                        dhizukuClearingAdmin = false
+                        if (error == null) {
+                            Toast.makeText(
+                                appContext,
+                                R.string.dhizuku_clear_profile_owner_success,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        } else {
+                            Toast.makeText(
+                                appContext,
+                                getString(R.string.dhizuku_clear_profile_owner_failed, error),
                                 Toast.LENGTH_LONG,
                             ).show()
                         }

@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">همه‌چیز آماده است. برای پایان ادامه دهید، یا پایین‌تر حالت مالک دستگاه را برای برنامه‌های Dhizuku فعال کنید.</string>
     <string name="comput_history_hint">با کلیدهای بالا / پایین کیبورد در تاریخچه بگردید.</string>
     <string name="activation_tag_easiest">ساده‌ترین</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">باز کردن پیوندهای بیرونی مسدود شد، چون دسترسی WebView به اینترنت خاموش است.</string>
     <string name="activation_status_dhizuku">مالک دستگاه (Dhizuku)</string>
-    <string name="glass_material_glass">شیشه مات</string>
     <string name="catalog_installing">در حال نصب…</string>
     <string name="settings_ui_style">سبک رابط</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d ماژول پیدا شد</string>
     <string name="update_download_failed_title">دانلود ناموفق</string>
     <string name="download_action_open">باز کردن</string>
-    <string name="settings_glass_material">جنس</string>
     <string name="adb_modules_title">ماژول‌های ADB</string>
     <string name="accessibility_manager_unpin">برداشتن سنجاق</string>
     <string name="lab_stub_note_body">بستهٔ جانشین فقط یک APK امضایی است: همان مجوزهای API شبیه Shizuku را اعلام می‌کند ولی هیچ‌چیز پیاده‌سازی نمی‌کند. بررسی واقعی امتیازها همچنان از خود Shizako می‌گذرد. نصب به‌ترتیب از سرور Shizuku، بعد root و بعد ADB بی‌سیم تلاش می‌شود؛ حذف هم بستهٔ جانشین را پاک می‌کند.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">رونوشت خروجی</string>
     <string name="terminal_step_edit_title">برنامهٔ ترمینال خود را وارد کنید</string>
     <string name="settings_greeting_morning">صبح بخیر استاد</string>
-    <string name="settings_glass_material_summary">شیشه مات / آکریلیک / Mica، با همان پارامترهای Salt Player</string>
     <string name="adb_modules_step_3_body">یک index.html در webui/ بگذارید تا دکمهٔ «WebUI» آن را در یک WebView محلی باز کند.</string>
     <string name="comput_warning_not_running">یک دستور در حال اجراست. اول آن را متوقف کنید.</string>
     <string name="settings_high_refresh_rate_summary">انیمیشن‌های Shizako را با بالاترین نرخ نوسازی صفحه اجرا کن؛ خاموش کردن یعنی تبعیت از پیش‌فرض سیستم (کم‌مصرف‌تر)</string>
@@ -276,7 +272,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">نشانی Provider (فقط‌خواندنی، یک ستون با نام command):</string>
-    <string name="glass_material_none">خاموش (نیمه‌شفاف)</string>
     <string name="setup_activate_running">سرویس در حال اجراست — بیدار شده است!</string>
     <string name="module_webui_close">بستن</string>
     <string name="settings_auto_disable_usb_debugging">خاموش کردن خودکار اشکال‌زدایی USB هنگام روشن شدن دستگاه</string>
@@ -284,7 +279,6 @@
     <string name="adb_modules_trust_off">%1$s دیگر مورد اعتماد نیست.</string>
     <string name="comput_title">کنسول Comput</string>
     <string name="settings_module_policy_summary">حالت دسترسی، کارهای پس‌زمینه، پل WebUI</string>
-    <string name="settings_show_logs_tab_summary">نمایش ورودی گزارش فراخوانی‌های API در ناوبری پایین</string>
     <string name="lab_stub_uninstall">حذف نصب</string>
     <string name="adb_modules_toggle_failed">وضعیت ماژول تغییر نکرد: %1$s</string>
     <string name="settings_api_log">گزارش فراخوانی‌های API</string>
@@ -346,7 +340,6 @@
     <string name="download_app_brevent_desc">بدون root جلوی اجرای برنامه‌های پس‌زمینه را بگیرید.</string>
     <string name="comput_macros_empty">هنوز ماکرویی نیست. با دکمهٔ پایین یکی اضافه کنید.</string>
     <string name="adb_modules_install_success">%1$s نصب شد</string>
-    <string name="glass_material_acrylic">آکریلیک</string>
     <string name="accessibility_manager_keep_alive_group">زنده‌نگه‌داشتن</string>
     <string name="activation_dhizuku_steps">سرویس در حال اجرا: پایین «فعال‌سازی» را بزنید و با یک ضربه تمام می‌شود.\nسرویس در حال اجرا نیست: «دیدن دستور» را بزنید و یک بار آن را از رایانه اجرا کنید.</string>
     <string name="activation_root_desc_detail">اگر دستگاه از قبل روت است، این ساده‌ترین راه است: دسترسی سوپریوزر را بدهید و مستقیم شروع کنید.</string>
@@ -434,7 +427,6 @@
     <string name="lab_connectors_query_title">چطور بخوانیمش</string>
     <string name="module_only_in_custom">فقط در حالت «سفارشی» اثر می‌گذارد</string>
     <string name="watchdog_notification_title">نگهبان Shizako</string>
-    <string name="settings_ui_style_summary">جابه‌جایی بین Material 3 استاندارد و شیشهٔ مایع</string>
     <string name="notify_install_title">نسخهٔ جدید Shizako آماده است</string>
     <string name="settings_group_accessibility">دسترس‌پذیری و آزمایشگاه</string>
     <string name="home_info_apps">برنامه‌های مجاز</string>
@@ -456,7 +448,6 @@
     <string name="comput_settings_macros">ماکروها</string>
     <string name="accessibility_manager_keep_alive_summary">یک دیمن پیش‌زمینه اجرا می‌کند که هر بار سیستم سرویس‌های دسترس‌پذیری سنجاق‌شده را خاموش کند، دوباره روشنشان می‌کند. به Shizuku نیاز دارد.</string>
     <string name="star_no_browser">مرورگری برای باز کردن پیدا نشد — نشانی پروژه رونوشت شد.</string>
-    <string name="settings_show_logs_tab">نمایش برگهٔ گزارش‌ها</string>
     <string name="adb_modules_trust_hint">برای «اعتماد کامل» یک ماژول، کارتش را نگه دارید: بعد از آن از سیاست حالت دسترسی رد می‌شود.</string>
     <string name="terminal_section_manual">روش دستی</string>
     <string name="comput_output_title">خروجی</string>

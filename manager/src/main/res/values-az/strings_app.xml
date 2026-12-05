@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Hazırdır. Bitirməyə davam et və ya aşağıda Dhizuku tətbiqləri üçün Cihaz Sahibi rejimini aktivləşdir.</string>
     <string name="comput_history_hint">Tarixçədə gəzmək üçün klaviaturanın yuxarı / aşağı düymələrindən istifadə et.</string>
     <string name="activation_tag_easiest">Ən asan</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">WebView internet girişi söndürüldüyü üçün xarici keçidlərin açılması bloklanıb.</string>
     <string name="activation_status_dhizuku">Cihaz Sahibi (Dhizuku)</string>
-    <string name="glass_material_glass">Bulanıq şüşə</string>
     <string name="catalog_installing">Quraşdırılır\u2026</string>
     <string name="settings_ui_style">İnterfeys üslubu</string>
     <string name="tile_wireless_adb_subtitle">Şizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d modul tapıldı</string>
     <string name="update_download_failed_title">Endirmə alınmadı</string>
     <string name="download_action_open">Aç</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">ADB modulları</string>
     <string name="accessibility_manager_unpin">Bərkidilməni götür</string>
     <string name="lab_stub_note_body">Stub yalnız imzalı APK-dır: Shizuku ilə eyni API icazələrini bəyan edir, amma heç nə icra etmir. Əsl imtiyaz yoxlamaları yenə də Şizakonun özü üzərindən keçir. Quraşdırma əvvəlcə Shizuku serveri, sonra root, sonra simsiz ADB vasitəsilə sınanır; silmə isə yer tutan paketi yenidən uzaqlaşdırır.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Çıxışı kopyala</string>
     <string name="terminal_step_edit_title">Terminal tətbiqini təyin et</string>
     <string name="settings_greeting_morning">Sabahın xeyir, ağa</string>
-    <string name="settings_glass_material_summary">Bulanıq şüşə / Akril / Mika, eyni reseptlər Salt Player ilə</string>
     <string name="adb_modules_step_3_body">index.html faylını webui/ qovluğuna qoy \u2014 WebUI düyməsi onu lokal WebView-da açacaq.</string>
     <string name="comput_warning_not_running">Artıq bir əmr icra olunur. Əvvəlcə onu dayandır.</string>
     <string name="settings_high_refresh_rate_summary">Şizakonun animasiyaları ekranın ən yüksək yenilənmə tezliyində işləsin; söndürsən sistem standartına uyğun olar (daha qənaətli)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider ünvanı (yalnız oxuma, bir sütun, adı command):</string>
-    <string name="glass_material_none">Söndürülüb (yarımşəffaf)</string>
     <string name="setup_activate_running">Xidmət işləyir \u2014 o artıq oyaqdır!</string>
     <string name="module_webui_close">Bağla</string>
     <string name="settings_auto_disable_usb_debugging">Açılışda USB ay谋klamasını söndür</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s artıq etibarlı deyil.</string>
     <string name="comput_title">Comput konsolu</string>
     <string name="settings_module_policy_summary">Giriş rejimi, fon əməliyyatları, WebUI körpüsü</string>
-    <string name="settings_show_logs_tab_summary">Aşağı naviqasiyada API çağırış jurnalı girişini göstər</string>
     <string name="lab_stub_uninstall">Sil</string>
     <string name="adb_modules_toggle_failed">Modul statusunu dəyişmək mümkün olmadı: %1$s</string>
     <string name="settings_api_log">API çağırış jurnalı</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">root olmadan fon tətbiqlərinin işləməsinin qarşısını al.</string>
     <string name="comput_macros_empty">Hələ makros yoxdur. Aşağıdakı düymə ilə əlavə et.</string>
     <string name="adb_modules_install_success">%1$s quraşdırıldı</string>
-    <string name="glass_material_acrylic">Akril</string>
     <string name="accessibility_manager_keep_alive_group">Daimi aktiv</string>
     <string name="activation_dhizuku_steps">Xidmət işləyirsə: aşağıdakı Aktivləşdir düyməsinə bas \u2014 bir toxunuşla hazır.\nXidmət işləmirsə: əmrə bax və kompüterdən bir dəfə işə sal.</string>
     <string name="activation_root_desc_detail">Cihazın artıq rootludursa, bu ən asan yoldur: superuser icazəsi ver və birbaşa başlat.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Necə oxumalı</string>
     <string name="module_only_in_custom">Yalnız \"Fərdi\" rejimdə işləyir</string>
     <string name="watchdog_notification_title">Şizako gözətçisi</string>
-    <string name="settings_ui_style_summary">Standart Material 3 ilə şüşə görünüş arasında keçid et</string>
     <string name="notify_install_title">Şizako-nun yeni versiyası hazırdır</string>
     <string name="settings_group_accessibility">Əlçatanlıq &amp; laboratoriya</string>
     <string name="home_info_apps">İcazə verilmiş tətbiqlər</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makrolar</string>
     <string name="accessibility_manager_keep_alive_summary">Sistem tərəfindən söndürülən \"sancılmış\" əlçatanlıq xidmətlərini avtomatik yenidən işə salan fon demonu işlədir. Shizuku tələb olunur.</string>
     <string name="star_no_browser">Brauzer tapılmadı \u2014 layihənin ünvanı kopyalandı.</string>
-    <string name="settings_show_logs_tab">Jurnal bölməsini göstər</string>
     <string name="adb_modules_trust_hint">Modulu \"Tam etimadlı\" etmək üçün kartı uzun bas: bundan sonra giriş rejimi siyasətini ötüb keçir.</string>
     <string name="terminal_section_manual">Əl ilə quraşdırma</string>
     <string name="comput_output_title">Çıxış</string>

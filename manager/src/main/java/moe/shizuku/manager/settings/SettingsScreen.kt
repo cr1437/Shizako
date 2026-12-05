@@ -84,8 +84,6 @@ data class SettingsUiState(
     val nightMode: Int = -1,
     val blackNight: Boolean = false,
     val useSystemColor: Boolean = true,
-    val themeColor: String = "",
-    val showLogsTab: Boolean = true,
     val highRefresh: Boolean = true,
     val startOnBoot: Boolean = false,
     val watchdog: Boolean = false,
@@ -138,7 +136,6 @@ fun SettingsScreen(
     onBlackNight: (Boolean) -> Unit,
     onUseSystemColor: (Boolean) -> Unit,
     onThemeColor: () -> Unit,
-    onShowLogsTab: (Boolean) -> Unit,
     onHighRefresh: (Boolean) -> Unit,
     onAutoDisableUsbDebugging: (Boolean) -> Unit = {},
     onStartOnBoot: (Boolean) -> Unit,
@@ -250,7 +247,7 @@ fun SettingsScreen(
             SettingsPage.APPEARANCE -> AppearancePage(
                 state, palette, pageListState, pageCollapsedChange, go,
                 onUiStyle, onNightMode, onBlackNight, onUseSystemColor, onThemeColor,
-                onShowLogsTab, onHighRefresh,
+                onHighRefresh,
             )
 
             SettingsPage.BACKGROUND -> BackgroundPage(
@@ -552,7 +549,6 @@ private fun AppearancePage(
     onBlackNight: (Boolean) -> Unit,
     onUseSystemColor: (Boolean) -> Unit,
     onThemeColor: () -> Unit,
-    onShowLogsTab: (Boolean) -> Unit,
     onHighRefresh: (Boolean) -> Unit,
 ) {
     val styleLabels = stringArrayResource(R.array.ui_style_names).toList()
@@ -603,13 +599,6 @@ private fun AppearancePage(
                 )
             }
         }
-        SettingSwitchRow(
-            palette = palette,
-            title = stringResource(R.string.settings_show_logs_tab),
-            summary = stringResource(R.string.settings_show_logs_tab_summary),
-            checked = state.showLogsTab,
-            onChange = onShowLogsTab,
-        )
         SettingSwitchRow(
             palette = palette,
             title = stringResource(R.string.settings_high_refresh_rate),

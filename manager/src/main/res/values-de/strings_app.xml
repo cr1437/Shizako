@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Alles bereit. Fahre zum Abschluss fort oder aktiviere unten den Gerätebesitzer-Modus für Dhizuku-Apps.</string>
     <string name="comput_history_hint">Mit den Pfeiltasten ↑ / ↓ durch den Verlauf blättern.</string>
     <string name="activation_tag_easiest">Am einfachsten</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Externe Links sind blockiert, weil WebView keinen Internetzugriff hat.</string>
     <string name="activation_status_dhizuku">Gerätebesitzer (Dhizuku)</string>
-    <string name="glass_material_glass">Milchglas</string>
     <string name="catalog_installing">Wird installiert…</string>
     <string name="settings_ui_style">Oberflächenstil</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d Module gefunden</string>
     <string name="update_download_failed_title">Download fehlgeschlagen</string>
     <string name="download_action_open">Öffnen</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">ADB-Module</string>
     <string name="accessibility_manager_unpin">Lösen</string>
     <string name="lab_stub_note_body">Der Stub ist ein reines Signatur-APK: Er deklariert dieselben API-Berechtigungen wie Shizuku, implementiert aber nichts. Die echten Rechteprüfungen laufen weiterhin über Shizako selbst. Die Installation wird nacheinander über den Shizuku-Dienst, root und WLAN-ADB versucht; beim Deinstallieren wird das Platzhalterpaket wieder entfernt.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Ausgabe kopieren</string>
     <string name="terminal_step_edit_title">Trage deine Terminal-App ein</string>
     <string name="settings_greeting_morning">Guten Morgen, Meister</string>
-    <string name="settings_glass_material_summary">Milchglas / Acryl / Mica, dieselben Rezepte wie Salt Player</string>
     <string name="adb_modules_step_3_body">Lege eine index.html in webui/ ab, dann öffnet der WebUI-Button sie in einem lokalen WebView.</string>
     <string name="comput_warning_not_running">Es läuft bereits ein Befehl. Stoppe ihn zuerst.</string>
     <string name="settings_high_refresh_rate_summary">Lässt Shizakos Animationen mit der höchsten Bildwiederholrate des Displays laufen; ausschalten, um der Systemvorgabe zu folgen (spart Strom)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider-Adresse (schreibgeschützt, eine Spalte namens command):</string>
-    <string name="glass_material_none">Aus (durchscheinend)</string>
     <string name="setup_activate_running">Der Dienst läuft — sie ist wach!</string>
     <string name="module_webui_close">Schließen</string>
     <string name="settings_auto_disable_usb_debugging">USB-Debugging beim Start deaktivieren</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s gilt nicht mehr als vertrauenswürdig.</string>
     <string name="comput_title">Comput-Konsole</string>
     <string name="settings_module_policy_summary">Zugriffsmodus, Hintergrundaktionen, WebUI-Brücke</string>
-    <string name="settings_show_logs_tab_summary">Den Eintrag für das API-Aufrufprotokoll in der unteren Navigation anzeigen</string>
     <string name="lab_stub_uninstall">Deinstallieren</string>
     <string name="adb_modules_toggle_failed">Modulstatus konnte nicht geändert werden: %1$s</string>
     <string name="settings_api_log">API-Aufrufprotokoll</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Verhindert ohne Root, dass Hintergrund-Apps heimlich laufen.</string>
     <string name="comput_macros_empty">Noch kein Makro. Füge mit dem Button unten eines hinzu.</string>
     <string name="adb_modules_install_success">%1$s installiert</string>
-    <string name="glass_material_acrylic">Acryl</string>
     <string name="accessibility_manager_keep_alive_group">Am Leben halten</string>
     <string name="activation_dhizuku_steps">Dienst läuft: Tippe unten auf Aktivieren, dann ist es mit einem Tippen erledigt.\nDienst läuft nicht: Sieh dir den Befehl an und führe ihn einmal vom Computer aus.</string>
     <string name="activation_root_desc_detail">Wenn dein Gerät bereits gerootet ist, ist das der einfachste Weg: Superuser-Rechte erteilen und direkt starten.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">So liest man es</string>
     <string name="module_only_in_custom">Wirkt nur im Modus „Benutzerdefiniert\"</string>
     <string name="watchdog_notification_title">Shizako-Wachhund</string>
-    <string name="settings_ui_style_summary">Zwischen Standard-Material 3 und Liquid Glass wechseln</string>
     <string name="notify_install_title">Shizako-Update bereit</string>
     <string name="settings_group_accessibility">Bedienungshilfen &amp; Labor</string>
     <string name="home_info_apps">Autorisierte Apps</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makros</string>
     <string name="accessibility_manager_keep_alive_summary">Startet einen Vordergrund-Daemon, der angeheftete Bedienungshilfen wieder aktiviert, sobald das System sie ausschaltet. Erfordert Shizuku.</string>
     <string name="star_no_browser">Kein Browser verfügbar — die Projekt-URL wurde kopiert.</string>
-    <string name="settings_show_logs_tab">Protokoll-Tab anzeigen</string>
     <string name="adb_modules_trust_hint">Halte eine Karte gedrückt, um ein Modul als Volles Vertrauen zu markieren: Danach umgeht es die Richtlinie des Zugriffsmodus.</string>
     <string name="terminal_section_manual">Manuelle Einrichtung</string>
     <string name="comput_output_title">Ausgabe</string>

@@ -97,15 +97,15 @@ import rikka.shizuku.manager.ShizukuLocales
  * 首次启动引导（**全面重构 · Compose 版**）的全部界面。
  *
  * 设计约定（和 App 里其它页面同一套语言）：
- * - 页面骨架：`HintPage`（LazyColumn + 壁纸/Haze 模糊源 + 卡片弹簧入场），
+ * - 页面骨架：`HintPage`（LazyColumn + 壁纸 / 主题底色 + 卡片弹簧入场），
  *   MD3 = 不透明 tonal 卡片；玻璃 = 半透明玻璃卡 + 折射描边——两套风格全部走着色板；
  * - 顶部：步骤进度条 +「第 n 步，共 N 步」（欢迎页 / 完成页不显示）；
- * - 底部：只有「上一步 / 下一步」，最后一步是「开始调教」——**没有跳过**；
+ * - 底部：上一步 / 下一步，最后一步是「开始调教」；仅权限准备页提供明确跳过；
  * - 步骤切换：`AnimatedContent` + `PageMotion.slideSpec`（和设置二级页同一组数字）；
  * - 选卡、开关、单选圆点全部用 HintPalette 着色，切风格 / 动态取色 / 深浅色自动适配。
  */
 enum class SetupStep {
-    WELCOME, DISCLAIMER, LANGUAGE, APPEARANCE, METHOD, ACTIVATE, FINISH;
+    WELCOME, DISCLAIMER, LANGUAGE, APPEARANCE, PERMISSIONS, METHOD, ACTIVATE, FINISH;
 
     /** 「第 n 步」里的 n；欢迎页和完成页不算内容步骤。 */
     val contentIndex: Int?
@@ -114,13 +114,14 @@ enum class SetupStep {
             DISCLAIMER -> 1
             LANGUAGE -> 2
             APPEARANCE -> 3
-            METHOD -> 4
-            ACTIVATE -> 5
+            PERMISSIONS -> 4
+            METHOD -> 5
+            ACTIVATE -> 6
         }
 
     companion object {
-        /** 内容步骤总数（第 1~5 步）。 */
-        const val CONTENT_COUNT = 5
+        /** 内容步骤总数（第 1~6 步）。 */
+        const val CONTENT_COUNT = 6
     }
 }
 
@@ -138,10 +139,20 @@ data class SetupUiState(
     val paired: Boolean = false,
     val canAutoAdb: Boolean = false,
     val notificationsAllowed: Boolean = true,
+    val batteryOptimizationIgnored: Boolean = false,
+    val vendorBackgroundSettingsAvailable: Boolean = false,
     val nightMode: Int = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
     val blackNight: Boolean = false,
     val systemColor: Boolean = true,
-)
+) {
+    val permissionsReady: Boolean
+        get() = SetupPermissionPolicy.canContinue(
+            SetupPermissionStatus(
+                notificationsAllowed = notificationsAllowed,
+                batteryOptimizationIgnored = batteryOptimizationIgnored,
+            ),
+        )
+}
 
 /** 免责声明强制阅读倒计时（秒）。 */
 private const val DISCLAIMER_SECONDS = 10
@@ -175,6 +186,10 @@ fun SetupFlow(
     onStartPairing: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
+    onOpenBatteryOptimizationSettings: () -> Unit,
+    onOpenVendorBackgroundSettings: () -> Unit,
+    onRequestPermissions: () -> Unit,
+    onSkipPermissions: () -> Unit,
     onViewCommand: () -> Unit,
     onActivateDhizuku: () -> Unit,
 ) {
@@ -217,6 +232,14 @@ fun SetupFlow(
                         onToggleBlackNight = onToggleBlackNight,
                         onToggleSystemColor = onToggleSystemColor,
                     )
+                    SetupStep.PERMISSIONS -> PermissionsPage(
+                        palette = palette,
+                        state = state,
+                        onOpenNotificationSettings = onOpenNotificationSettings,
+                        onOpenBatteryOptimizationSettings = onOpenBatteryOptimizationSettings,
+                        onOpenVendorBackgroundSettings = onOpenVendorBackgroundSettings,
+                        onRequestPermissions = onRequestPermissions,
+                    )
                     SetupStep.METHOD -> MethodPage(
                         palette = palette,
                         selected = state.preferredMethod,
@@ -238,7 +261,13 @@ fun SetupFlow(
             }
         }
 
-        SetupFooter(state, palette, onBack = onBack, onNext = onNext)
+        SetupFooter(
+            state = state,
+            palette = palette,
+            onBack = onBack,
+            onSkip = onSkipPermissions,
+            onNext = onNext,
+        )
     }
 }
 
@@ -288,12 +317,13 @@ private fun SetupProgressHeader(step: SetupStep, palette: HintPalette) {
     }
 }
 
-/** 底部按钮区：上一步（淡入淡出）+ 下一步 / 开始调教。 */
+/** 底部按钮区：上一步（淡入淡出）+ 权限页跳过 + 下一步 / 开始调教。 */
 @Composable
 private fun SetupFooter(
     state: SetupUiState,
     palette: HintPalette,
     onBack: () -> Unit,
+    onSkip: () -> Unit,
     onNext: () -> Unit,
 ) {
     Row(
@@ -319,13 +349,28 @@ private fun SetupFooter(
                 Spacer(Modifier.width(12.dp))
             }
         }
+        AnimatedVisibility(
+            visible = state.step == SetupStep.PERMISSIONS,
+            enter = fadeIn(animationSpec = tween(PageMotion.FADE_IN_MS)),
+            exit = fadeOut(animationSpec = tween(PageMotion.FADE_OUT_MS)),
+        ) {
+            Row {
+                HintSecondaryButton(
+                    palette = palette,
+                    text = stringResource(R.string.setup_permissions_skip),
+                    onClick = onSkip,
+                )
+                Spacer(Modifier.width(12.dp))
+            }
+        }
         HintPrimaryButton(
             palette = palette,
             text = stringResource(
                 if (state.step == SetupStep.FINISH) R.string.setup_get_started
                 else R.string.setup_next,
             ),
-            enabled = state.step != SetupStep.DISCLAIMER || state.disclaimerAgreed,
+            enabled = (state.step != SetupStep.DISCLAIMER || state.disclaimerAgreed) &&
+                (state.step != SetupStep.PERMISSIONS || state.permissionsReady),
             onClick = onNext,
         )
     }
@@ -826,7 +871,194 @@ private fun AppearancePage(
 }
 
 // ════════════════════════════════════════════════════════════════
-// 4. 激活方式
+// 4. 权限准备
+// ════════════════════════════════════════════════════════════════
+
+@Composable
+private fun PermissionsPage(
+    palette: HintPalette,
+    state: SetupUiState,
+    onOpenNotificationSettings: () -> Unit,
+    onOpenBatteryOptimizationSettings: () -> Unit,
+    onOpenVendorBackgroundSettings: () -> Unit,
+    onRequestPermissions: () -> Unit,
+) {
+    val listState = rememberLazyListState()
+    var firstTopPx by remember { mutableStateOf(0) }
+    var lastBottomPx by remember { mutableStateOf(0) }
+    HintPage(
+        listState = listState,
+        onCollapsedChange = {},
+    ) {
+        item { SetupAutoTopGap(listState, firstTopPx, lastBottomPx) }
+        item {
+            HintCard(
+                palette,
+                modifier = Modifier
+                    .itemEntrance(0)
+                    .onGloballyPositioned { firstTopPx = it.positionInWindow().y.toInt() },
+            ) {
+                Text(
+                    text = stringResource(R.string.setup_permissions_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = palette.onCard,
+                )
+                Text(
+                    text = stringResource(R.string.setup_permissions_subtitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.variant,
+                )
+            }
+        }
+
+        item {
+            HintCard(palette, modifier = Modifier.itemEntrance(1)) {
+                HintSectionTitle(
+                    palette,
+                    stringResource(R.string.setup_permissions_required_title),
+                )
+                SetupPermissionStatusRow(
+                    palette = palette,
+                    iconRes = R.drawable.ic_outline_notifications_active_24,
+                    title = stringResource(R.string.setup_permission_notification_title),
+                    body = stringResource(R.string.setup_permission_notification_body),
+                    granted = state.notificationsAllowed,
+                    onClick = onOpenNotificationSettings,
+                )
+                Spacer(Modifier.height(6.dp))
+                SetupPermissionStatusRow(
+                    palette = palette,
+                    iconRes = R.drawable.ic_bolt_24dp,
+                    title = stringResource(R.string.setup_permission_battery_title),
+                    body = stringResource(R.string.setup_permission_battery_body),
+                    granted = state.batteryOptimizationIgnored,
+                    onClick = onOpenBatteryOptimizationSettings,
+                )
+                if (state.vendorBackgroundSettingsAvailable) {
+                    Spacer(Modifier.height(6.dp))
+                    SetupPermissionStatusRow(
+                        palette = palette,
+                        iconRes = R.drawable.ic_outline_settings_24,
+                        title = stringResource(R.string.setup_permission_vendor_title),
+                        body = stringResource(R.string.setup_permission_vendor_body),
+                        granted = false,
+                        manual = true,
+                        onClick = onOpenVendorBackgroundSettings,
+                    )
+                }
+            }
+        }
+
+        item {
+            if (state.permissionsReady) {
+                HintNote(
+                    palette = palette,
+                    iconRes = R.drawable.ic_outline_info_24,
+                    text = stringResource(R.string.setup_permissions_all_ready),
+                    modifier = Modifier.itemEntrance(2),
+                )
+            } else {
+                HintCard(palette, modifier = Modifier.itemEntrance(2)) {
+                    HintPrimaryButton(
+                        palette = palette,
+                        text = stringResource(R.string.setup_permissions_grant_all),
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onRequestPermissions,
+                    )
+                }
+            }
+        }
+
+        item {
+            HintNote(
+                palette = palette,
+                iconRes = R.drawable.ic_outline_info_24,
+                text = stringResource(R.string.setup_permissions_note),
+                modifier = Modifier
+                    .itemEntrance(3)
+                    .onGloballyPositioned {
+                        lastBottomPx = it.positionInWindow().y.toInt() + it.size.height
+                    },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SetupPermissionStatusRow(
+    palette: HintPalette,
+    iconRes: Int,
+    title: String,
+    body: String,
+    granted: Boolean,
+    manual: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val statusColor = when {
+        granted -> palette.accent
+        manual -> palette.variant
+        else -> palette.error
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = if (granted) palette.accent else palette.variant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = palette.onCard,
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.variant,
+            )
+            Text(
+                text = stringResource(R.string.setup_permission_open_settings),
+                style = MaterialTheme.typography.labelSmall,
+                color = palette.accent,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(statusColor.copy(alpha = 0.14f))
+                .padding(horizontal = 9.dp, vertical = 4.dp),
+        ) {
+            Text(
+                text = stringResource(
+                    when {
+                        granted -> R.string.setup_permission_status_granted
+                        manual -> R.string.setup_permission_status_manual
+                        else -> R.string.setup_permission_status_missing
+                    },
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                color = statusColor,
+            )
+        }
+    }
+}
+
+// ════════════════════════════════════════════════════════════════
+// 5. 激活方式
 // ════════════════════════════════════════════════════════════════
 
 @Composable
@@ -904,7 +1136,7 @@ private fun MethodPage(
 }
 
 // ════════════════════════════════════════════════════════════════
-// 5. 激活（真做事的一步）
+// 6. 激活（真做事的一步）
 // ════════════════════════════════════════════════════════════════
 
 @Composable
@@ -1239,7 +1471,7 @@ private fun ServiceStatusRow(
 }
 
 // ════════════════════════════════════════════════════════════════
-// 6. 完成
+// 7. 完成
 // ════════════════════════════════════════════════════════════════
 
 @Composable

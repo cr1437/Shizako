@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Alles fäerdeg. Fuhr weider fir ofzeschléissen, oder aktivéier hei drënner den Device Owner-Modus fir Dhizuku-Appen.</string>
     <string name="comput_history_hint">Benotz d\'Uewen-/Ënnen-Tasten vun der Tastatur fir duerch d\'Historik ze goen.</string>
     <string name="activation_tag_easiest">Am einfachsten</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Extern Linken opzemaachen ass blockéiert, well den Internet-Zougrëff vum WebView aus ass.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">Blurre Glas</string>
     <string name="catalog_installing">Installéieren\u2026</string>
     <string name="settings_ui_style">Interface-Stil</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d Modulen fonnt</string>
     <string name="update_download_failed_title">Download feelgeschloen</string>
     <string name="download_action_open">Opmaachen</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">ADB-Modulen</string>
     <string name="accessibility_manager_unpin">Lassmaachen</string>
     <string name="lab_stub_note_body">De Stub ass en APK mat nëmmen der Signatur: en deklaréiert déiselwecht API-Rechter wéi Shizuku, awer implementéiert näischt. Richteg Privileg-Kontrollen lafen nach ëmmer iwwer Shizako selwer. D\'Installatioun gëtt iwwer de Shizuku-Server, dann root, dann Drahllosen ADB versicht; beim Deinstalléieren gëtt de Plazhalter-Pak erëm ewechgeholl.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Ausgab kopéieren</string>
     <string name="terminal_step_edit_title">Setz däin Terminal-App-Pak</string>
     <string name="settings_greeting_morning">Gudde Moien, Meeschter</string>
-    <string name="settings_glass_material_summary">Blurre Glas / Acryl / Mica, déiselwecht Rezepter wéi beim Salt Player</string>
     <string name="adb_modules_step_3_body">Setz en index.html an webui/ a säi "WebUI"-Knäppchen opent en an engem lokalen WebView.</string>
     <string name="comput_warning_not_running">Et leeft schonn ee Kommando. Stopp en fir d\'éischt.</string>
     <string name="settings_high_refresh_rate_summary">Animatioune mat der héchster Refresh-Rate vum Écran lafen; aus fir dem Systemstandard ze follegen (spuert Stroum)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adress vum Provider (nëmme liesen, eng Kolonn mam Numm command):</string>
-    <string name="glass_material_none">Aus (transparent)</string>
     <string name="setup_activate_running">De Service leeft — si ass waakreg!</string>
     <string name="module_webui_close">Zoumaachen</string>
     <string name="settings_auto_disable_usb_debugging">USB-Debug beim Start ausschalten</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ass net méi vertrauenswierdeg.</string>
     <string name="comput_title">Comput-Konsole</string>
     <string name="settings_module_policy_summary">Zougrëffsmodus, Hannergrond-Aktiounen, WebUI-Bréck</string>
-    <string name="settings_show_logs_tab_summary">Den Entrée vum API-Opriff-Log an der ënneschter Navigatioun weisen</string>
     <string name="lab_stub_uninstall">Deinstalléieren</string>
     <string name="adb_modules_toggle_failed">De Modulstatus konnt net geännert ginn: %1$s</string>
     <string name="settings_api_log">API-Opriff-Log</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Hannergrond-Appen un hirem Lafen hindere, ouni Root.</string>
     <string name="comput_macros_empty">Nach kee Makro. Füüg ee mam Knäppchen hei drënner dobäi.</string>
     <string name="adb_modules_install_success">%1$s installéiert</string>
-    <string name="glass_material_acrylic">Acryl</string>
     <string name="accessibility_manager_keep_alive_group">Am Liewen halen</string>
     <string name="activation_dhizuku_steps">Mam lafende Service: tipp hei drënner op Aktivéieren, et ass mat engem Tipp gemaach.\nOuni Service: kuck de Kommando un a féier en eng Kéier vun engem Computer aus.</string>
     <string name="activation_root_desc_detail">Wann däin Apparat scho Root huet, ass dat deen einfachste Wee: gëff Superuser-Zougrëff a start direkt.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Wéi liesen</string>
     <string name="module_only_in_custom">Gëllt nëmmen am Modus "Eegen"</string>
     <string name="watchdog_notification_title">Shizako Watchdog</string>
-    <string name="settings_ui_style_summary">Tëschent Standard Material 3 a Liquid Glass wiesselen</string>
     <string name="notify_install_title">Shizako-Update fäerdeg</string>
     <string name="settings_group_accessibility">Accessibilitéit &amp; Labo</string>
     <string name="home_info_apps">Autoriséiert Appen</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makroen</string>
     <string name="accessibility_manager_keep_alive_summary">Et leeft en Hannergrond-Daemon, dee fixéiert Accessibilitéits-Servicer erëm aschalt, wann de System se ausschalt. Brauch Shizuku.</string>
     <string name="star_no_browser">Kee Browser verfügbar — d\'URL vum Projet gouf kopéiert.</string>
-    <string name="settings_show_logs_tab">Log-Tab weisen</string>
     <string name="adb_modules_trust_hint">Hal eng Kaart laang gedréckt fir e Modul als "Vollt Vertrauen" ze markéieren: duerno ëmgeet en d\'Politik vum Zougrëffsmodus.</string>
     <string name="terminal_section_manual">Manuell Ariichtung</string>
     <string name="comput_output_title">Ausgab</string>

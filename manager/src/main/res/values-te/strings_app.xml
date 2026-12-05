@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">అంతా సిద్ధం. ముగింపు పేజీకి వెళ్లండి, లేదా Dhizuku యాప్‌ల కోసం కింద డివైస్ ఓనర్ మోడ్ ఆన్ చేయండి.</string>
     <string name="comput_history_hint">ఇన్‌పుట్ పెట్టెలో కీబోర్డ్ పైకి / కిందకి బాణం గుర్తులతో చరిత్రను చూడండి.</string>
     <string name="activation_tag_easiest">అతి సులభం</string>
-    <string name="glass_material_mica">మైకా</string>
     <string name="module_webui_external_blocked">WebView ఇంటర్నెట్ ఆఫ్‌లో ఉంది, బయటి లింకులు బ్లాక్ అయ్యాయి.</string>
     <string name="activation_status_dhizuku">డివైస్ ఓనర్ (Dhizuku)</string>
-    <string name="glass_material_glass">మంచు గ్లాస్</string>
     <string name="catalog_installing">ఇన్‌స్టాల్ అవుతోంది…</string>
     <string name="settings_ui_style">ఇంటర్‌ఫేస్ స్టైల్</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d మాడ్యూళ్లు దొరికాయి</string>
     <string name="update_download_failed_title">డౌన్‌లోడ్ విఫలమైంది</string>
     <string name="download_action_open">తెరువు</string>
-    <string name="settings_glass_material">మెటీరియల్</string>
     <string name="adb_modules_title">ADB మాడ్యూళ్లు</string>
     <string name="accessibility_manager_unpin">పిన్ తీసేయి</string>
     <string name="lab_stub_note_body">ఈ స్టబ్ కేవలం సంతకం మాత్రమే ఉన్న APK: Shizuku లాగానే అదే API అనుమతులు ప్రకటిస్తుంది, కానీ ఏమీ అమలు చేయదు. అసలైన అనుమతి తనిఖీ ఇప్పటికీ Shizako బాడీయే చేస్తుంది. ఇన్‌స్టాల్ చేయడానికి ముందు Shizuku సర్వీస్, తర్వాత root, తర్వాత వైర్‌లెస్ ADB — ఈ మూడు మార్గాలను వరుసగా ప్రయత్నిస్తుంది; అన్‌ఇన్‌స్టాల్ చేస్తే ఆ ప్లేస్‌హోల్డర్ ప్యాకేజీ తొలగిపోతుంది.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">అవుట్‌పుట్ కాపీ చేయి</string>
     <string name="terminal_step_edit_title">మీ టెర్మినల్ యాప్ ప్యాకేజీ పేరు పెట్టండి</string>
     <string name="settings_greeting_morning">శుభోదయం, మాస్టర్</string>
-    <string name="settings_glass_material_summary">బ్లర్డ్ గ్లాస్ / యాక్రిలిక్ / మైకా, పారామితులు Salt Player నుంచే తీసుకున్నాయి</string>
     <string name="adb_modules_step_3_body">webui/ లోకి ఒక index.html పెట్టండి, అప్పుడు "WebUI" బటన్ దాన్ని లోకల్ WebView లో తెరుస్తుంది.</string>
     <string name="comput_warning_not_running">ఇప్పటికే ఒక కమాండ్ రన్ అవుతోంది. ముందు దాన్ని ఆపండి.</string>
     <string name="settings_high_refresh_rate_summary">Shizako యానిమేషన్‌లను స్క్రీన్ గరిష్ఠ రిఫ్రెష్ రేట్‌లో నడపండి; ఆఫ్ చేస్తే సిస్టమ్ డిఫాల్ట్‌నే అనుసరిస్తుంది (బ్యాటరీ ఆదా)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider చిరునామా (రీడ్-ఓన్లీ, ఒక కాలమ్, పేరు command):</string>
-    <string name="glass_material_none">ఆఫ్ (పాక్షిక పారదర్శకం)</string>
     <string name="setup_activate_running">సర్వీస్ నడుస్తోంది — ఆమె మేల్కొంది!</string>
     <string name="module_webui_close">మూసివేయి</string>
     <string name="settings_auto_disable_usb_debugging">బూట్లో USB డీబగ్గింగ్ ఆటోమేటిక్గా ఆఫ్ చేయి</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ఇకపై నమ్మకమైనది కాదు.</string>
     <string name="comput_title">Comput కన్సోల్</string>
     <string name="settings_module_policy_summary">యాక్సెస్ మోడ్, బ్యాక్గ్రౌండ్ చర్యలు, WebUI వంతెన</string>
-    <string name="settings_show_logs_tab_summary">దిగువ నావిగేషన్లో API కాల్ లాగ్ ఎంట్రీని చూపించు</string>
     <string name="lab_stub_uninstall">అన్ఇన్స్టాల్</string>
     <string name="adb_modules_toggle_failed">మాడ్యూల్ స్థితి మార్చలేకపోయాం: %1$s</string>
     <string name="settings_api_log">API కాల్ లాగ్</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Root లేకుండా బ్యాక్గ్రౌండ్ యాప్లు దాగి నడవకుండా ఆపండి.</string>
     <string name="comput_macros_empty">ఇంకా మాక్రో లేదు. కింది బటన్తో ఒకటి జోడించండి.</string>
     <string name="adb_modules_install_success">%1$s ఇన్స్టాల్ చేయబడింది</string>
-    <string name="glass_material_acrylic">అక్రిలిక్</string>
     <string name="accessibility_manager_keep_alive_group">కీప్-అలైవ్</string>
     <string name="activation_dhizuku_steps">సర్వీస్ నడుస్తుంటే: కింద "యాక్టివేట్" నొక్కండి, ఒక్క నొక్కుతో పూర్తవుతుంది.\nసర్వీస్ నడవకపోతే: కమాండ్ చూసి కంప్యూటర్ నుండి ఒకసారి నడపండి.</string>
     <string name="activation_root_desc_detail">మీ పరికరానికి ఇప్పటికే Root ఉంటే ఇదే సులభమైన మార్గం: సూపర్యూజర్ అనుమతి ఇచ్చి నేరుగా ప్రారంభించండి.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">ఎలా చదవాలి</string>
     <string name="module_only_in_custom">"కస్టమ్" మోడ్‌లోనే పనిచేస్తుంది</string>
     <string name="watchdog_notification_title">Shizako వాచ్‌డాగ్</string>
-    <string name="settings_ui_style_summary">స్టాండర్డ్ Material 3 మరియు గ్లాస్ మెటీరియల్ మధ్య మార్చుకోండి</string>
     <string name="notify_install_title">Shizako కొత్త వెర్షన్ సిద్ధంగా ఉంది</string>
     <string name="settings_group_accessibility">యాక్సెసిబిలిటీ &amp; ప్రయోగాలు</string>
     <string name="home_info_apps">అనుమతి ఇచ్చిన యాప్‌లు</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">మాక్రోలు</string>
     <string name="accessibility_manager_keep_alive_summary">బ్యాక్‌గ్రౌండ్ డెమన్‌గా నడుస్తుంది: సిస్టమ్ ఆఫ్ చేసిన "పిన్ చేసిన" యాక్సెసిబిలిటీ సేవలను ఆటోమేటిక్‌గా తిరిగి ఆన్ చేస్తుంది. Shizuku అవసరం.</string>
     <string name="star_no_browser">తెరవగల బ్రౌజర్ దొరకలేదు, ప్రాజెక్ట్ చిరునామా కాపీ అయింది</string>
-    <string name="settings_show_logs_tab">లాగ్ ట్యాబ్ చూపించు</string>
     <string name="adb_modules_trust_hint">కార్డ్‌ను దీర్ఘంగా నొక్కి మాడ్యూల్‌ను "పూర్తి విశ్వాసం"గా గుర్తించండి: తర్వాత అది యాక్సెస్ మోడ్ విధానాన్ని దాటి వెళ్తుంది.</string>
     <string name="terminal_section_manual">మాన్యువల్ పద్ధతి</string>
     <string name="comput_output_title">అవుట్‌పుట్</string>

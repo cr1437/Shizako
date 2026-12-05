@@ -242,7 +242,7 @@
     <!-- Shizako: 补充翻译 -->
     <string name="setup_welcome_title">初次見面，主人</string>
     <string name="setup_welcome_subtitle">只需幾步簡單的調教，Shizako醬就能為主人效勞了。</string>
-    <string name="setup_welcome_detail">1 · 讀完免責聲明並同意\n2 · 選語言和外觀\n3 · 選怎麼啟動服務\n4 · 就在這裡把她叫醒\n\n不上傳任何資料、不需要帳號；所有選擇之後都能在「調教設定」裡改。</string>
+    <string name="setup_welcome_detail">1 · 讀完免責聲明並同意\n2 · 選語言和外觀\n3 · 準備通知與背景保活權限\n4 · 選怎麼啟動服務\n5 · 就在這裡把她叫醒\n\n不上傳任何資料、不需要帳號；所有選擇之後都能在「調教設定」裡改。</string>
     <string name="setup_disclaimer_title">免責聲明</string>
     <string name="setup_disclaimer_text"><![CDATA[Shizako醬按「原樣」提供給主人，不附帶任何形式的保證。<p>Shizuko醬的原理是在主人的裝置上執行特殊權限服務。雖然設計上已盡可能保證安全，但使用本軟體、或允許其他應用調教 Shizako醬所導致的任何裝置損壞或資料遺失，開發者都概不負責。<p>風險請主人自行斟酌哦～]]></string>
     <string name="setup_disclaimer_agree">主人已閱讀並同意上述內容</string>
@@ -261,6 +261,27 @@
     <string name="setup_mode_follow_system">跟隨系統</string>
     <string name="setup_mode_light">淺色</string>
     <string name="setup_mode_dark">深色</string>
+    <string name="setup_permissions_title">準備權限</string>
+    <string name="setup_permissions_subtitle">繼續前需要通知與背景保活兩項裝置權限。部分系統還會額外限制應用程式背景活動，所有彈窗都由主人親自處理。</string>
+    <string name="setup_permissions_required_title">本裝置需要</string>
+    <string name="setup_permission_notification_title">通知</string>
+    <string name="setup_permission_notification_body">用於顯示無線配對碼、下載與安裝進度、服務狀態。Android 13 以上會以執行階段權限的形式申請。</string>
+    <string name="setup_permission_battery_title">背景保活</string>
+    <string name="setup_permission_battery_body">把 Shizako 加入電池最佳化白名單，讓服務從最近使用的工作劃掉後仍能自動恢復連線。</string>
+    <string name="setup_permission_status_granted">已就緒</string>
+    <string name="setup_permission_status_missing">待取得</string>
+    <string name="setup_permission_status_manual">需手動確認</string>
+    <string name="setup_permission_open_settings">前往設定</string>
+    <string name="setup_permission_vendor_title">廠商背景限制</string>
+    <string name="setup_permission_vendor_body">部分系統會另外限制自動啟動、關聯啟動、背景活動或背景高耗電。這些開關無法自動偵測，請在系統頁面中手動確認。</string>
+    <string name="setup_permissions_grant_all">取得缺少的權限</string>
+    <string name="setup_permissions_all_ready">兩項可偵測權限均已生效。如果頁面提供了廠商背景限制，請一併手動確認。</string>
+    <string name="setup_permissions_note">如果系統頁面沒有提供對應選項，可以先跳過，之後在設定中開啟。跳過不會授予任何特權。</string>
+    <string name="setup_permissions_skip">跳過</string>
+    <string name="setup_permissions_incomplete">請先取得兩項權限，或選擇跳過。</string>
+    <string name="setup_permissions_battery_unavailable">此裝置無法開啟電池最佳化設定。</string>
+    <string name="setup_permissions_settings_unavailable">無法開啟系統權限頁面，請手動進入設定。</string>
+    <string name="setup_permissions_vendor_fallback">此系統的專用背景頁面無法使用，已改為開啟應用程式資訊頁。</string>
     <string name="setup_start_method_title">選擇啟用方式</string>
     <string name="setup_start_method_subtitle">主人打算怎麼調教 Shizako醬呢？首頁會把這個方式放在最前面。</string>
     <string name="setup_start_method_adb_detail">既沒有 root、系統又低於 Android 11？連上電腦執行一次指令即可；指令下一步會顯示。</string>
@@ -317,7 +338,6 @@
     <string name="terminal_note_app_none">沒偵測到 Termux。仍可部署到 /data/local/tmp/rish，或裝個 Termux 讓 rish 進 PATH。</string>
 
 <string name="update_check_failed">檢查失敗：%1$s</string>
-<string name="settings_glass_material">材質</string>
 <string name="update_retrying">正在重試（第 %1$d/%2$d 次）…</string>
 <string name="catalog_installed">%1$s 已安裝</string>
 <string name="toolbox_group_automation">無障礙與實驗</string>
@@ -336,7 +356,6 @@
 <string name="download_app_scene_desc">搞機工具箱：性能調度、溫控、日誌、電源管理。</string>
 <string name="toolbox_summary_dhizuku">設備所有者模式的指令與狀態</string>
 <string name="dhizuku_manage_title">Dhizuku 授權的應用</string>
-<string name="glass_material_none">關閉（半透明）</string>
 <string name="settings_greeting_morning">主人，早上好</string>
 <string name="settings_auto_update_summary">每天自動檢查 GitHub 新版本，發現更新後推送通知</string>
 <string name="settings_auto_update">自動更新</string>
@@ -364,7 +383,6 @@
 <string name="settings_bg_blur">模糊</string>
 <string name="module_recommand">執行前確認</string>
 <string name="accessibility_manager_system_hint">服務自身的選項只能在系統無障礙設置裡改。</string>
-<string name="settings_show_logs_tab_summary">在底部導航中顯示 API 調用日誌入口</string>
 <string name="catalog_searching">搜索中…</string>
 <string name="activation_wadb_action_start_paired">用已配對直接啟動</string>
 <string name="settings_api_log">API 調用日誌</string>
@@ -474,12 +492,13 @@
 <string name="dhizuku_device_owner_enabled">Shizako醬 已成為設備所有者</string>
 <string name="dhizuku_device_admin_enabled">Shizako醬 目前是裝置管理員</string>
 <string name="dhizuku_device_admin_desc">裝置擁有者尚未啟用。Dhizuku 特權暫不可用；如果不再需要這層管理權限，可以在這裡關閉。</string>
+<string name="dhizuku_profile_owner_enabled">Shizako醬 目前是設定檔擁有者</string>
+<string name="dhizuku_profile_owner_desc">裝置擁有者尚未啟用。如果不再需要這層設定檔擁有者權限，可以在這裡取消。</string>
 <string name="download_not_installed">未安裝</string>
 <string name="home_info_service">服務</string>
 <string name="accessibility_manager">無障礙管理器</string>
 <string name="home_info_dhizuku_inactive">未激活</string>
 <string name="settings_api_log_clear">清空日誌</string>
-<string name="settings_ui_style_summary">在標准 Material 3 與玻璃材質之間切換</string>
 <string name="settings_auto_disable_usb_debugging_summary">重啟後自動把 USB 調試關掉，避免 ADB 這個口子一直開著</string>
 <string name="tasker_stopped">Shizako醬 已停止</string>
 <string name="setup_activate_dhizuku">激活設備所有者（Dhizuku）</string>
@@ -502,7 +521,6 @@
 <string name="module_mode_safe">安全</string>
 <string name="settings_watchdog_summary">Shizako醬 崩潰後自動重啟。開啟後會顯示常駐通知。</string>
 <string name="download_page_title">推薦應用</string>
-<string name="glass_material_acrylic">亞克力</string>
 <string name="settings_theme_color">主題色</string>
 <string name="toolbox_note">搞機工具都收在這一頁，點哪條進哪頁。</string>
 <string name="api_log_empty">還沒有任何 API 調用記錄。</string>
@@ -542,6 +560,11 @@
 <string name="home_info_service_running">運行中 · %1$s</string>
 <string name="dhizuku_device_owner_disabled">設備所有者模式已關閉</string>
 <string name="dhizuku_device_admin_disabled">裝置管理員已關閉</string>
+<string name="dhizuku_clear_profile_owner_action">取消設定檔擁有者</string>
+<string name="dhizuku_clear_profile_owner_title">取消設定檔擁有者？</string>
+<string name="dhizuku_clear_profile_owner_message">這會把設定檔擁有者身分交還系統，並移除 Shizako醬 設定的相關裝置策略。不會移除裝置擁有者。</string>
+<string name="dhizuku_clear_profile_owner_success">已取消設定檔擁有者</string>
+<string name="dhizuku_clear_profile_owner_failed">取消設定檔擁有者失敗：%1$s</string>
 <string name="tasker_already_running">Shizako醬 已在運行</string>
 <string name="settings_live_blur">實時磨砂（頂欄 / 底欄）</string>
 <string name="notify_install_channel">更新</string>
@@ -570,7 +593,6 @@
 <string name="settings_group_accessibility">無障礙與實驗</string>
 <string name="tasker_dhizuku_failed">設備所有者激活失敗</string>
 <string name="settings_about">關於</string>
-<string name="glass_material_glass">毛玻璃</string>
 <string name="tasker_adb_unavailable">ADB 自動啟動不可用</string>
 <string name="download_app_island">島（Island）</string>
 <string name="home_info_copy">復制</string>
@@ -581,7 +603,6 @@
 <string name="settings_lab">實驗室功能</string>
 <string name="download_app_icebox">冰箱（IceBox）</string>
 <string name="dhizuku_device_owner_label">Shizako（設備所有者）</string>
-<string name="settings_glass_material_summary">毛玻璃 / 亞克力 / 雲母，參數照搬椒鹽音樂</string>
 <string name="settings_nav_bar_summary">自定義入口和排序</string>
 <string name="theme_color_sakura">櫻花粉</string>
 <string name="activation_quick_start_action_repair">重新配對</string>
@@ -596,7 +617,6 @@
 <string name="tasker_download_bad_url">下載地址缺失或無效</string>
 <string name="activation_quick_start_forget_confirm">清掉以後要重新配對才能啟動，確定嗎？</string>
 <string name="settings_group_console">控制台</string>
-<string name="settings_show_logs_tab">顯示日誌標簽頁</string>
 <string name="download_app_scene">Scene v9.3.8</string>
 <string name="module_webui_bridge">WebUI 命令橋</string>
 <string name="settings_group_modules">ADB 模塊</string>
@@ -631,7 +651,6 @@
     <string name="setup_activate_detail">只有「啟動她」這一步需要外部手段：root、無線偵錯或電腦。之後每一步，都只是應用來要權限時你點一下「允許」。</string>
     <string name="setup_step_counter_hint">第 %1$d 步，共 %2$d 步</string>
 <string name="module_mode_full">完全訪問</string>
-<string name="glass_material_mica">雲母</string>
 <string name="catalog_search">搜索</string>
 <string name="about_author_name" translatable="false">cr1437</string>
 <string name="settings_bg_crop">裁切圖片</string>

@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Semua siap. Lanjutkan untuk menyelesaikan, atau aktifkan mode Pemilik Perangkat di bawah untuk aplikasi Dhizuku.</string>
     <string name="comput_history_hint">Gunakan tombol atas / bawah di keyboard untuk menelusuri riwayat.</string>
     <string name="activation_tag_easiest">Paling mudah</string>
-    <string name="glass_material_mica">Mika</string>
     <string name="module_webui_external_blocked">Membuka tautan eksternal diblokir karena akses internet WebView dimatikan.</string>
     <string name="activation_status_dhizuku">Pemilik Perangkat (Dhizuku)</string>
-    <string name="glass_material_glass">Kaca buram</string>
     <string name="catalog_installing">Memasang…</string>
     <string name="settings_ui_style">Gaya antarmuka</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d modul ditemukan</string>
     <string name="update_download_failed_title">Unduhan gagal</string>
     <string name="download_action_open">Buka</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">Modul ADB</string>
     <string name="accessibility_manager_unpin">Lepas sematan</string>
     <string name="lab_stub_note_body">Stub hanyalah APK berisi tanda tangan saja: ia mendeklarasikan izin API yang sama seperti Shizuku tetapi tidak mengimplementasikan apa pun. Pemeriksaan hak istimewa yang sebenarnya tetap lewat Shizako sendiri. Pemasangan dicoba lewat server Shizuku, lalu root, lalu ADB nirkabel; penghapusan akan membuang paket pengganti itu lagi.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Salin output</string>
     <string name="terminal_step_edit_title">Isi nama paket aplikasi terminalmu</string>
     <string name="settings_greeting_morning">Selamat pagi, Tuan</string>
-    <string name="settings_glass_material_summary">Kaca buram / Akrilik / Mika, resep sama seperti Salt Player</string>
     <string name="adb_modules_step_3_body">Letakkan index.html di dalam webui/ dan tombol WebUI akan membukanya di WebView lokal.</string>
     <string name="comput_warning_not_running">Sudah ada perintah yang berjalan. Hentikan dulu.</string>
     <string name="settings_high_refresh_rate_summary">Jalankan animasi pada refresh rate tertinggi layar; matikan untuk mengikuti bawaan sistem (lebih hemat daya)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Alamat provider (hanya baca, satu kolom bernama command):</string>
-    <string name="glass_material_none">Mati (semi transparan)</string>
     <string name="setup_activate_running">Layanan berjalan — dia sudah bangun!</string>
     <string name="module_webui_close">Tutup</string>
     <string name="settings_auto_disable_usb_debugging">Matikan debug USB saat menyala</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s tidak lagi tepercaya.</string>
     <string name="comput_title">Konsol Comput</string>
     <string name="settings_module_policy_summary">Mode akses, aksi latar belakang, jembatan WebUI</string>
-    <string name="settings_show_logs_tab_summary">Tampilkan entri log pemanggilan API di navigasi bawah</string>
     <string name="lab_stub_uninstall">Copot</string>
     <string name="adb_modules_toggle_failed">Status modul tidak bisa diubah: %1$s</string>
     <string name="settings_api_log">Log pemanggilan API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Cegah aplikasi latar berjalan diam-diam tanpa root.</string>
     <string name="comput_macros_empty">Belum ada makro. Tambahkan satu dengan tombol di bawah.</string>
     <string name="adb_modules_install_success">%1$s terpasang</string>
-    <string name="glass_material_acrylic">Akrilik</string>
     <string name="accessibility_manager_keep_alive_group">Tetap hidup</string>
     <string name="activation_dhizuku_steps">Kalau layanan berjalan: ketuk Aktifkan di bawah, sekali ketuk selesai.\nKalau layanan belum jalan: lihat perintahnya dan jalankan sekali dari komputer.</string>
     <string name="activation_root_desc_detail">Kalau perangkatmu sudah ber-root, ini cara paling mudah: berikan akses superuser lalu nyalakan langsung.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Cara membacanya</string>
     <string name="module_only_in_custom">Hanya berlaku di mode "Khusus"</string>
     <string name="watchdog_notification_title">Pengawas Shizako</string>
-    <string name="settings_ui_style_summary">Beralih antara Material 3 standar dan Liquid Glass</string>
     <string name="notify_install_title">Pembaruan Shizako siap</string>
     <string name="settings_group_accessibility">Aksesibilitas &amp; lab</string>
     <string name="home_info_apps">Aplikasi yang diizinkan</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makro</string>
     <string name="accessibility_manager_keep_alive_summary">Menjalankan daemon latar yang mengaktifkan kembali layanan aksesibilitas tersemat setiap kali sistem mematikannya. Butuh Shizuku.</string>
     <string name="star_no_browser">Tidak ada browser yang bisa dibuka — alamat proyeknya sudah disalin</string>
-    <string name="settings_show_logs_tab">Tampilkan tab log</string>
     <string name="adb_modules_trust_hint">Tekan lama kartu untuk menandai modul sebagai Kepercayaan Penuh: ia lalu melewati kebijakan mode akses.</string>
     <string name="terminal_section_manual">Cara manual</string>
     <string name="comput_output_title">Output</string>

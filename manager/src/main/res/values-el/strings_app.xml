@@ -39,13 +39,11 @@
     <string name="setup_activate_hint_done">Όλα έτοιμα. Συνέχισε για να ολοκληρώσεις, ή ενεργοποίησε πιο κάτω τη λειτουργία Κατόχου Συσκευής για εφαρμογές Dhizuku.</string>
     <string name="comput_history_hint">Χρησιμοποίησε τα πλήκτρα πάνω / κάτω του πληκτρολογίου για το ιστορικό.</string>
     <string name="activation_tag_easiest">Ο πιο εύκολος</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Το άνοιγμα εξωτερικών συνδέσμων μπλοκάρεται επειδή η πρόσβαση στο διαδίκτυο για το WebView είναι κλειστή.</string>
     <string name="dialog_adb_discovery_message">\"Ενεργοποίησε τον \"Ασύρματο εντοπισμό σφαλμάτων\" στις \"Επιλογές για προγραμματιστές\". Ο \"Ασύρματος εντοπισμός σφαλμάτων\" απενεργοποιείται αυτόματα όταν αλλάζει το δίκτυο. Προσοχή: μην απενεργοποιήσεις τις \"Επιλογές για προγραμματιστές\" ή τον \"Εντοπισμό σφαλμάτων USB\", αλλιώς η Shizako-chan θα μείνει απέξω.\"</string>
     <string name="activation_status_dhizuku">Κάτοχος Συσκευής (Dhizuku)</string>
     <string name="settings_crash_logs_empty">Η Shizako-chan δεν έχει σκοντάψει ακόμα</string>
     <string name="setup_start_method_subtitle">Πώς σκοπεύει ο αφέντης να εκπαιδεύσει τη Shizako-chan; Η αρχική σελίδα θα δείχνει πρώτα αυτή τη μέθοδο.</string>
-    <string name="glass_material_glass">Θολό γυαλί</string>
     <string name="catalog_installing">Γίνεται εγκατάσταση…</string>
     <string name="setup_get_started">Ξεκίνα</string>
     <string name="settings_ui_style">Στυλ διεπαφής</string>
@@ -189,7 +187,6 @@
     <string name="catalog_results">Βρέθηκαν %1$d μονάδες</string>
     <string name="update_download_failed_title">Η λήψη απέτυχε</string>
     <string name="download_action_open">Άνοιγμα</string>
-    <string name="settings_glass_material">Υλικό</string>
     <string name="adb_modules_title">Μονάδες ADB</string>
     <string name="accessibility_manager_unpin">Ξεκαρφίτσωμα</string>
     <string name="lab_stub_note_body">Το placeholder είναι APK μόνο με υπογραφή: δηλώνει τα ίδια δικαιώματα API με το Shizuku αλλά δεν υλοποιεί τίποτα. Οι πραγματικοί έλεγχοι προνομίων περνούν ακόμα από την ίδια τη Shizako. Η εγκατάσταση δοκιμάζεται μέσω του διακομιστή Shizuku, μετά με root και μετά με ασύρματο ADB· η απεγκατάσταση αφαιρεί ξανά το πακέτο.</string>
@@ -226,7 +223,6 @@
     <string name="setup_next">Επόμενο</string>
     <string name="terminal_step_edit_title">Γράψε το όνομα πακέτου της εφαρμογής τερματικού σου</string>
     <string name="settings_greeting_morning">Καλημέρα, αφέντη</string>
-    <string name="settings_glass_material_summary">Θολό γυαλί / Acrylic / Mica, με τις ίδιες συνταγές με το Salt Player</string>
     <string name="adb_modules_step_3_body">Βάλε ένα index.html στο webui/ και το κουμπί «WebUI» θα το ανοίγει σε τοπικό WebView.</string>
     <string name="comput_warning_not_running">Εκτελείται ήδη μια εντολή. Σταμάτα την πρώτα.</string>
     <string name="settings_high_refresh_rate_summary">Τρέχει τα animations της Shizako-chan στον υψηλότερο ρυθμό ανανέωσης της οθόνης· κλείσε το για να ακολουθεί την προεπιλογή του συστήματος (πιο οικονομικό)</string>
@@ -350,7 +346,6 @@
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Διεύθυνση provider (μόνο ανάγνωση, μία στήλη με όνομα command):</string>
     <string name="settings_title">Ρυθμίσεις</string>
-    <string name="glass_material_none">Κλειστό (ημιδιαφανές)</string>
     <string name="setup_activate_running">Η υπηρεσία εκτελείται — είναι ξύπνια!</string>
     <string name="module_webui_close">Κλείσιμο</string>
     <string name="settings_auto_disable_usb_debugging">Αυτόματο κλείσιμο του εντοπισμού σφαλμάτων USB στην εκκίνηση</string>
@@ -361,7 +356,6 @@
     <string name="comput_title">Κονσόλα Comput</string>
     <string name="dialog_stop_message">Η υπηρεσία Shizako-chan θα σταματήσει.</string>
     <string name="settings_module_policy_summary">Λειτουργία πρόσβασης, ενέργειες παρασκηνίου, γέφυρα WebUI</string>
-    <string name="settings_show_logs_tab_summary">Εμφάνιση της καταχώρησης αρχείου καταγραφής κλήσεων API στην κάτω πλοήγηση</string>
     <string name="lab_stub_uninstall">Απεγκατάσταση</string>
     <string name="notification_working">Σε εργασία…</string>
     <string name="adb_modules_toggle_failed">Δεν ήταν δυνατή η αλλαγή κατάστασης της μονάδας: %1$s</string>
@@ -435,7 +429,6 @@
     <string name="download_app_brevent_desc">Εμπόδισε τις εφαρμογές παρασκηνίου να τρέχουν κρυφά, χωρίς root.</string>
     <string name="comput_macros_empty">Δεν υπάρχει μακροεντολή ακόμα. Πρόσθεσε μία με το κουμπί πιο κάτω.</string>
     <string name="adb_modules_install_success">Εγκαταστάθηκε το %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Παραμονή</string>
     <string name="activation_dhizuku_steps">Με την υπηρεσία σε λειτουργία: πάτησε «Ενεργοποίηση» πιο κάτω και τελείωσες με ένα άγγιγμα.\nΧωρίς υπηρεσία: δες την εντολή και εκτέλεσέ την μία φορά από υπολογιστή.</string>
     <string name="notification_adb_pairing_working_title">Ζεύξη σε εξέλιξη</string>
@@ -535,7 +528,6 @@
     <string name="module_only_in_custom">Ισχύει μόνο σε λειτουργία «Προσαρμοσμένη»</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Αν συνεχίζει να ψάχνει, δοκίμασε να απενεργοποιήσεις και να ενεργοποιήσεις τον \"Ασύρματο εντοπισμό σφαλμάτων\".</string>
     <string name="watchdog_notification_title">Φύλακας της Shizako-chan</string>
-    <string name="settings_ui_style_summary">Εναλλαγή ανάμεσα στο τυπικό Material 3 και στο υλικό γυαλιού</string>
     <string name="notify_install_title">Η ενημέρωση της Shizako είναι έτοιμη</string>
     <string name="settings_use_system_color">Χρήση χρώματος θέματος συστήματος</string>
     <string name="settings_crash_logs_count">%1$d καταγραφές κατάρρευσης</string>
@@ -569,7 +561,6 @@
     <string name="star_no_browser">Δεν βρέθηκε διαθέσιμο πρόγραμμα περιήγησης — η διεύθυνση του έργου αντιγράφηκε</string>
     <string name="activation_status_activated">Ενεργό</string>
     <string name="settings_debug">Εντοπισμός σφαλμάτων</string>
-    <string name="settings_show_logs_tab">Εμφάνιση καρτέλας καταγραφών</string>
     <string name="adb_modules_trust_hint">Πάτησε παρατεταμένα μια κάρτα για να σημάνεις τη μονάδα ως «πλήρως έμπιστη»: μετά παρακάμπτει την πολιτική λειτουργίας πρόσβασης.</string>
     <string name="terminal_section_manual">Χειροκίνητη ρύθμιση</string>
     <string name="comput_output_title">Έξοδος</string>

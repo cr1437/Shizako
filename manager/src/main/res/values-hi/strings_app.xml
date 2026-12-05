@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">सब तैयार है। पूरा करने के लिए आगे बढ़ें, या Dhizuku ऐप्स के लिए नीचे डिवाइस ओनर मोड सक्रिय करें।</string>
     <string name="comput_history_hint">इतिहास देखने के लिए कीबोर्ड के ऊपर / नीचे वाले तीर दबाएँ।</string>
     <string name="activation_tag_easiest">सबसे आसान</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">WebView का इंटरनेट बंद है, इसलिए बाहरी लिंक खोलना रोक दिया गया।</string>
     <string name="activation_status_dhizuku">डिवाइस ओनर (Dhizuku)</string>
-    <string name="glass_material_glass">धुंधला काँच</string>
     <string name="catalog_installing">इंस्टॉल हो रहा है…</string>
     <string name="settings_ui_style">इंटरफ़ेस शैली</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d मॉड्यूल मिले</string>
     <string name="update_download_failed_title">डाउनलोड विफल</string>
     <string name="download_action_open">खोलें</string>
-    <string name="settings_glass_material">मटीरियल</string>
     <string name="adb_modules_title">ADB मॉड्यूल</string>
     <string name="accessibility_manager_unpin">अनपिन करें</string>
     <string name="lab_stub_note_body">यह स्टब सिर्फ़ सिग्नेचर वाला APK है: यह Shizuku जैसी ही API अनुमतियाँ घोषित करता है, पर कुछ लागू नहीं करता। असली अनुमति जाँच अब भी Shizako खुद करती है। इंस्टॉल पहले Shizuku सर्वर से, फिर root से, फिर वायरलेस ADB से कोशिश की जाती है; अनइंस्टॉल करने पर प्लेसहोल्डर पैकेज हट जाता है।</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">आउटपुट कॉपी करें</string>
     <string name="terminal_step_edit_title">अपना टर्मिनल ऐप पैकेज नाम भरें</string>
     <string name="settings_greeting_morning">सुप्रभात, मास्टर</string>
-    <string name="settings_glass_material_summary">ब्लर्ड ग्लास / Acrylic / Mica, सेटिंग्स Salt Player जैसी ही</string>
     <string name="adb_modules_step_3_body">webui/ में एक index.html रखें, तो \'WebUI\' बटन उसे लोकल WebView में खोल देगा।</string>
     <string name="comput_warning_not_running">एक कमांड पहले से चल रही है। पहले उसे रोकें।</string>
     <string name="settings_high_refresh_rate_summary">Shizako के एनिमेशन स्क्रीन के सबसे ऊँचे रिफ्रेश रेट पर चलाएँ; बंद करने पर सिस्टम डिफ़ॉल्ट अपनाया जाएगा (बैटरी बचेगी)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider पता (सिर्फ़ पढ़ने लायक, एक कॉलम, नाम command):</string>
-    <string name="glass_material_none">बंद (अर्ध-पारदर्शी)</string>
     <string name="setup_activate_running">सेवा चल रही है — वह जाग चुकी है!</string>
     <string name="module_webui_close">बंद करें</string>
     <string name="settings_auto_disable_usb_debugging">बूट पर USB डिबगिंग अपने आप बंद करें</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s अब भरोसेमंद नहीं है।</string>
     <string name="comput_title">Comput कंसोल</string>
     <string name="settings_module_policy_summary">एक्सेस मोड, बैकग्राउंड क्रियाएँ, WebUI ब्रिज</string>
-    <string name="settings_show_logs_tab_summary">बॉटम नेविगेशन में API कॉल लॉग एंट्री दिखाएँ</string>
     <string name="lab_stub_uninstall">अनइंस्टॉल</string>
     <string name="adb_modules_toggle_failed">मॉड्यूल की स्थिति बदली नहीं जा सकी: %1$s</string>
     <string name="settings_api_log">API कॉल लॉग</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">बिना Root, बैकग्राउंड ऐप्स को चुपके चलने से रोकें।</string>
     <string name="comput_macros_empty">अभी कोई मैक्रो नहीं है। नीचे के बटन से एक जोड़ें।</string>
     <string name="adb_modules_install_success">%1$s इंस्टॉल हो गया</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">ज़िंदा रखें</string>
     <string name="activation_dhizuku_steps">सेवा चल रही है: नीचे \'सक्रिय करें\' दबाएँ, एक टैप में हो जाएगा।\nसेवा नहीं चल रही: \'कमांड देखें\' दबाएँ और कंप्यूटर से एक बार चला दें।</string>
     <string name="activation_root_desc_detail">डिवाइस में पहले से Root है तो यह सबसे आसान तरीका है: सुपरयूज़र पहुँच दें और सीधे शुरू करें।</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">इसे कैसे पढ़ें</string>
     <string name="module_only_in_custom">सिर्फ़ \'कस्टम\' मोड में लागू होता है</string>
     <string name="watchdog_notification_title">Shizako वॉचडॉग</string>
-    <string name="settings_ui_style_summary">सामान्य Material 3 और ग्लास मटीरियल के बीच बदलें</string>
     <string name="notify_install_title">Shizako का नया संस्करण तैयार है</string>
     <string name="settings_group_accessibility">एक्सेसिबिलिटी और लैब</string>
     <string name="home_info_apps">अधिकृत ऐप्स</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">मैक्रो</string>
     <string name="accessibility_manager_keep_alive_summary">एक फ़ोरग्राउंड डेमन चलता है जो सिस्टम की ओर से बंद की गई \'पिन की गई\' एक्सेसिबिलिटी सेवाओं को अपने आप फिर चालू कर देता है। इसके लिए Shizuku चाहिए।</string>
     <string name="star_no_browser">खोलने लायक कोई ब्राउज़र नहीं मिला, प्रोजेक्ट का पता कॉपी कर दिया गया है</string>
-    <string name="settings_show_logs_tab">लॉग टैब दिखाएँ</string>
     <string name="adb_modules_trust_hint">किसी कार्ड को देर तक दबाकर मॉड्यूल को \'पूरा भरोसा\' दे सकते हैं: फिर वह एक्सेस मोड नीति पार कर जाता है।</string>
     <string name="terminal_section_manual">मैनुअल तरीका</string>
     <string name="comput_output_title">आउटपुट</string>

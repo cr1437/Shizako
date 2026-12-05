@@ -75,7 +75,7 @@ NDK 29.0.14206865
 Build Tools 36.0.0
 ```
 
-当前发布基线：`versionCode=401`，`versionName=zako4.01`。
+当前发布基线：`versionCode=402`，`versionName=zako4.02`。
 
 UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
 `fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
@@ -240,6 +240,7 @@ installer/        安装策略、格式解析、队列、历史
 management/       应用管理
 module/           ADB 模块和 WebUI
 settings/         设置、日志、备份入口
+setup/            首次引导、权限准备和更新欢迎页
 starter/          Starter/ServiceStartHelper
 storage/          IStorageProxy 客户端和备份恢复
 update/           更新检查、JobScheduler、下载
@@ -268,6 +269,32 @@ tool_page_fragment
 简单/进阶模式由 `FeatureMode` 控制，默认简单模式。底栏显隐由 `NavTabs` 和
 `NavUiState` 决定。
 
+首次引导由 `SetupActivity` 和 Compose 界面 `SetupScreen` 驱动，内容步骤顺序为
+免责声明、语言、外观、权限准备、激活方式、实际激活。权限准备包含通知和电池优化
+白名单：`SetupPermissionPolicy` 统一判定是否放行，`onResume` 与点击“下一步”时
+都重新读取实际状态。未全部生效时只能留在本页或点击“跳过”；跳过只绕过该权限页，
+不能绕过免责声明和后续激活。Android 13+ 的通知运行时授权与无线配对共用
+`SetupActivity` 的权限 launcher，并通过请求来源区分授权后继续配对或继续申请
+电池优化白名单。两项权限状态行都可直接点按，分别跳转到本应用通知设置和电池优化
+系统页。`VendorBackgroundSettings` 维护小米系、ColorOS/realme/OnePlus、vivo/iQOO、
+华为/荣耀、三星等 ROM 的后台/自启动候选入口；只有当前设备能实际解析到入口时才显示
+“厂商后台限制”行。该行仅用于人工跳转确认，不参与自动放行判定，也不申请厂商私有
+权限；跳转失败会回退到应用信息或系统设置。安装未知应用、无障碍和存储能力仍按对应
+功能按需申请。
+
+外观与个性化由 `ThemeHelper`、`UiStyle`、`BackgroundHelper`、`GlassMaterials`
+和 `NavTabs` 分工负责。当前公开且生效的范围是：
+
+- MD3 / Liquid Glass 两种界面风格。
+- 浅色、深色、跟随系统，以及可选的纯黑夜间主题。
+- Android 12+ 系统动态取色；关闭后可选择内置色板。
+- 自定义背景图片、裁切、模糊与明暗。
+- 玻璃风格下顶栏 / 底栏的可选实时磨砂。
+- 底部栏入口显示与顺序；API 日志入口也只由 `NavTabs` 管理。
+
+系统主题色、明暗和界面风格依赖 Activity 主题解析，切换时必须重建 Activity。
+已停用的 Haze 材质选择、Miuix 主题和旧 Preference 设置页不再属于架构组成。
+
 ## 9. Dhizuku / Device Owner
 
 激活命令的目标组件必须同时使用 applicationId 和真实类名：
@@ -279,11 +306,14 @@ com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver
 DO 无法按普通管理员移除；正式包只能由 DO 自己调
 `DevicePolicyManager.clearDeviceOwnerApp()`。
 
-管理身份分三态：`NONE`、`DEVICE_ADMIN`、`DEVICE_OWNER`，由
-`DhizukuAdminState` 统一判定，Owner 始终优先。普通 Device Admin 只能由组件所属
-应用对当前用户调用 `removeActiveAdmin()` 撤销；该调用可能异步完成，确认
-`isAdminActive()` 为 false 后才能报告成功。激活页与「Dhizuku 应用」页共用这一语义，
-Owner 状态不得走普通管理员撤销入口。
+管理身份分四态：`NONE`、`DEVICE_ADMIN`、`PROFILE_OWNER`、`DEVICE_OWNER`，由
+`DhizukuAdminState` 统一判定，优先级为 Device Owner > Profile Owner > 普通 Device Admin。
+普通 Device Admin 只能由组件所属应用对当前用户调用 `removeActiveAdmin()` 撤销；
+该调用明确是异步的，成功判定最多等待 15 秒，不能因短暂仍处于 active admin 就误报失败。
+Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留的 active admin；
+托管资料中的 owner 不允许自行清除时直接显示系统错误。Device Owner 只能走
+`clearDeviceOwnerApp()`。激活页与「Dhizuku 应用」页共用这套身份语义，任何 Owner
+状态都不得进入普通管理员撤销入口。
 
 `DhizukuProvider` 是导出的 ContentProvider，手写 `onTransact` 转发 DO 能力：
 
@@ -594,6 +624,12 @@ F-Droid 变体使用 `-Pfdroid`，产物版本名自动追加 `-f`，并启用
 AI 服务商预设和推荐应用下载地址只能放在各自源码集，F-Droid 包内不得出现
 专有 AI 端点或第三方 APK 镜像地址。自更新、推荐应用下载、AI 入口和非官方
 更新反代仍统一由 `FdroidBuild` fail closed。
+
+F-Droid 发布完成以官方索引为准，而不是以本地 `-f` APK 或已打开 MR 为准：
+仓库 recipe 更新后，必须基于 `fdroid/fdroiddata` 最新 `master` 提交更新 MR；
+MR 合并并完成 F-Droid 构建后，`https://f-droid.org/api/v1/packages/com.churan.shizako`
+返回目标 `versionCode` 和对应 `-f` 版本名，才能标记发布完成。GitHub Release
+默认只承载普通版 APK，两个发布通道分别验收。
 
 日志和 JSON 摘要位于 `build/agent-gate/`。
 

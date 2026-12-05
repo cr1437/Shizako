@@ -58,8 +58,7 @@ import java.util.Locale
 /**
  * 设置页（**Compose 重写版**）。
  *
- * 之前是 `PreferenceFragmentCompat` + `res/xml/settings.xml` 的偏好列表，样式由 rikka 的
- * M3 preference 决定 —— 玻璃风格下和首页卡片完全是两种材质。现在整页改成 Compose，
+ * 旧版 Preference 列表已经移除。现在整页使用 Compose，
  * 直接复用首页/提示页的那套卡片组件（HintPage / HintCard），所以：
  * - 玻璃风格：和首页同一块料（白 30% + 噪点 + 28dp 圆角）；
  * - MD3 风格：标准 M3 卡片 + M3 Switch / 分段按钮。
@@ -127,7 +126,6 @@ class SettingsFragment : Fragment() {
                     onBlackNight = ::setBlackNightTheme,
                     onUseSystemColor = ::setUseSystemColor,
                     onThemeColor = ::showThemeColorDialog,
-                    onShowLogsTab = ::setShowLogsTab,
                     onHighRefresh = ::setHighRefreshRate,
                     onAutoDisableUsbDebugging = ::setAutoDisableUsbDebugging,
                     onStartOnBoot = ::setStartOnBoot,
@@ -364,7 +362,6 @@ class SettingsFragment : Fragment() {
             nightMode = ShizukuSettings.getNightMode(),
             blackNight = ThemeHelper.isBlackNightTheme(context),
             useSystemColor = ThemeHelper.isUsingSystemColor(),
-            showLogsTab = ShizukuSettings.getPreferences().getBoolean("show_logs_tab", true),
             highRefresh = ShizukuSettings.isHighRefreshRateEnabled(),
             startOnBoot = context.packageManager.isComponentEnabled(componentName),
             watchdog = ShizukuSettings.isWatchdogEnabled(),
@@ -436,16 +433,14 @@ class SettingsFragment : Fragment() {
     }
 
     private fun setUseSystemColor(enabled: Boolean) {
+        val wasUsingSystemColor = ThemeHelper.isUsingSystemColor()
         ShizukuSettings.getPreferences().edit()
             .putBoolean(KEY_USE_SYSTEM_COLOR, enabled).apply()
-        if (ThemeHelper.isUsingSystemColor() != enabled) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            wasUsingSystemColor != enabled
+        ) {
             switchWithTransition { recreateSoon() }
         }
-    }
-
-    private fun setShowLogsTab(enabled: Boolean) {
-        ShizukuSettings.getPreferences().edit().putBoolean("show_logs_tab", enabled).apply()
-        recreateSoon()
     }
 
     private fun setHighRefreshRate(enabled: Boolean) {
@@ -600,7 +595,9 @@ class SettingsFragment : Fragment() {
         val context = requireContext()
         val names = resources.getStringArray(R.array.theme_color_names)
         val values = resources.getStringArray(R.array.theme_color_values)
-        val current = ShizukuSettings.getPreferences().getString("theme_color", "") ?: ""
+        val current = ShizukuSettings.getPreferences()
+            .getString(ThemeHelper.KEY_THEME_COLOR, ThemeHelper.THEME_COLOR_DEFAULT)
+            ?: ThemeHelper.THEME_COLOR_DEFAULT
         MaterialAlertDialogBuilder(context)
             .setTitle(R.string.settings_theme_color)
             .setSingleChoiceItems(names, values.indexOf(current)) { dialog, which ->
@@ -778,7 +775,9 @@ class SettingsFragment : Fragment() {
     }
 
     private fun currentThemeColorLabel(): String {
-        val value = ShizukuSettings.getPreferences().getString("theme_color", "") ?: ""
+        val value = ShizukuSettings.getPreferences()
+            .getString(ThemeHelper.KEY_THEME_COLOR, ThemeHelper.THEME_COLOR_DEFAULT)
+            ?: ThemeHelper.THEME_COLOR_DEFAULT
         val names = resources.getStringArray(R.array.theme_color_names)
         val values = resources.getStringArray(R.array.theme_color_values)
         val index = values.indexOf(value)

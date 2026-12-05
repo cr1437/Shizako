@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Sve je spremno. Nastavi do kraja ili dolje aktiviraj način Device Owner za Dhizuku aplikacije.</string>
     <string name="comput_history_hint">U polju za unos listaj povijest tipkama gore / dolje.</string>
     <string name="activation_tag_easiest">Najlakše</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Otvaranje vanjskih poveznica je blokirano jer je pristup internetu u WebViewu isključen.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">Zamućeno staklo</string>
     <string name="catalog_installing">Instaliranje…</string>
     <string name="settings_ui_style">Stil sučelja</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Nađeno modula: %1$d</string>
     <string name="update_download_failed_title">Preuzimanje nije uspjelo</string>
     <string name="download_action_open">Otvori</string>
-    <string name="settings_glass_material">Materijal</string>
     <string name="adb_modules_title">ADB moduli</string>
     <string name="accessibility_manager_unpin">Otkvači</string>
     <string name="lab_stub_note_body">Stub je APK samo s potpisom: deklarira ista API dopuštenja kao Shizuku, ali ništa ne implementira. Stvarne provjere privilegija i dalje idu preko samog Shizaka. Instalacija se pokušava preko Shizuku poslužitelja, zatim roota, pa bežičnog ADB-a; uklanjanje briše zamjenski paket.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopiraj izlaz</string>
     <string name="terminal_step_edit_title">Upiši naziv paketa svoje terminalske aplikacije</string>
     <string name="settings_greeting_morning">Dobro jutro, gospodaru</string>
-    <string name="settings_glass_material_summary">Zamućeno staklo / Akril / Mica, isti recepti kao u Salt Playeru</string>
     <string name="adb_modules_step_3_body">Stavi index.html u webui/ i gumb "WebUI" otvorit će ga u lokalnom WebViewu.</string>
     <string name="comput_warning_not_running">Naredba se već izvršava. Prvo je zaustavi.</string>
     <string name="settings_high_refresh_rate_summary">Pokreći animacije pri najvišoj brzini osvježavanja zaslona; isključi da prati zadanu vrijednost sustava (štedi bateriju)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adresa providera (samo za čitanje, jedan stupac naziva command):</string>
-    <string name="glass_material_none">Isključeno (prozirno)</string>
     <string name="setup_activate_running">Usluga radi — probudila se!</string>
     <string name="module_webui_close">Zatvori</string>
     <string name="settings_auto_disable_usb_debugging">Isključi USB otklanjanje pogrešaka pri podizanju</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s više nije pouzdan.</string>
     <string name="comput_title">Comput konzola</string>
     <string name="settings_module_policy_summary">Način pristupa, radnje u pozadini, WebUI most</string>
-    <string name="settings_show_logs_tab_summary">Prikaži unos zapisa API poziva u donjoj navigaciji</string>
     <string name="lab_stub_uninstall">Deinstaliraj</string>
     <string name="adb_modules_toggle_failed">Nije moguće promijeniti stanje modula: %1$s</string>
     <string name="settings_api_log">Zapis API poziva</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Spriječi rad aplikacija u pozadini bez roota.</string>
     <string name="comput_macros_empty">Još nema makroa. Dodaj ga gumbom dolje.</string>
     <string name="adb_modules_install_success">Instalirano %1$s</string>
-    <string name="glass_material_acrylic">Akril</string>
     <string name="accessibility_manager_keep_alive_group">Održavanje</string>
     <string name="activation_dhizuku_steps">Ako usluga radi: dodirni Aktiviraj dolje i gotovo je jednim dodirom.\nAko usluga ne radi: pogledaj naredbu i pokreni je jednom s računala.</string>
     <string name="activation_root_desc_detail">Ako tvoj uređaj već ima root, ovo je najlakši način: odobri pristup superkorisnika i pokreni izravno.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Kako ga čitati</string>
     <string name="module_only_in_custom">Djeluje samo u načinu Prilagođeno</string>
     <string name="watchdog_notification_title">Shizako nadzornik</string>
-    <string name="settings_ui_style_summary">Prebacuj između standardnog Material 3 i Liquid Glass izgleda</string>
     <string name="notify_install_title">Shizako ažuriranje je spremno</string>
     <string name="settings_group_accessibility">Pristupačnost i laboratorij</string>
     <string name="home_info_apps">Ovlaštene aplikacije</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makroi</string>
     <string name="accessibility_manager_keep_alive_summary">Pokreće pozadinskog daemona koji ponovno omogućuje prikvačene usluge pristupačnosti kad ih sustav isključi. Zahtijeva Shizuku.</string>
     <string name="star_no_browser">Nema dostupnog preglednika — adresa projekta je kopirana.</string>
-    <string name="settings_show_logs_tab">Prikaži karticu zapisa</string>
     <string name="adb_modules_trust_hint">Dugo drži karticu da modul označiš kao potpuno pouzdan: tada zaobilazi pravila načina pristupa.</string>
     <string name="terminal_section_manual">Ručno postavljanje</string>
     <string name="comput_output_title">Izlaz</string>

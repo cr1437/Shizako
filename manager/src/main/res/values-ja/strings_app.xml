@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">準備完了。このまま完了ページへ進むか、下から Dhizuku 対象アプリのためにデバイスオーナーモードを有効にできます。</string>
     <string name="comput_history_hint">入力欄でキーボードの上 / 下キーを押すと履歴をたどれます。</string>
     <string name="activation_tag_easiest">一番ラク</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">WebView のネット接続がオフなので、外部リンクはブロックされました。</string>
     <string name="activation_status_dhizuku">デバイスオーナー（Dhizuku）</string>
-    <string name="glass_material_glass">すりガラス</string>
     <string name="catalog_installing">インストール中…</string>
     <string name="settings_ui_style">UI スタイル</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d 個のモジュールが見つかりました</string>
     <string name="update_download_failed_title">ダウンロードに失敗しました</string>
     <string name="download_action_open">開く</string>
-    <string name="settings_glass_material">マテリアル</string>
     <string name="adb_modules_title">ADB モジュール</string>
     <string name="accessibility_manager_unpin">固定を解除</string>
     <string name="lab_stub_note_body">スタブはマニフェストだけの APK で、実装は何もありません：宣言する API 権限は Shizuku と同じですが、実際の権限チェックは Shizako 本体が行います。インストールは Shizuku サービス、root、ワイヤレス ADB の順に試行されます。アンインストールするとスタブは削除されます。</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">出力をコピー</string>
     <string name="terminal_step_edit_title">お使いのターミナルアプリを入力</string>
     <string name="settings_greeting_morning">ご主人様、おはようございます</string>
-    <string name="settings_glass_material_summary">すりガラス / アクリル / Mica。パラメータは椒盐音楽からそのまま</string>
     <string name="adb_modules_step_3_body">webui/ に index.html を置くと、「WebUI」ボタンがローカルの WebView で開きます。</string>
     <string name="comput_warning_not_running">すでにコマンドが実行中です。先に停止してください。</string>
     <string name="settings_high_refresh_rate_summary">Shizako のアニメーションを画面の最高リフレッシュレートで動かします。オフにするとシステム既定に従います（省電力）</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁体字中国語</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider アドレス（読み取り専用、1列、列名は command）：</string>
-    <string name="glass_material_none">オフ（半透明）</string>
     <string name="setup_activate_running">サービスは動作中。彼女はもう起きています！</string>
     <string name="module_webui_close">閉じる</string>
     <string name="settings_auto_disable_usb_debugging">起動時に USB デバッグを自動でオフ</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s の信頼を解除しました。</string>
     <string name="comput_title">Comput コンソール</string>
     <string name="settings_module_policy_summary">アクセスモード・バックグラウンド動作・WebUI ブリッジ</string>
-    <string name="settings_show_logs_tab_summary">下部ナビゲーションに API 呼び出しログの入口を表示します</string>
     <string name="lab_stub_uninstall">アンインストール</string>
     <string name="adb_modules_toggle_failed">モジュールの状態を切り替えられません：%1$s</string>
     <string name="settings_api_log">API 呼び出しログ</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Root なしでバックグラウンドアプリの勝手な動作を止めます。</string>
     <string name="comput_macros_empty">マクロはまだありません。下のボタンで追加できます。</string>
     <string name="adb_modules_install_success">%1$s をインストールしました</string>
-    <string name="glass_material_acrylic">アクリル</string>
     <string name="accessibility_manager_keep_alive_group">常駐</string>
     <string name="activation_dhizuku_steps">サービスが動作中：下の「有効化」をタップするだけで完了です。\nサービスが停止中：「コマンドを表示」から PC で一度実行してください。</string>
     <string name="activation_root_desc_detail">端末がすでに Root 化されているなら、これが一番ラクな方法です：スーパーユーザー権限を許可してそのまま起動します。</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">読み取り方</string>
     <string name="module_only_in_custom">「カスタム」モードでのみ有効です</string>
     <string name="watchdog_notification_title">Shizako ウォッチドッグ</string>
-    <string name="settings_ui_style_summary">標準の Material 3 とガラスマテリアルを切り替えます</string>
     <string name="notify_install_title">Shizako の新バージョン準備完了</string>
     <string name="settings_group_accessibility">アクセシビリティとラボ</string>
     <string name="home_info_apps">認可したアプリ</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">マクロ</string>
     <string name="accessibility_manager_keep_alive_summary">フォアグラウンドのデーモンを動かし、システムにオフにされた「固定済み」アクセシビリティサービスを自動で再度有効にします。Shizuku が必要です。</string>
     <string name="star_no_browser">開けるブラウザが見つかりません。プロジェクトの URL はコピーしました</string>
-    <string name="settings_show_logs_tab">ログタブを表示</string>
     <string name="adb_modules_trust_hint">カードを長押しするとモジュールを「完全信頼」に設定できます。以後はアクセスモードポリシーを迂回します。</string>
     <string name="terminal_section_manual">手動セットアップ</string>
     <string name="comput_output_title">出力</string>

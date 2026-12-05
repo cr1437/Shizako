@@ -91,6 +91,8 @@ data class ActivationUiState(
     val clearingDhizuku: Boolean = false,
     /** 正在撤销普通 Device Admin（非 Device Owner） */
     val clearingDhizukuAdmin: Boolean = false,
+    /** 正在撤销 Profile Owner（非 Device Owner） */
+    val clearingDhizukuProfileOwner: Boolean = false,
     val supportsWirelessAdb: Boolean = true,
     val isMiui: Boolean = false,
     val adbCommand: String = "",
@@ -138,6 +140,8 @@ fun ActivationScreen(
     onClearDhizukuOwner: () -> Unit,
     /** 撤销普通 Device Admin；只在真实状态为 [DhizukuAdminState.DEVICE_ADMIN] 时可用 */
     onClearDhizukuAdmin: () -> Unit,
+    /** 撤销 Profile Owner；只在真实状态为 [DhizukuAdminState.PROFILE_OWNER] 时可用 */
+    onClearDhizukuProfileOwner: () -> Unit,
     onOpenTerminal: () -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -384,24 +388,42 @@ fun ActivationScreen(
                         enabled = state.serviceRunning &&
                             !state.activatingDhizuku &&
                             !state.clearingDhizukuAdmin &&
+                            !state.clearingDhizukuProfileOwner &&
                             state.dhizukuModeEnabled,
                         onClick = onActivateDhizuku,
                     )
                 }
-                if (state.dhizukuAdminState == DhizukuAdminState.DEVICE_ADMIN) {
+                if (
+                    state.dhizukuAdminState == DhizukuAdminState.DEVICE_ADMIN ||
+                    state.dhizukuAdminState == DhizukuAdminState.PROFILE_OWNER
+                ) {
+                    val profileOwner = state.dhizukuAdminState == DhizukuAdminState.PROFILE_OWNER
+                    val clearing = if (profileOwner) {
+                        state.clearingDhizukuProfileOwner
+                    } else {
+                        state.clearingDhizukuAdmin
+                    }
                     Text(
-                        text = stringResource(R.string.dhizuku_device_admin_desc),
+                        text = stringResource(
+                            if (profileOwner) R.string.dhizuku_profile_owner_desc
+                            else R.string.dhizuku_device_admin_desc
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.variant,
                     )
                     HintSecondaryButton(
                         palette = palette,
                         text = stringResource(
-                            if (state.clearingDhizukuAdmin) R.string.dhizuku_clear_admin_running
+                            if (clearing) R.string.dhizuku_clear_admin_running
+                            else if (profileOwner) R.string.dhizuku_clear_profile_owner_action
                             else R.string.dhizuku_clear_admin_action
                         ),
-                        enabled = !state.clearingDhizukuAdmin && !state.activatingDhizuku,
-                        onClick = onClearDhizukuAdmin,
+                        enabled = !clearing && !state.activatingDhizuku,
+                        onClick = if (profileOwner) {
+                            onClearDhizukuProfileOwner
+                        } else {
+                            onClearDhizukuAdmin
+                        },
                     )
                 } else if (state.dhizukuAdminState == DhizukuAdminState.DEVICE_OWNER) {
                     // issue #12：设备所有者状态必须能自己退出（adb 帮不上忙）

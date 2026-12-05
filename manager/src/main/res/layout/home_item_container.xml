@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 首页功能卡统一容器：样式跟随 ?ksuCardStyle（M3E/Miuix 自动切换圆角与底色），
+<!-- 首页功能卡统一容器：样式跟随 ?ksuCardStyle（MD3 / 玻璃自动切换圆角与底色），
      与信息卡/状态卡同属一套设计 Token，无旧卡片色残留。 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

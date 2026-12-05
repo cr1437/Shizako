@@ -111,7 +111,7 @@
 
     <!-- ==================== KernelSU 统一设计系统 ==================== -->
 
-    <!-- 形状：M3E（默认）大圆角 -->
+    <!-- 形状：MD3（默认）大圆角 -->
     <style name="ShapeAppearance.Ksu.Medium" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
@@ -122,28 +122,12 @@
         <item name="cornerSize">28dp</item>
     </style>
 
-    <!-- 形状：Miuix 中等圆角（小米风） -->
-    <style name="ShapeAppearance.Ksu.Miuix.Medium" parent="ShapeAppearance.Material3.MediumComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">20dp</item>
-    </style>
-
-    <style name="ShapeAppearance.Ksu.Miuix.Large" parent="ShapeAppearance.Material3.LargeComponent">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">20dp</item>
-    </style>
-
-    <!-- 统一卡片（M3E）：Filled 容器色，圆角跟随主题 shapeAppearanceMediumComponent。
+    <!-- 统一卡片（MD3）：Filled 容器色，圆角跟随主题 shapeAppearanceMediumComponent。
          注意：不在此处设 contentPadding——内边距由各布局按 Token 自行控制，
          避免与内容内边距叠加成双倍间距。 -->
     <style name="Widget.Ksu.Card" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?colorSurfaceContainer</item>
         <item name="cardElevation">0dp</item>
-    </style>
-
-    <!-- 统一卡片（Miuix）：分组卡片，圆角由 Miuix 形状决定，底色用更亮分组背景 -->
-    <style name="Widget.Ksu.Card.Miuix" parent="Widget.Ksu.Card">
-        <item name="cardBackgroundColor">?ksuSectionBackground</item>
     </style>
 
     <!-- ══════════ 亚克力卡片 ══════════

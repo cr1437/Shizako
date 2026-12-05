@@ -2,7 +2,7 @@
 <!-- KernelSU 风格信息卡（参照 KernelSU Home.kt InfoCard）：
      单张卡片内纵向排列 label(bodyLarge) + value(bodyMedium) 信息行，
      24dp 内边距 / 24dp 行距，右下角「复制」按钮一键复制全部信息。
-     卡片样式跟随 ?ksuCardStyle（M3E/Miuix 自动切换圆角与底色）。 -->
+     卡片样式跟随 ?ksuCardStyle（MD3 / 玻璃自动切换圆角与底色）。 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

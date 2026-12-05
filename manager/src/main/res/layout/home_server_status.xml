@@ -3,7 +3,7 @@
      运行中 = secondaryContainer  tonal 容器，未运行 = errorContainer；
      图标 + 标题(titleMedium) + 副标题(bodyMedium)，24dp 内边距、20dp 图文间距。
      容器/文字颜色随服务状态在 ServerStatusViewHolder 中切换，
-     圆角跟随主题（M3E 28dp / Miuix 20dp）。 -->
+     圆角跟随主题（当前 28dp）。 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"

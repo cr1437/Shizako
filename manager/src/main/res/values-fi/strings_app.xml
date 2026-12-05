@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Valmista. Jatka loppuun tai aktivoi alta laiteomistajatila Dhizuku-sovelluksille.</string>
     <string name="comput_history_hint">Selaa historiaa näppäimistön ylä- ja alanuolilla.</string>
     <string name="activation_tag_easiest">Vaivattomin</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Ulkoisten linkkien avaaminen on estetty, koska WebViewin verkkoyhteys on pois päältä.</string>
     <string name="activation_status_dhizuku">Laiteomistaja (Dhizuku)</string>
-    <string name="glass_material_glass">Huurrettu lasi</string>
     <string name="catalog_installing">Asennetaan…</string>
     <string name="settings_ui_style">Käyttöliittymän tyyli</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d moduulia löytyi</string>
     <string name="update_download_failed_title">Lataus epäonnistui</string>
     <string name="download_action_open">Avaa</string>
-    <string name="settings_glass_material">Materiaali</string>
     <string name="adb_modules_title">ADB-moduulit</string>
     <string name="accessibility_manager_unpin">Poista kiinnitys</string>
     <string name="lab_stub_note_body">Stub on vain allekirjoituksen sisältävä APK: se ilmoittaa samat API-oikeudet kuin Shizuku mutta ei toteuta mitään. Todelliset oikeustarkistukset kulkevat yhä Shizakon itsensä kautta. Asennus yritetään Shizuku-palvelimen, sitten rootin ja lopuksi langattoman ADB:n kautta; poistaminen poistaa jälleen paikkamerkkipaketin.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopioi tuloste</string>
     <string name="terminal_step_edit_title">Aseta päätelaitesovelluksesi</string>
     <string name="settings_greeting_morning">Hyvää huomenta, mestari</string>
-    <string name="settings_glass_material_summary">Huurrettu lasi / Akryyli / Mica, samat reseptit kuin Salt Playerissa</string>
     <string name="adb_modules_step_3_body">Laita index.html webui/-hakemistoon, niin WebUI-painike avaa sen paikallisessa WebViewissä.</string>
     <string name="comput_warning_not_running">Yksi komento on jo käynnissä. Pysäytä se ensin.</string>
     <string name="settings_high_refresh_rate_summary">Aja animaatiot näytön korkeimmalla virkistystaajuudella; pois päältä noudatetaan järjestelmän oletusta (säästää virtaa)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Providerin osoite (vain luku, yksi sarake nimeltä command):</string>
-    <string name="glass_material_none">Pois (läpikuultava)</string>
     <string name="setup_activate_running">Palvelu on käynnissä — hän on hereillä!</string>
     <string name="module_webui_close">Sulje</string>
     <string name="settings_auto_disable_usb_debugging">Poista USB-virheenkorjaus käytöstä käynnistyksen yhteydessä</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ei ole enää luotettu.</string>
     <string name="comput_title">Comput-konsoli</string>
     <string name="settings_module_policy_summary">Käyttötila, taustatoiminnot, WebUI-silta</string>
-    <string name="settings_show_logs_tab_summary">Näytä API-kutsujen lokikohde alapalkin navigoinnissa</string>
     <string name="lab_stub_uninstall">Poista asennus</string>
     <string name="adb_modules_toggle_failed">Moduulin tilaa ei voitu muuttaa: %1$s</string>
     <string name="settings_api_log">API-kutsujen loki</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Estä taustasovellusten käynnistyminen ilman rootia.</string>
     <string name="comput_macros_empty">Ei vielä makroja. Lisää sellainen alla olevalla painikkeella.</string>
     <string name="adb_modules_install_success">Asennettu %1$s</string>
-    <string name="glass_material_acrylic">Akryyli</string>
     <string name="accessibility_manager_keep_alive_group">Hengissä pitäminen</string>
     <string name="activation_dhizuku_steps">Kun palvelu on käynnissä: napauta alla "Aktivoi", niin se hoituu yhdellä napautuksella.\nKun palvelu ei ole käynnissä: katso komento ja aja se kerran tietokoneelta.</string>
     <string name="activation_root_desc_detail">Jos laitteessasi on jo root-oikeudet, tämä on helpoin tapa: myönnä pääkäyttäjän oikeus ja käynnistä suoraan.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Miten sitä luetaan</string>
     <string name="module_only_in_custom">Toimii vain mukautetussa tilassa</string>
     <string name="watchdog_notification_title">Shizako-vahtikoira</string>
-    <string name="settings_ui_style_summary">Vaihda tavallisen Material 3:n ja Liquid Glassin välillä</string>
     <string name="notify_install_title">Shizako-päivitys valmiina</string>
     <string name="settings_group_accessibility">Esteettömyys &amp; laboratorio</string>
     <string name="home_info_apps">Valtuutetut sovellukset</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makrot</string>
     <string name="accessibility_manager_keep_alive_summary">Ajaa taustapalveluprosessia, joka ottaa kiinnitetyt esteettömyyspalvelut uudelleen käyttöön aina, kun järjestelmä sammuttaa ne. Vaatii Shizukun.</string>
     <string name="star_no_browser">Selainta ei löytynyt — projektin osoite kopioitiin.</string>
-    <string name="settings_show_logs_tab">Näytä lokivälilehti</string>
     <string name="adb_modules_trust_hint">Paina korttia pitkään merkitäksesi moduulin täysin luotetuksi: se ohittaa silloin käyttötilakäytännön.</string>
     <string name="terminal_section_manual">Manuaalinen asennus</string>
     <string name="comput_output_title">Tuloste</string>

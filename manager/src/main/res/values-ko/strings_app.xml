@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">다 됐어요. 계속해서 완료 화면으로 가거나, 아래에서 Dhizuku 앱을 위해 기기 소유자 모드를 켜세요.</string>
     <string name="comput_history_hint">입력창에서 키보드 위 / 아래 방향키로 기록을 넘겨보세요.</string>
     <string name="activation_tag_easiest">가장 간편</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">WebView 인터넷이 꺼져 있어서 외부 링크를 막았어요.</string>
     <string name="activation_status_dhizuku">기기 소유자 (Dhizuku)</string>
-    <string name="glass_material_glass">흐린 유리</string>
     <string name="catalog_installing">설치 중…</string>
     <string name="settings_ui_style">인터페이스 스타일</string>
     <string name="tile_wireless_adb_subtitle">Shizako짱</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">모듈 %1$d개 찾음</string>
     <string name="update_download_failed_title">다운로드 실패</string>
     <string name="download_action_open">열기</string>
-    <string name="settings_glass_material">재질</string>
     <string name="adb_modules_title">ADB 모듈</string>
     <string name="accessibility_manager_unpin">고정 해제</string>
     <string name="lab_stub_note_body">스텁은 서명만 있는 APK예요. Shizuku와 같은 API 권한을 선언하지만 아무것도 구현하지 않아요. 실제 권한 검사는 여전히 Shizako 본체가 담당해요. 설치는 Shizuku 서버, root, 무선 ADB 순서로 시도하고, 삭제하면 자리표시자 패키지가 다시 지워져요.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">출력 복사</string>
     <string name="terminal_step_edit_title">주인님의 터미널 앱 패키지 이름 넣기</string>
     <string name="settings_greeting_morning">주인님, 좋은 아침이에요</string>
-    <string name="settings_glass_material_summary">흐린 유리 / 아크릴 / Mica, 파라미터는 Salt Player와 같은 레시피예요</string>
     <string name="adb_modules_step_3_body">webui/ 안에 index.html을 넣으면 「WebUI」 버튼이 로컬 WebView로 열어 줘요.</string>
     <string name="comput_warning_not_running">이미 명령이 실행 중이에요. 먼저 멈춰 주세요.</string>
     <string name="settings_high_refresh_rate_summary">Shizako짱의 애니메이션을 화면 최고 주사율로 돌려요. 끄면 시스템 기본값을 따라요(배터리 절약)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider 주소 (읽기 전용, 열 하나, 열 이름 command):</string>
-    <string name="glass_material_none">끄기 (반투명)</string>
     <string name="setup_activate_running">서비스 실행 중이에요. Shizako짱이 깨어났어요!</string>
     <string name="module_webui_close">닫기</string>
     <string name="settings_auto_disable_usb_debugging">부팅 시 USB 디버깅 자동 끄기</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s 신뢰를 해제했어요.</string>
     <string name="comput_title">Comput 콘솔</string>
     <string name="settings_module_policy_summary">접근 모드, 백그라운드 동작, WebUI 브리지</string>
-    <string name="settings_show_logs_tab_summary">하단 내비게이션에 API 호출 로그 입구 표시</string>
     <string name="lab_stub_uninstall">삭제</string>
     <string name="adb_modules_toggle_failed">모듈 상태를 바꿀 수 없어요: %1$s</string>
     <string name="settings_api_log">API 호출 로그</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Root 없이 백그라운드 앱이 몰래 도는 걸 막아 줘요.</string>
     <string name="comput_macros_empty">아직 매크로가 없어요. 아래 버튼으로 하나 추가해 보세요.</string>
     <string name="adb_modules_install_success">%1$s을(를) 설치했어요</string>
-    <string name="glass_material_acrylic">아크릴</string>
     <string name="accessibility_manager_keep_alive_group">상주</string>
     <string name="activation_dhizuku_steps">서비스 실행 중: 아래 「활성화」를 누르면 한 번에 끝나요.\n서비스 미실행: 「명령 보기」를 눌러 PC에서 한 번 실행하세요.</string>
     <string name="activation_root_desc_detail">기기에 이미 Root 권한이 있다면 이게 가장 간편한 방법이에요. 슈퍼유저 권한을 허용하고 바로 시작하면 돼요.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">읽는 방법</string>
     <string name="module_only_in_custom">「사용자 지정」 모드에서만 적용돼요</string>
     <string name="watchdog_notification_title">Shizako짱 와치독</string>
-    <string name="settings_ui_style_summary">표준 Material 3와 유리 재질 사이에서 전환해요</string>
     <string name="notify_install_title">Shizako 새 버전이 준비됐어요</string>
     <string name="settings_group_accessibility">접근성과 실험</string>
     <string name="home_info_apps">권한을 준 앱</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">매크로</string>
     <string name="accessibility_manager_keep_alive_summary">백그라운드 데몬으로 실행돼요. 시스템이 꺼 버린 「고정된」 접근성 서비스를 자동으로 다시 켜 줘요. Shizuku가 필요해요.</string>
     <string name="star_no_browser">열 수 있는 브라우저를 찾지 못했어요. 프로젝트 주소는 복사해 뒀어요</string>
-    <string name="settings_show_logs_tab">로그 탭 표시</string>
     <string name="adb_modules_trust_hint">카드를 길게 누르면 모듈을 「완전 신뢰」로 표시할 수 있어요. 그러면 접근 모드 정책을 통과해요.</string>
     <string name="terminal_section_manual">수동 설정</string>
     <string name="comput_output_title">출력</string>

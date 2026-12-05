@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Tot a punt. Continua per acabar, o activa el mode Propietari del dispositiu aquí sota per a les aplicacions Dhizuku.</string>
     <string name="comput_history_hint">Fes servir les tecles amunt / avall del teclat per recórrer l\'historial.</string>
     <string name="activation_tag_easiest">El més senzill</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">L\'obertura d\'enllaços externs està bloquejada perquè l\'accés a internet del WebView està desactivat.</string>
     <string name="activation_status_dhizuku">Propietari del dispositiu (Dhizuku)</string>
-    <string name="glass_material_glass">Vidre esmerilat</string>
     <string name="catalog_installing">S\'està instal·lant…</string>
     <string name="settings_ui_style">Estil de la interfície</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d mòduls trobats</string>
     <string name="update_download_failed_title">La baixada ha fallat</string>
     <string name="download_action_open">Obre</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">Mòduls ADB</string>
     <string name="accessibility_manager_unpin">Deixa de fixar</string>
     <string name="lab_stub_note_body">El paquet de farciment és un APK només de signatura: declara els mateixos permisos d\'API que Shizuku però no implementa res. Les comprovacions reals de privilegis continuen passant per la mateixa Shizako. La instal·lació s\'intenta a través del servidor Shizuku, després root i després ADB sense fil; si el desinstal·les, el paquet de farciment desapareix.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Copia la sortida</string>
     <string name="terminal_step_edit_title">Posa el nom del paquet de la teva aplicació de terminal</string>
     <string name="settings_greeting_morning">Bon dia, mestressa</string>
-    <string name="settings_glass_material_summary">Vidre esmerilat / Acrílic / Mica, les mateixes receptes que Salt Player</string>
     <string name="adb_modules_step_3_body">Posa un index.html a webui/ i el botó WebUI l\'obrirà en un WebView local.</string>
     <string name="comput_warning_not_running">Ja hi ha una ordre en execució. Atura-la primer.</string>
     <string name="settings_high_refresh_rate_summary">Fa que les animacions vagin a la freqüència de refresc més alta de la pantalla; desactiva-ho per seguir el valor per defecte del sistema (estalvia bateria)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adreça del proveïdor (només lectura, una columna anomenada command):</string>
-    <string name="glass_material_none">Desactivat (translúcid)</string>
     <string name="setup_activate_running">El servei està en marxa — ja s\'ha despertat!</string>
     <string name="module_webui_close">Tanca</string>
     <string name="settings_auto_disable_usb_debugging">Desactiva la depuració USB en arrencar</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ja no és de confiança.</string>
     <string name="comput_title">Consola Comput</string>
     <string name="settings_module_policy_summary">Mode d\'accés, accions en segon pla, pont del WebUI</string>
-    <string name="settings_show_logs_tab_summary">Mostra l\'entrada del registre de crides a l\'API a la navegació inferior</string>
     <string name="lab_stub_uninstall">Desinstal·la</string>
     <string name="adb_modules_toggle_failed">No s\'ha pogut canviar l\'estat del mòdul: %1$s</string>
     <string name="settings_api_log">Registre de crides a l\'API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Evita que les aplicacions en segon pla s\'executin sense root.</string>
     <string name="comput_macros_empty">Encara no hi ha cap macro. Afegeix-ne una amb el botó de sota.</string>
     <string name="adb_modules_install_success">S\'ha instal·lat %1$s</string>
-    <string name="glass_material_acrylic">Acrílic</string>
     <string name="accessibility_manager_keep_alive_group">Sempre actiu</string>
     <string name="activation_dhizuku_steps">Amb el servei en marxa: toca Activa aquí sota i queda fet amb un sol toc.\nSense el servei: mira l\'ordre i executa-la una vegada des d\'un ordinador.</string>
     <string name="activation_root_desc_detail">Si el teu dispositiu ja té root, aquesta és la manera més senzilla: concedeix l\'accés de superusuari i inicia directament.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Com es llegeix</string>
     <string name="module_only_in_custom">Només té efecte en mode Personalitzat</string>
     <string name="watchdog_notification_title">Gos guardià de la Shizako</string>
-    <string name="settings_ui_style_summary">Canvia entre Material 3 estàndard i Liquid Glass</string>
     <string name="notify_install_title">L\'actualització de Shizako ja està a punt</string>
     <string name="settings_group_accessibility">Accessibilitat i laboratori</string>
     <string name="home_info_apps">Aplicacions autoritzades</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Macros</string>
     <string name="accessibility_manager_keep_alive_summary">Executa un dimoni en primer pla que torna a activar els serveis d\'accessibilitat fixats sempre que el sistema els desactiva. Requereix Shizuku.</string>
     <string name="star_no_browser">No hi ha cap navegador disponible — s\'ha copiat l\'adreça del projecte.</string>
-    <string name="settings_show_logs_tab">Mostra la pestanya de registres</string>
     <string name="adb_modules_trust_hint">Mantén premuda una targeta per marcar un mòdul com a confiança total: després salta la política del mode d\'accés.</string>
     <string name="terminal_section_manual">Configuració manual</string>
     <string name="comput_output_title">Sortida</string>

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.animateContentSize
@@ -61,10 +60,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -263,105 +258,6 @@ private fun resolveHintPaletteUncached(context: android.content.Context): HintPa
     }
 
 /**
- * Haze 状态：由 [HintPage] 注入 —— 页面最底层（壁纸 / 主题底色）就是模糊源，
- * 卡片用 [HintCard] 里同一份状态的 `hazeEffect` 去取「身后那一块」并做材质合成。
- * 和 Salt UI 的结构一样：`BasicScreen` 提供 backdrop，材质组件在上层取用。
- */
-private val LocalHazeState =
-    androidx.compose.runtime.staticCompositionLocalOf<dev.chrisbanes.haze.HazeState?> { null }
-
-/** 页面背景色（没有自定义壁纸时，模糊源就是它）。 */
-@Composable
-private fun pageSurfaceColor(): Color {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    return remember(context) {
-        Color(
-            rikka.core.util.ResourceUtils.resolveColor(
-                context.theme,
-                com.google.android.material.R.attr.colorSurface,
-            ),
-        )
-    }
-}
-
-@Composable
-private fun isNightNow(): Boolean {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    return (context.resources.configuration.uiMode and
-        android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-        android.content.res.Configuration.UI_MODE_NIGHT_YES
-}
-
-/**
- * 模糊源层：把窗口背景（自定义壁纸，或主题纯色）画在页面最底下，并标记为 Haze 的 source。
- *
- * 壁纸是按**窗口坐标**画的（自己算窗口尺寸 + 页面在窗口里的偏移），
- * 这样它和 View 侧 `window.setBackgroundDrawable` 画出来的位置完全一致，
- * 卡片的模糊取样才不会错位。
- */
-@Composable
-private fun HintBackdrop(hazeState: dev.chrisbanes.haze.HazeState, modifier: Modifier) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val surface = pageSurfaceColor()
-
-    // 底图版本（文件修改时间）：换图 / 裁切 / 调模糊之后重新解码
-    val imageVersion = moe.shizuku.manager.app.BackgroundHelper.imageVersion(context)
-    val image = remember(imageVersion) {
-        moe.shizuku.manager.app.BackgroundHelper.loadBitmap(context)?.asImageBitmap()
-    }
-
-    val windowSize = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize
-    var origin by remember { androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.IntOffset.Zero) }
-
-    Box(
-        modifier = modifier
-            .onGloballyPositioned { coords ->
-                val position = coords.positionInWindow()
-                origin = androidx.compose.ui.unit.IntOffset(
-                    position.x.toInt(),
-                    position.y.toInt(),
-                )
-            }
-            .hazeSource(hazeState),
-    ) {
-        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
-            val winW = if (windowSize.width > 0) windowSize.width.toFloat() else size.width
-            val winH = if (windowSize.height > 0) windowSize.height.toFloat() else size.height
-            // 把「窗口坐标」换算到这块画布里：整体平移 -origin
-            val dx = -origin.x
-            val dy = -origin.y
-            if (image != null) {
-                // centerCrop：max(宽比, 高比) 缩放 + 居中裁剪 —— 和 View 侧的
-                // CenterCropDrawable 完全同一套算法，两边不会错位，也不会拉伸变形
-                val cover = maxOf(winW / image.width, winH / image.height)
-                val dw = image.width * cover
-                val dh = image.height * cover
-                drawImage(
-                    image = image,
-                    srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
-                    srcSize = androidx.compose.ui.unit.IntSize(image.width, image.height),
-                    dstOffset = androidx.compose.ui.unit.IntOffset(
-                        dx + ((winW - dw) / 2f).toInt(),
-                        dy + ((winH - dh) / 2f).toInt(),
-                    ),
-                    dstSize = androidx.compose.ui.unit.IntSize(
-                        dw.toInt().coerceAtLeast(1),
-                        dh.toInt().coerceAtLeast(1),
-                    ),
-                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low,
-                )
-            } else {
-                drawRect(
-                    color = surface,
-                    topLeft = androidx.compose.ui.geometry.Offset(dx.toFloat(), dy.toFloat()),
-                    size = androidx.compose.ui.geometry.Size(winW, winH),
-                )
-            }
-        }
-    }
-}
-
-/**
  * 卡片入场：不自己写时长曲线，直接用弹簧（Compose 的默认规范），
  * 而且值只在 `graphicsLayer`（绘制阶段）里读 —— 不触发重组、不改布局。
  *
@@ -444,25 +340,10 @@ fun HintPage(
         )
     }
 
-    // 材质底：Haze（Salt UI 的 blurryGlass / acrylic / mica 都跑在它上面）
-    val hazeState = dev.chrisbanes.haze.rememberHazeState()
-
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageEntrance provides entrance.asState(),
-        LocalHazeState provides hazeState,
     ) {
         Box(modifier = modifier.fillMaxSize()) {
-            // 模糊源：壁纸 / 主题底色（卡片的材质从这层取像）。
-            // 只有开了 Haze 材质才画 —— 否则壁纸由窗口背景那层画就够了，
-            // 再画一遍等于每帧多一次全屏绘制（滚动时白掉帧）。
-            val materialOn = currentHintStyle() == HintStyle.GLASS &&
-                moe.shizuku.manager.ui.glass.GlassMaterials.isEnabled(
-                    moe.shizuku.manager.ui.glass.GlassMaterials.kind(),
-                )
-            if (materialOn) {
-                HintBackdrop(hazeState, Modifier.matchParentSize())
-            }
-
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -543,25 +424,6 @@ fun HintCard(
     val corner = palette.cardCorner
     val cardShape = RoundedCornerShape(corner)
 
-    // ★ 材质：照搬 Salt UI 的那套 Haze 材质（毛玻璃 / 亚克力 / 云母）。
-    //   卡片从页面底层的模糊源取像，按配方做「模糊 + 着色 + 噪点」合成 —— 所以背景图上
-    //   卡片是真的把身后那一片糊上来，而不是盖一层半透明色。
-    val hazeState = LocalHazeState.current
-    val materialKind = moe.shizuku.manager.ui.glass.GlassMaterials.kind()
-    val surface = pageSurfaceColor()
-    val isDark = isNightNow()
-    val materialStyle = if (hazeState != null &&
-        moe.shizuku.manager.ui.glass.GlassMaterials.isEnabled(materialKind)
-    ) {
-        moe.shizuku.manager.ui.glass.GlassMaterials.style(
-            kind = materialKind,
-            layer = moe.shizuku.manager.ui.glass.GlassLayer.SUB_BACKGROUND,
-            background = surface,
-            isDark = isDark,
-        )
-    } else {
-        null
-    }
     val noiseContext = androidx.compose.ui.platform.LocalContext.current
 
     Box(
@@ -570,42 +432,28 @@ fun HintCard(
             // 高度变化（状态文案、展开收起）走官方 animateContentSize（默认就是 spring）
             .animateContentSize()
             // 内部圆角保持（内容不被裁成方角）
-            .clip(cardShape)
-            .then(
-                if (hazeState != null && materialStyle != null) {
-                    androidx.compose.ui.Modifier.hazeEffect(hazeState, materialStyle)
-                } else {
-                    androidx.compose.ui.Modifier
-                },
-            ),
+            .clip(cardShape),
     ) {
-        if (hazeState == null || materialStyle == null) {
-            // 没有 Haze 源（独立使用卡片时）→ 退回老样子：同一块料 + 噪点纹理。
-            // 【性能】「固体底 + 噪点」合并成同一个绘制节点：滚动时每张卡片少画一层
-            // （工具箱那种大卡片多、滚动量大的页面收益最明显）；外层 clip(cardShape)
-            // 仍在，圆角与观感和合并前完全一致。
-            val fallbackSurface =
-                if (errorTone) palette.error.copy(alpha = 0.30f) else palette.glassFillTop
-            // 【性能】噪点纹理全应用共享一份：原来这行 remember 写在 HintCard 自己的组合作用域里，
-            // 于是一屏 N 张卡片就 decode 了 N 次（64×64 的小图，但解码 + 每份 16 KB 是纯浪费）。
-            val noise = remember(noiseContext) { sharedNoiseImage(noiseContext) }
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .drawWithCache {
-                        val shader = androidx.compose.ui.graphics.ImageShader(
-                            image = noise,
-                            tileModeX = androidx.compose.ui.graphics.TileMode.Repeated,
-                            tileModeY = androidx.compose.ui.graphics.TileMode.Repeated,
-                        )
-                        val shaderBrush = androidx.compose.ui.graphics.ShaderBrush(shader)
-                        onDrawBehind {
-                            drawRect(color = fallbackSurface)
-                            drawRect(brush = shaderBrush)
-                        }
-                    },
-            )
-        }
+        // 「固体底 + 噪点」合并成同一个绘制节点，避免每张卡片多画一层。
+        val fallbackSurface =
+            if (errorTone) palette.error.copy(alpha = 0.30f) else palette.glassFillTop
+        val noise = remember(noiseContext) { sharedNoiseImage(noiseContext) }
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .drawWithCache {
+                    val shader = androidx.compose.ui.graphics.ImageShader(
+                        image = noise,
+                        tileModeX = androidx.compose.ui.graphics.TileMode.Repeated,
+                        tileModeY = androidx.compose.ui.graphics.TileMode.Repeated,
+                    )
+                    val shaderBrush = androidx.compose.ui.graphics.ShaderBrush(shader)
+                    onDrawBehind {
+                        drawRect(color = fallbackSurface)
+                        drawRect(brush = shaderBrush)
+                    }
+                },
+        )
         if (errorTone) {
             Box(
                 modifier = Modifier

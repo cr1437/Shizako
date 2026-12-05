@@ -30,7 +30,7 @@ else {
         'AWAITING_HUMAN_REVIEW',
         'Android Virtual Device / AVD',
         'local proxy / VPN',
-        'versionCode    401'
+        'versionCode    402'
     )) {
         if (-not $agentsText.Contains($marker)) {
             $errors.Add("AGENTS.md missing required marker: $marker")

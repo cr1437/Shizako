@@ -18,7 +18,6 @@ public class ThemeHelper {
     private static final String THEME_DEFAULT = "DEFAULT";
     private static final String THEME_BLACK = "BLACK";
 
-    public static final String KEY_LIGHT_THEME = "light_theme";
     public static final String KEY_BLACK_NIGHT_THEME = "black_night_theme";
     public static final String KEY_USE_SYSTEM_COLOR = "use_system_color";
     public static final String KEY_THEME_COLOR = "theme_color";
@@ -62,7 +61,7 @@ public class ThemeHelper {
                 && ResourceUtils.isNightMode(context.getResources().getConfiguration()))
             return THEME_BLACK;
 
-        return ShizukuSettings.getPreferences().getString(KEY_LIGHT_THEME, THEME_DEFAULT);
+        return THEME_DEFAULT;
     }
 
     @StyleRes

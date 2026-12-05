@@ -38,13 +38,11 @@
     <string name="setup_activate_hint_done">ყველაფერი მზადაა. გააგრძელე დასასრულებლად, ან ქვემოთ გაააქტიურე მოწყობილობის მფლობელის რეჟიმი Dhizuku აპებისთვის.</string>
     <string name="comput_history_hint">ისტორიაში სასეირნოდ კლავიატურის ზემოთ / ქვემოთ ღილაკები გამოიყენე.</string>
     <string name="activation_tag_easiest">ყველაზე მარტივი</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">გარე ბმულების გახსნა დაბლოკილია, რადგან WebView-ის ინტერნეტი გამორთულია.</string>
     <string name="dialog_adb_discovery_message">\"ჩართე \"უკაბელო გამართვა\" \"დეველოპერის პარამეტრებში\". \"უკაბელო გამართვა\" ავტომატურად ითიშება ქსელის შეცვლისას.  გაითვალისწინე, არ გამორთო \"დეველოპერის პარამეტრები\" ან \"USB გამართვა\", თორემ Shizako შეჩერდება.\"</string>
     <string name="activation_status_dhizuku">მოწყობილობის მფლობელი (Dhizuku)</string>
     <string name="settings_crash_logs_empty">ჩამონგრევის ჟურნალები არ არის</string>
     <string name="setup_start_method_subtitle">აირჩიე, როგორ აპირებ Shizako-ს გაშვებას. მთავარი გვერდი ჯერ ამ ხერხს აჩვენებს.</string>
-    <string name="glass_material_glass">ბუნდოვანი მინა</string>
     <string name="catalog_installing">მონტაჟდება…</string>
     <string name="setup_get_started">დავიწყოთ</string>
     <string name="settings_ui_style">ინტერფეისის სტილი</string>
@@ -188,7 +186,6 @@
     <string name="catalog_results">ნაპოვნია %1$d მოდული</string>
     <string name="update_download_failed_title">ჩამოტვირთვა ვერ მოხერხდა</string>
     <string name="download_action_open">გახსნა</string>
-    <string name="settings_glass_material">მასალა</string>
     <string name="adb_modules_title">ADB მოდულები</string>
     <string name="accessibility_manager_unpin">მიმაგრების მოხსნა</string>
     <string name="lab_stub_note_body">ეს ჩანაცვლება მხოლოდ ხელმოწერის APK-ია: ის Shizuku-ს იგივე API ნებართვებს აცხადებს, მაგრამ არაფერს ახორციელებს. ნამდვილი უფლებების შემოწმება მაინც თავად Shizako-ზე გადის. მონტაჟი თანმიმდევრულად სცდება Shizuku-ს სერვერს, root-ს, უკაბელო ADB-ს; წაშლა კი ჩანაცვლებით პაკეტს ისევ აცილებს.</string>
@@ -226,7 +223,6 @@
     <string name="setup_next">შემდეგი</string>
     <string name="terminal_step_edit_title">ჩაწერე შენი ტერმინალის აპის პაკეტი</string>
     <string name="settings_greeting_morning">დილა მშვიდობისა, პატრონო</string>
-    <string name="settings_glass_material_summary">ბუნდოვანი მინა / აკრილი / Mica, პარამეტრები Salt Player-იდან გადმოტანილია</string>
     <string name="adb_modules_step_3_body">ჩადე index.html webui/-ში და \"WebUI\" ღილაკი მას ლოკალურ WebView-ში გახსნის.</string>
     <string name="comput_warning_not_running">ბრძანება უკვე სრულდება. ჯერ შეაჩერე.</string>
     <string name="settings_high_refresh_rate_summary">ანიმაციები ეკრანის უმაღლესი განახლების სიხშირით გაუშვი; გამორთვისას სისტემის ნაგულისხმევს მიჰყვება (უფრო ეკონომიური)</string>
@@ -355,7 +351,6 @@
     <string name="update_speed">%1$s/წმ</string>
     <string name="lab_connectors_uri">პროვაიდერის მისამართი (მხოლოდ-კითხვადი, ერთი სვეტი სახელად command):</string>
     <string name="settings_title">პარამეტრები</string>
-    <string name="glass_material_none">გამორთული (ნახევრად გამჭვირვალე)</string>
     <string name="setup_activate_running">სერვისი მუშაობს — ის უკვე გამოფხიზლდა!</string>
     <string name="module_webui_close">დახურვა</string>
     <string name="settings_auto_disable_usb_debugging">ჩართვისას USB გამართვის გამორთვა</string>
@@ -366,7 +361,6 @@
     <string name="comput_title">Comput კონსოლი</string>
     <string name="dialog_stop_message">Shizako-ს სერვისი შეჩერდება.</string>
     <string name="settings_module_policy_summary">წვდომის რეჟიმი, ფონური მოქმედებები, WebUI ხიდი</string>
-    <string name="settings_show_logs_tab_summary">ქვედა ნავიგაციაში API გამოძახებების ჟურნალის პუნქტი აჩვენე</string>
     <string name="lab_stub_uninstall">წაშლა</string>
     <string name="notification_working">მუშაობს…</string>
     <string name="adb_modules_toggle_failed">მოდულის მდგომარეობა ვერ შეიცვალა: %1$s</string>
@@ -440,7 +434,6 @@
     <string name="download_app_brevent_desc">ფონური აპები root-ის გარეშე შეაჩერე.</string>
     <string name="comput_macros_empty">ჯერ მაკრო არ არის. ქვემოთ ღილაკით დაამატე ერთი.</string>
     <string name="adb_modules_install_success">დაყენდა %1$s</string>
-    <string name="glass_material_acrylic">აკრილი</string>
     <string name="accessibility_manager_keep_alive_group">შენარჩუნება</string>
     <string name="dialog_adb_pairing_title">მოწყობილობასთან დაწყვილება</string>
     <string name="activation_dhizuku_steps">სერვისის მუშაობისას: ქვემოთ \"გააქტიურებას\" დააჭირე და ერთი შეხებით დასრულდება.\nსერვისის გარეშე: ნახე ბრძანება და ერთხელ გაუშვი კომპიუტერიდან.</string>
@@ -543,7 +536,6 @@
     <string name="module_only_in_custom">მოქმედებს მხოლოდ \"მორგებულ\" რეჟიმში</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">თუ ძებნა გრძელდება, სცადე \"უკაბელო გამართვის\" გამორთვა და ჩართვა.</string>
     <string name="watchdog_notification_title">Shizako-ს დარაჯი</string>
-    <string name="settings_ui_style_summary">გადართე სტანდარტულ Material 3-სა და თხევად მინას შორის</string>
     <string name="notify_install_title">Shizako-ს ახალი ვერსია მზადაა</string>
     <string name="settings_use_system_color">სისტემის თემის ფერის გამოყენება</string>
     <string name="settings_crash_logs_count">%1$d ჩამონგრევის ჟურნალი</string>
@@ -577,7 +569,6 @@
     <string name="star_no_browser">გასახსნელი ბრაუზერი ვერ მოიძებნა — პროექტის მისამართი დაკოპირდა</string>
     <string name="activation_status_activated">გააქტიურებულია</string>
     <string name="settings_debug">გამართვა</string>
-    <string name="settings_show_logs_tab">ჟურნალების ჩანართის ჩვენება</string>
     <string name="adb_modules_trust_hint">ბარათს ხანგრძლივად დააჭირე მოდულის სრულად სანდოდ მოსანიშნად: შემდეგ ის წვდომის რეჟიმის პოლიტიკას გვერდს უვლის.</string>
     <string name="terminal_section_manual">ხელით დაყენება</string>
     <string name="comput_output_title">გამოტანა</string>

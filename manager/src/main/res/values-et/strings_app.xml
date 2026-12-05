@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Kõik valmis. Jätka lõpetamiseks või aktiveeri allpool Device Owner režiim Dhizuku rakenduste jaoks.</string>
     <string name="comput_history_hint">Kasuta ajaloo sirvimiseks klaviatuuri üles / alla klahve.</string>
     <string name="activation_tag_easiest">Kõige lihtsam</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Väliste linkide avamine on blokeeritud, sest WebView internetiühendus on väljas.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">Hägune klaas</string>
     <string name="catalog_installing">Installin…</string>
     <string name="settings_ui_style">Kasutajaliidese stiil</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Leitud %1$d moodulit</string>
     <string name="update_download_failed_title">Allalaadimine ebaõnnestus</string>
     <string name="download_action_open">Ava</string>
-    <string name="settings_glass_material">Materjal</string>
     <string name="adb_modules_title">ADB moodulid</string>
     <string name="accessibility_manager_unpin">Eemalda kinnitus</string>
     <string name="lab_stub_note_body">Stub on ainult allkirjaga APK: see deklareerib samad API õigused nagu Shizuku, kuid ei rakenda midagi. Tegelikud õiguste kontrollid käivad endiselt Shizako enda kaudu. Installimist proovitakse Shizuku serveri, seejärel root ja lõpuks juhtmevaba ADB kaudu; desinstallimine eemaldab kohatäite paketi.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopeeri väljund</string>
     <string name="terminal_step_edit_title">Määra oma terminalirakendus</string>
     <string name="settings_greeting_morning">Tere hommikust, peremees</string>
-    <string name="settings_glass_material_summary">Hägune klaas / Akrüül / Mica, samad retseptid nagu Salt Playeris</string>
     <string name="adb_modules_step_3_body">Pane webui/ kausta index.html ja nupp \"WebUI\" avab selle kohalikus WebView-s.</string>
     <string name="comput_warning_not_running">Üks käsk juba töötab. Peata see esmalt.</string>
     <string name="settings_high_refresh_rate_summary">Käivita animatsioonid ekraani kõrgeimal värskendussagedusel; välja lülitades järgitakse süsteemi vaikeväärtust (säästab akut)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provideri aadress (kirjutuskaitstud, üks veerg nimega command):</string>
-    <string name="glass_material_none">Väljas (poolläbipaistev)</string>
     <string name="setup_activate_running">Teenus töötab — ta on ärkvel!</string>
     <string name="module_webui_close">Sulge</string>
     <string name="settings_auto_disable_usb_debugging">Lülita USB silumine käivitamisel välja</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ei ole enam usaldusväärne.</string>
     <string name="comput_title">Comput konsool</string>
     <string name="settings_module_policy_summary">Juurdepääsurežiim, taustategevused, WebUI sild</string>
-    <string name="settings_show_logs_tab_summary">Näita alumises navigatsioonis API kutsete logi kirjet</string>
     <string name="lab_stub_uninstall">Desinstalli</string>
     <string name="adb_modules_toggle_failed">Mooduli olekut ei saanud muuta: %1$s</string>
     <string name="settings_api_log">API kutsete logi</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Tõkesta taustarakenduste töötamine ilma root õigusteta.</string>
     <string name="comput_macros_empty">Makrosid veel pole. Lisa üks all oleva nupuga.</string>
     <string name="adb_modules_install_success">Installitud %1$s</string>
-    <string name="glass_material_acrylic">Akrüül</string>
     <string name="accessibility_manager_keep_alive_group">Hoidmine</string>
     <string name="activation_dhizuku_steps">Kui teenus töötab: puuduta all \"Aktiveeri\" ja see on ühe puudutusega tehtud.\nKui teenus ei tööta: vaata käsku ja käivita see üks kord arvutist.</string>
     <string name="activation_root_desc_detail">Kui seadmel on juba root õigused, on see kõige lihtsam viis: anna superkasutaja õigused ja käivita otse.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Kuidas seda lugeda</string>
     <string name="module_only_in_custom">Toimib ainult kohandatud režiimis</string>
     <string name="watchdog_notification_title">Shizako järelevalve</string>
-    <string name="settings_ui_style_summary">Vali tavalise Material 3 ja Liquid Glass vahel</string>
     <string name="notify_install_title">Shizako uuendus on valmis</string>
     <string name="settings_group_accessibility">Ligipääsetavus ja labor</string>
     <string name="home_info_apps">Volitatud rakendused</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makrod</string>
     <string name="accessibility_manager_keep_alive_summary">Käitab taustaprotsessi, mis lülitab kinnitatud ligipääsetavuse teenused uuesti sisse alati, kui süsteem need välja lülitab. Vajab Shizukut.</string>
     <string name="star_no_browser">Ühtegi brauserit ei leitud — projekti aadress on kopeeritud.</string>
-    <string name="settings_show_logs_tab">Näita logi vahelehte</string>
     <string name="adb_modules_trust_hint">Hoia kaarti kaua all, et märkida moodul täielikult usaldusväärseks: see läheb siis juurdepääsurežiimi poliitikast mööda.</string>
     <string name="terminal_section_manual">Käsitsi seadistamine</string>
     <string name="comput_output_title">Väljund</string>

@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Helemaal klaar. Ga verder om af te ronden, of activeer hieronder de eigenaarmodus van het toestel voor Dhizuku-apps.</string>
     <string name="comput_history_hint">Gebruik de pijltjes omhoog/omlaag van het toetsenbord om door de geschiedenis te bladeren.</string>
     <string name="activation_tag_easiest">Makkelijkst</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Externe links openen is geblokkeerd omdat WebView geen internettoegang heeft.</string>
     <string name="activation_status_dhizuku">Eigenaar van toestel (Dhizuku)</string>
-    <string name="glass_material_glass">Matglas</string>
     <string name="catalog_installing">Installeren\u2026</string>
     <string name="settings_ui_style">Interfacestijl</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d modules gevonden</string>
     <string name="update_download_failed_title">Downloaden mislukt</string>
     <string name="download_action_open">Openen</string>
-    <string name="settings_glass_material">Materiaal</string>
     <string name="adb_modules_title">ADB-modules</string>
     <string name="accessibility_manager_unpin">Losmaken</string>
     <string name="lab_stub_note_body">De stub is een APK met alleen een handtekening: hij verklaart dezelfde API-machtigingen als Shizuku maar implementeert niets. De echte rechtcontroles lopen nog steeds via Shizako zelf. Installatie wordt geprobeerd via de Shizuku-server, dan root, dan draadloos ADB; bij verwijderen verdwijnt het plaatsvervangende pakket weer.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Uitvoer kopiëren</string>
     <string name="terminal_step_edit_title">Stel uw terminal-app in</string>
     <string name="settings_greeting_morning">Goedemorgen, meester</string>
-    <string name="settings_glass_material_summary">Matglas / Acryl / Mica, dezelfde recepten als Salt Player</string>
     <string name="adb_modules_step_3_body">Zet een index.html in webui/ en de knop WebUI opent die in een lokale WebView.</string>
     <string name="comput_warning_not_running">Er wordt al een opdracht uitgevoerd. Stop die eerst.</string>
     <string name="settings_high_refresh_rate_summary">Laat animaties op de hoogste verversingssnelheid van het scherm lopen; zet uit om de systeemstandaard te volgen (bespaart stroom)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider-adres (alleen-lezen, één kolom met de naam command):</string>
-    <string name="glass_material_none">Uit (doorschermend)</string>
     <string name="setup_activate_running">De service draait — ze is wakker!</string>
     <string name="module_webui_close">Sluiten</string>
     <string name="settings_auto_disable_usb_debugging">USB-debugging uitschakelen bij opstarten</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s wordt niet meer vertrouwd.</string>
     <string name="comput_title">Comput-console</string>
     <string name="settings_module_policy_summary">Toegangsmodus, achtergrondacties, WebUI-brug</string>
-    <string name="settings_show_logs_tab_summary">Toon het item API-aanroeplogboek in de onderste navigatie</string>
     <string name="lab_stub_uninstall">Verwijderen</string>
     <string name="adb_modules_toggle_failed">Kan de modulestatus niet wijzigen: %1$s</string>
     <string name="settings_api_log">API-aanroeplogboek</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Voorkom dat achtergrondapps draaien zonder root.</string>
     <string name="comput_macros_empty">Nog geen macro. Voeg er een toe met de knop hieronder.</string>
     <string name="adb_modules_install_success">%1$s geïnstalleerd</string>
-    <string name="glass_material_acrylic">Acryl</string>
     <string name="accessibility_manager_keep_alive_group">In leven houden</string>
     <string name="activation_dhizuku_steps">Met de service actief: tik hieronder op Activeren en het is met één tik geregeld.\nZonder de service: bekijk de opdracht en voer die één keer uit vanaf een computer.</string>
     <string name="activation_root_desc_detail">Als uw toestel al root heeft, is dit de makkelijkste manier: superuser-toegang geven en direct starten.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Hoe u het leest</string>
     <string name="module_only_in_custom">Werkt alleen in de modus Aangepast</string>
     <string name="watchdog_notification_title">Shizako-waakhond</string>
-    <string name="settings_ui_style_summary">Wissel tussen standaard Material 3 en Liquid Glass</string>
     <string name="notify_install_title">Shizako-update staat klaar</string>
     <string name="settings_group_accessibility">Toegankelijkheid &amp; lab</string>
     <string name="home_info_apps">Gemachtigde apps</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Macro\'s</string>
     <string name="accessibility_manager_keep_alive_summary">Draait een voorgronddaemon die vastgezette toegankelijkheidsservices opnieuw inschakelt zodra het systeem ze uitzet. Vereist Shizuku.</string>
     <string name="star_no_browser">Geen browser beschikbaar — de project-URL is gekopieerd.</string>
-    <string name="settings_show_logs_tab">Tabblad Logboeken tonen</string>
     <string name="adb_modules_trust_hint">Houd een kaart ingedrukt om een module als volledig vertrouwd te markeren: die omzeilt daarna het beleid van de toegangsmodus.</string>
     <string name="terminal_section_manual">Handmatige installatie</string>
     <string name="comput_output_title">Uitvoer</string>

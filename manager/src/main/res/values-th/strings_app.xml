@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">เรียบร้อยแล้ว ไปต่อเพื่อจบการตั้งค่า หรือแตะด้านล่างเพื่อเปิดโหมด Device Owner ให้แอป Dhizuku</string>
     <string name="comput_history_hint">ในช่องพิมพ์ ใช้ปุ่มลูกศรขึ้น / ลงบนคีย์บอร์ดไล่ดูประวัติ</string>
     <string name="activation_tag_easiest">ง่ายที่สุด</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">เปิดลิงก์ภายนอกไม่ได้ เพราะ WebView ปิดการเชื่อมต่ออินเทอร์เน็ตอยู่</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">กระจกฝ้า</string>
     <string name="catalog_installing">กำลังติดตั้ง…</string>
     <string name="settings_ui_style">สไตล์อินเทอร์เฟซ</string>
     <string name="tile_wireless_adb_subtitle">Shizako-จัง</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">พบ %1$d โมดูล</string>
     <string name="update_download_failed_title">ดาวน์โหลดไม่สำเร็จ</string>
     <string name="download_action_open">เปิด</string>
-    <string name="settings_glass_material">วัสดุ</string>
     <string name="adb_modules_title">โมดูล ADB</string>
     <string name="accessibility_manager_unpin">เลิกปักหมุด</string>
     <string name="lab_stub_note_body">แพ็กเกจตัวแทนมีแค่ manifest ไม่มีโค้ดจริง: ประกาศสิทธิ์ API เหมือน Shizuku แต่การตรวจสิทธิ์จริงยังทำโดยตัว Shizako เอง ตอนติดตั้งจะลองผ่านบริการ Shizuku, root แล้ว wireless ADB ตามลำดับ; ตอนถอนจะลบแพ็กเกจตัวแทนออก</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">คัดลอกผลลัพธ์</string>
     <string name="terminal_step_edit_title">ใส่ชื่อแพ็กเกจแอปเทอร์มินัลของคุณ</string>
     <string name="settings_greeting_morning">สวัสดีตอนเช้าค่ะ นายท่าน</string>
-    <string name="settings_glass_material_summary">กระจกฝ้า / อะคริลิก / Mica พารามิเตอร์ลอกจาก Salt Player</string>
     <string name="adb_modules_step_3_body">วาง index.html ไว้ใน webui/ แล้วปุ่ม \"WebUI\" จะเปิดมันด้วย WebView ในเครื่อง</string>
     <string name="comput_warning_not_running">มีคำสั่งกำลังรันอยู่ หยุดอันเดิมก่อน</string>
     <string name="settings_high_refresh_rate_summary">ให้แอนิเมชันของ Shizako-จัง วิ่งเต็มอัตรารีเฟรชสูงสุดของจอ; ปิดเพื่อตามค่าปริยายของระบบ (ประหยัดไฟกว่า)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">ที่อยู่ provider (อ่านอย่างเดียว หนึ่งคอลัมน์ชื่อ command):</string>
-    <string name="glass_material_none">ปิด (กึ่งโปร่งใส)</string>
     <string name="setup_activate_running">บริการกำลังทำงาน — เธอตื่นแล้ว!</string>
     <string name="module_webui_close">ปิด</string>
     <string name="settings_auto_disable_usb_debugging">ปิด USB debugging อัตโนมัติเมื่อบูต</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ถูกยกเลิกความเชื่อถือแล้ว</string>
     <string name="comput_title">คอนโซล Comput</string>
     <string name="settings_module_policy_summary">โหมดการเข้าถึง การทำงานเบื้องหลัง สะพาน WebUI</string>
-    <string name="settings_show_logs_tab_summary">แสดงทางเข้าบันทึกการเรียก API ในแถบนำทางด้านล่าง</string>
     <string name="lab_stub_uninstall">ถอนการติดตั้ง</string>
     <string name="adb_modules_toggle_failed">สลับสถานะโมดูลไม่ได้: %1$s</string>
     <string name="settings_api_log">บันทึกการเรียก API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">กันไม่ให้แอปเบื้องหลังแอบทำงาน โดยไม่ต้อง root</string>
     <string name="comput_macros_empty">ยังไม่มีมาโคร เพิ่มด้วยปุ่มด้านล่าง</string>
     <string name="adb_modules_install_success">ติดตั้ง %1$s แล้ว</string>
-    <string name="glass_material_acrylic">อะคริลิก</string>
     <string name="accessibility_manager_keep_alive_group">ทำงานตลอด</string>
     <string name="activation_dhizuku_steps">บริการทำงานอยู่: แตะ \"เปิดใช้งาน\" ด้านล่าง ครั้งเดียวจบ\nบริการไม่ทำงาน: แตะ \"ดูคำสั่ง\" แล้วรันหนึ่งครั้งจากคอมพิวเตอร์</string>
     <string name="activation_root_desc_detail">ถ้าเครื่องมี Root อยู่แล้ว นี่คือวิธีที่สบายที่สุด: ให้สิทธิ์ superuser แล้วเริ่มได้เลย</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">อ่านยังไง</string>
     <string name="module_only_in_custom">มีผลเฉพาะในโหมด \"กำหนดเอง\"</string>
     <string name="watchdog_notification_title">ผู้เฝ้าประตู Shizako-จัง</string>
-    <string name="settings_ui_style_summary">สลับระหว่าง Material 3 มาตรฐานกับวัสดุแก้ว</string>
     <string name="notify_install_title">Shizako เวอร์ชันใหม่พร้อมแล้ว</string>
     <string name="settings_group_accessibility">การช่วยการเข้าถึงและห้องแล็บ</string>
     <string name="home_info_apps">แอปที่อนุญาต</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">มาโคร</string>
     <string name="accessibility_manager_keep_alive_summary">รัน daemon พื้นหลัง: บริการช่วยการเข้าถึงที่ \"ปักหมุด\" ไว้แต่ถูกระบบปิดไป จะถูกเปิดกลับให้อัตโนมัติ ต้องใช้ Shizuku</string>
     <string name="star_no_browser">ไม่พบเบราว์เซอร์ที่เปิดได้ คัดลอกที่อยู่โปรเจกต์ไว้แล้ว</string>
-    <string name="settings_show_logs_tab">แสดงแท็บบันทึก</string>
     <string name="adb_modules_trust_hint">กดค้างที่การ์ดเพื่อทำเครื่องหมายโมดูลเป็น \"เชื่อถือเต็มรูปแบบ\": หลังจากนั้นมันจะข้ามนโยบายโหมดการเข้าถึง</string>
     <string name="terminal_section_manual">วิธีตั้งค่าเอง</string>
     <string name="comput_output_title">ผลลัพธ์</string>

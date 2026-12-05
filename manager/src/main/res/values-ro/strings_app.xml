@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Totul este gata. Continuă pentru a termina sau activează mai jos modul Device Owner pentru aplicațiile Dhizuku.</string>
     <string name="comput_history_hint">Folosește tastele sus / jos pentru a parcurge istoricul.</string>
     <string name="activation_tag_easiest">Cel mai simplu</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Deschiderea linkurilor externe este blocată deoarece accesul la internet în WebView este oprit.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">Sticlă estompată</string>
     <string name="catalog_installing">Se instalează…</string>
     <string name="settings_ui_style">Stilul interfeței</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d module găsite</string>
     <string name="update_download_failed_title">Descărcarea a eșuat</string>
     <string name="download_action_open">Deschide</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">Module ADB</string>
     <string name="accessibility_manager_unpin">Anulează fixarea</string>
     <string name="lab_stub_note_body">Pachetul stub este un APK doar cu semnătură: declară aceleași permisiuni API ca Shizuku, dar nu implementează nimic. Verificările reale de privilegii trec tot prin Shizako. Instalarea este încercată prin serverul Shizuku, apoi prin root, apoi prin ADB wireless; dezinstalarea elimină din nou pachetul substituent.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Copiază ieșirea</string>
     <string name="terminal_step_edit_title">Setează-ți aplicația de terminal</string>
     <string name="settings_greeting_morning">Bună dimineața, stăpâne</string>
-    <string name="settings_glass_material_summary">Sticlă estompată / Acrilic / Mica, aceleași rețete ca în Salt Player</string>
     <string name="adb_modules_step_3_body">Pune un index.html în webui/ și butonul WebUI îl va deschide într-un WebView local.</string>
     <string name="comput_warning_not_running">O comandă este deja în execuție. Oprește-o mai întâi.</string>
     <string name="settings_high_refresh_rate_summary">Rulează animațiile la cea mai înaltă rată de reîmprospătare a ecranului; dezactivează pentru a urma setarea implicită a sistemului (economisește energie)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adresa furnizorului (doar citire, o coloană numită command):</string>
-    <string name="glass_material_none">Oprit (translucid)</string>
     <string name="setup_activate_running">Serviciul rulează — este trează!</string>
     <string name="module_webui_close">Închide</string>
     <string name="settings_auto_disable_usb_debugging">Oprește depanarea USB la pornire</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s nu mai este de încredere.</string>
     <string name="comput_title">Consola Comput</string>
     <string name="settings_module_policy_summary">Mod de acces, acțiuni în fundal, punte WebUI</string>
-    <string name="settings_show_logs_tab_summary">Arată intrarea jurnalului de apeluri API în navigarea de jos</string>
     <string name="lab_stub_uninstall">Dezinstalează</string>
     <string name="adb_modules_toggle_failed">Starea modulului nu a putut fi schimbată: %1$s</string>
     <string name="settings_api_log">Jurnal de apeluri API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Împiedică aplicațiile din fundal să ruleze fără root.</string>
     <string name="comput_macros_empty">Nicio macrocomandă încă. Adaugă una cu butonul de mai jos.</string>
     <string name="adb_modules_install_success">%1$s instalat</string>
-    <string name="glass_material_acrylic">Acrilic</string>
     <string name="accessibility_manager_keep_alive_group">Menținere activă</string>
     <string name="activation_dhizuku_steps">Cu serviciul pornit: atinge Activează mai jos și gata cu o singură atingere.\nFără serviciu: vezi comanda și rulează-o o dată de pe un computer.</string>
     <string name="activation_root_desc_detail">Dacă dispozitivul tău are deja root, aceasta este cea mai simplă metodă: acordă accesul de superutilizator și pornește direct.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Cum se citește</string>
     <string name="module_only_in_custom">Are efect doar în modul Personalizat</string>
     <string name="watchdog_notification_title">Supraveghetor Shizako</string>
-    <string name="settings_ui_style_summary">Comută între Material 3 standard și Liquid Glass</string>
     <string name="notify_install_title">Actualizarea Shizako este gata</string>
     <string name="settings_group_accessibility">Accesibilitate &amp; laborator</string>
     <string name="home_info_apps">Aplicații autorizate</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Macrocomenzi</string>
     <string name="accessibility_manager_keep_alive_summary">Rulează un daemon de prim-plan care reactivează serviciile de accesibilitate fixate ori de câte ori sistemul le oprește. Necesită Shizuku.</string>
     <string name="star_no_browser">Niciun browser disponibil — adresa proiectului a fost copiată.</string>
-    <string name="settings_show_logs_tab">Arată fila de jurnale</string>
     <string name="adb_modules_trust_hint">Ține apăsat pe un card pentru a marca un modul ca încredere totală: astfel ocolește politica modului de acces.</string>
     <string name="terminal_section_manual">Configurare manuală</string>
     <string name="comput_output_title">Ieșire</string>

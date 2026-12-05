@@ -34,12 +34,10 @@
     <string name="setup_activate_hint_done">Պատրաստ է։ Շարունակիր ավարտելու, կամ ներքևում ակտիվացրու սարքի սեփականատիրոջ ռեժիմը Dhizuku հավելվածների համար։</string>
     <string name="comput_history_hint">Մուտքային դաշտում ստեղնաշարի վերև / ներքև սլաքներով թերթիր պատմությունը։</string>
     <string name="activation_tag_easiest">Ամենահեշտը</string>
-    <string name="glass_material_mica">Փայլաքար</string>
     <string name="module_webui_external_blocked">WebView-ի ինտերնետը միացված չէ, արտաքին հղումները արգելափակված են։</string>
     <string name="activation_status_dhizuku">Սարքի սեփականատեր (Dhizuku)</string>
     <string name="settings_crash_logs_empty">Shizako-ն դեռ չի ընկել</string>
     <string name="setup_start_method_subtitle">Տեր, ինչպե՞ս ես պատրաստվում արթնացնել Shizako-ին։ Գլխավոր էջը այդ եղանակը կդնի ամենավերևում։</string>
-    <string name="glass_material_glass">Մշուշոտ ապակի</string>
     <string name="catalog_installing">Տեղադրվում է…</string>
     <string name="setup_get_started">Սկսել</string>
     <string name="settings_ui_style">Ինտերֆեյսի ոճ</string>
@@ -167,7 +165,6 @@
     <string name="catalog_results">Գտնվեց %1$d մոդուլ</string>
     <string name="update_download_failed_title">Ներբեռնումը ձախողվեց</string>
     <string name="download_action_open">Բացել</string>
-    <string name="settings_glass_material">Նյութ</string>
     <string name="adb_modules_title">ADB մոդուլներ</string>
     <string name="accessibility_manager_unpin">Ապամրացնել</string>
     <string name="lab_stub_note_body">Կեղծ փաթեթը միայն ստորագրությամբ APK է. այն հայտարարում է նույն API թույլտվությունները, ինչ Shizuku-ն, բայց ոչինչ չի իրականացնում։ Իրական թույլտվությունների ստուգումը դեռ կատարում է հենց Shizako-ն։ Տեղադրումը փորձվում է Shizuku սերվերի, ապա root-ի, ապա անլար ADB-ի միջոցով. հեռացնելիս կեղծ փաթեթը նորից ջնջվում է։</string>
@@ -203,7 +200,6 @@
     <string name="setup_next">Հաջորդ</string>
     <string name="terminal_step_edit_title">Նշիր քո տերմինալային հավելվածի փաթեթի անունը</string>
     <string name="settings_greeting_morning">Բարի լույս, տեր</string>
-    <string name="settings_glass_material_summary">Մշուշ ապակի / Ակրիլ / Միկա, նույն բաղադրատոմսերով, ինչ Salt Player-ում</string>
     <string name="adb_modules_step_3_body">Դիր index.html-ը webui/ պանակի մեջ, և «WebUI» կոճակը կբացի այն տեղական WebView-ով։</string>
     <string name="comput_warning_not_running">Արդեն մի հրաման է կատարվում։ Նախ կանգնեցրու այն։</string>
     <string name="settings_high_refresh_rate_summary">Անիմացիաները աշխատեն էկրանի ամենաբարձր թարմացման հաճախությամբ. անջատիր, որ հետևի համակարգի լռելյայնին (ավելի խնայող)</string>
@@ -318,7 +314,6 @@
     <string name="setup_mode_dark">Մուգ</string>
     <string name="update_speed">%1$s/վրկ</string>
     <string name="lab_connectors_uri">Provider-ի հասցե (միայն կարդալու, մեկ սյունակ՝ command անունով)՝</string>
-    <string name="glass_material_none">Անջատված (կիսաթափանցիկ)</string>
     <string name="setup_activate_running">Ծառայությունն աշխատում է — նա արթուն է։</string>
     <string name="module_webui_close">Փակել</string>
     <string name="settings_auto_disable_usb_debugging">Միացման պահին անջատել USB վրիպազերծումը</string>
@@ -327,7 +322,6 @@
     <string name="notification_adb_pairing_succeed_text">Այժմ կարող ես գործարկել Shizako-ի ծառայությունը։</string>
     <string name="comput_title">Comput-ի վահանակ</string>
     <string name="settings_module_policy_summary">Մուտքի ռեժիմ, ֆոնային գործողություններ, WebUI-կամուրջ</string>
-    <string name="settings_show_logs_tab_summary">Ներքևի նավիգացիայում ցուցադրել API-կանչերի մատյանի մուտքը</string>
     <string name="lab_stub_uninstall">Ապատեղադրել</string>
     <string name="adb_modules_toggle_failed">Չհաջողվեց փոխել մոդուլի վիճակը՝ %1$s</string>
     <string name="settings_api_log">API-կանչերի մատյան</string>
@@ -398,7 +392,6 @@
     <string name="download_app_brevent_desc">Առանց Root-ի թույլ չտալ ֆոնային հավելվածներին գաղտնի աշխատել։</string>
     <string name="comput_macros_empty">Դեռ մակրո չկա։ Ավելացրու մեկը ներքևի կոճակով։</string>
     <string name="adb_modules_install_success">Տեղադրվեց %1$s</string>
-    <string name="glass_material_acrylic">Ակրիլային</string>
     <string name="accessibility_manager_keep_alive_group">Մշտական</string>
     <string name="activation_dhizuku_steps">Ծառայությունն աշխատում է՝ սեղմիր ներքևի «Ակտիվացնել» կոճակը ու մեկ սեղմումով վերջ։\nԾառայությունը չի աշխատում՝ սեղմիր «Դիտել հրահանգը» ու համակարգչից մեկ անգամ կատարիր։</string>
     <string name="notification_adb_pairing_working_title">Զուգավորումն ընթացքի մեջ է</string>
@@ -494,7 +487,6 @@
     <string name="module_only_in_custom">Աշխատում է միայն «Custom» ռեժիմում</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Եթե որոնումը չի դադարում, փորձիր անջատել ու միացնել "Անլար վրիպազերծումը"։</string>
     <string name="watchdog_notification_title">Shizako-ի watchdog</string>
-    <string name="settings_ui_style_summary">Փոխիր ստանդարտ Material 3-ի ու Liquid Glass-ի միջև</string>
     <string name="notify_install_title">Shizako-ի նոր տարբերակը պատրաստ է</string>
     <string name="settings_use_system_color">Օգտագործել համակարգի թեմայի գույնը</string>
     <string name="settings_crash_logs_count">Shizako-ն սայթաքեց %1$d անգամ\u2026</string>
@@ -526,7 +518,6 @@
     <string name="star_no_browser">Բրաուզեր չգտնվեց — նախագծի հղումը պատճենված է</string>
     <string name="activation_status_activated">Ակտիվացված է</string>
     <string name="settings_debug">Debug</string>
-    <string name="settings_show_logs_tab">Ցուցադրել log-երի ներդիրը</string>
     <string name="adb_modules_trust_hint">Երկար սեղմիր քարտի վրա՝ մոդուլը «Լիարժեք վստահված» նշելու համար․ դրանից հետո այն շրջանցում է մուտքի ռեժիմի քաղաքականությունը։</string>
     <string name="terminal_section_manual">Ձեռքով տարբերակ</string>
     <string name="comput_output_title">Ելք</string>

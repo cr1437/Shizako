@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Viss gatavs. Turpini uz pabeigšanas lapu vai zemāk aktivizē ierīces īpašnieka režīmu Dhizuku programmām.</string>
     <string name="comput_history_hint">Ievades laukā ar tastatūras augšup / lejup taustiņiem pārlūko vēsturi.</string>
     <string name="activation_tag_easiest">Vienkāršākais</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Ārējo saišu atvēršana ir bloķēta, jo WebView piekļuve internetam ir izslēgta.</string>
     <string name="activation_status_dhizuku">Ierīces īpašnieks (Dhizuku)</string>
-    <string name="glass_material_glass">Aizmiglotais stikls</string>
     <string name="catalog_installing">Instalē…</string>
     <string name="settings_ui_style">Saskarnes stils</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Atrasti %1$d moduļi</string>
     <string name="update_download_failed_title">Lejupielāde neizdevās</string>
     <string name="download_action_open">Atvērt</string>
-    <string name="settings_glass_material">Materiāls</string>
     <string name="adb_modules_title">ADB moduļi</string>
     <string name="accessibility_manager_unpin">Noņemt fiksāciju</string>
     <string name="lab_stub_note_body">Vietture ir tikai ar parakstu APK: tā deklarē tādas pašas API atļaujas kā Shizuku, bet neko neievieš. Īstās privilēģiju pārbaudes joprojām veic pati Shizako. Instalēšana tiek mēģināta caur Shizuku serveri, tad root, tad bezvadu ADB; atinstalēšana atkal noņem viettures pakotni.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopēt izvadi</string>
     <string name="terminal_step_edit_title">Norādi savu termināļa programmu</string>
     <string name="settings_greeting_morning">Labrīt, saimniek</string>
-    <string name="settings_glass_material_summary">Aizmiglotais stikls / Akrils / Mica, tie paši parametri kā Salt Player</string>
     <string name="adb_modules_step_3_body">Ieliec index.html mapē webui/, un poga \"WebUI\" to atvērs lokālā WebView.</string>
     <string name="comput_warning_not_running">Komanda jau tiek izpildīta. Vispirms apturi to.</string>
     <string name="settings_high_refresh_rate_summary">Lai Shizako animācijas darbojas ar ekrāna augstāko atsvaidzināšanas ātrumu; izslēdz, lai sekotu sistēmas noklusējumam (taupa enerģiju)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider adrese (tikai lasāma, viena kolonna ar nosaukumu command):</string>
-    <string name="glass_material_none">Izslēgts (puscaurspīdīgs)</string>
     <string name="setup_activate_running">Pakalpojums darbojas — viņa ir pamodusies!</string>
     <string name="module_webui_close">Aizvērt</string>
     <string name="settings_auto_disable_usb_debugging">Izslēgt USB atkļūdošanu pēc palaišanas</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s vairs nav uzticams.</string>
     <string name="comput_title">Comput konsole</string>
     <string name="settings_module_policy_summary">Piekļuves režīms, darbības fonā, WebUI tilts</string>
-    <string name="settings_show_logs_tab_summary">Rādīt API izsaukumu žurnāla vienumu apakšējā navigācijā</string>
     <string name="lab_stub_uninstall">Atinstalēt</string>
     <string name="adb_modules_toggle_failed">Neizdevās mainīt moduļa stāvokli: %1$s</string>
     <string name="settings_api_log">API izsaukumu žurnāls</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Neļauj fona programmām darboties bez root.</string>
     <string name="comput_macros_empty">Vēl nav neviena makrosa. Pievieno to ar pogu zemāk.</string>
     <string name="adb_modules_install_success">Instalēts %1$s</string>
-    <string name="glass_material_acrylic">Akrils</string>
     <string name="accessibility_manager_keep_alive_group">Uzturēšana</string>
     <string name="activation_dhizuku_steps">Ja pakalpojums darbojas: pieskaries zemāk \"Aktivizēt\", un tas izdarīts ar vienu pieskārienu.\nJa pakalpojums nedarbojas: apskati komandu un izpildi to vienreiz no datora.</string>
     <string name="activation_root_desc_detail">Ja ierīcei jau ir root, šis ir vienkāršākais veids: piešķir superlietotāja piekļuvi un palaid tieši.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Kā to nolasīt</string>
     <string name="module_only_in_custom">Darbojas tikai pielāgotajā režīmā</string>
     <string name="watchdog_notification_title">Shizako sargsuns</string>
-    <string name="settings_ui_style_summary">Pārslēdzies starp standarta Material 3 un Liquid Glass</string>
     <string name="notify_install_title">Shizako atjauninājums gatavs</string>
     <string name="settings_group_accessibility">Pieejamība un laboratorija</string>
     <string name="home_info_apps">Autorizētās programmas</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makrosi</string>
     <string name="accessibility_manager_keep_alive_summary">Darbojas fona dēmons, kas atkal iespējo fiksētos pieejamības pakalpojumus, kad vien sistēma tos izslēdz. Nepieciešams Shizuku.</string>
     <string name="star_no_browser">Nav pieejama neviena pārlūkprogramma — projekta adrese ir nokopēta</string>
-    <string name="settings_show_logs_tab">Rādīt žurnālu cilni</string>
     <string name="adb_modules_trust_hint">Turiet nospiestu kartīti, lai atzīmētu moduli kā pilnībā uzticamu: tas pēc tam apiet piekļuves režīma politiku.</string>
     <string name="terminal_section_manual">Manuāla iestatīšana</string>
     <string name="comput_output_title">Izvade</string>

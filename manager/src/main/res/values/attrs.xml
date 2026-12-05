@@ -2,9 +2,9 @@
 <resources>
     <attr name="homeCardStyle" format="reference" />
     <attr name="appColorPrimary" format="reference" />
-    <!-- KernelSU 统一卡片样式引用：M3E/Miuix 主题分别注入不同卡片样式，布局用 style="?ksuCardStyle" -->
+    <!-- 统一卡片样式引用：MD3 / 玻璃主题注入不同卡片样式。 -->
     <attr name="ksuCardStyle" format="reference" />
-    <!-- 分组容器背景：Miuix 分组列表用更亮表面，M3E 用 surfaceContainer -->
+    <!-- 分组容器背景：MD3 用 surfaceContainer，玻璃风格用半透明填充。 -->
     <attr name="ksuSectionBackground" format="reference|color" />
     <!-- 页面背景：MD3 = 不透明主题底色（标准观感）；玻璃材质 = 透明，露出窗口壁纸底 -->
     <attr name="ksuPageBackground" format="reference|color" />

@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Klart. Fortsätt till slutet, eller aktivera läget Enhetsägare nedan för Dhizuku-appar.</string>
     <string name="comput_history_hint">Använd tangenternas upp / ner för att bläddra i historiken.</string>
     <string name="activation_tag_easiest">Enklast</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Att öppna externa länkar är blockerat eftersom WebView saknar internetåtkomst.</string>
     <string name="activation_status_dhizuku">Enhetsägare (Dhizuku)</string>
-    <string name="glass_material_glass">Suddat glas</string>
     <string name="catalog_installing">Installerar…</string>
     <string name="settings_ui_style">Gränssnittsstil</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d moduler hittades</string>
     <string name="update_download_failed_title">Nedladdningen misslyckades</string>
     <string name="download_action_open">Öppna</string>
-    <string name="settings_glass_material">Material</string>
     <string name="adb_modules_title">ADB-moduler</string>
     <string name="accessibility_manager_unpin">Sluta fästa</string>
     <string name="lab_stub_note_body">Stubben är en APK med bara signatur: den deklarerar samma API-behörigheter som Shizuku men implementerar inget. De riktiga behörighetskontrollerna går fortfarande genom Shizako själv. Installationen försöker via Shizuku-servern, sedan root, sedan trådlös ADB; avinstallation tar bort platshållarpaketet igen.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopiera utdata</string>
     <string name="terminal_step_edit_title">Ange din terminalapps paketnamn</string>
     <string name="settings_greeting_morning">God morgon, husse</string>
-    <string name="settings_glass_material_summary">Suddat glas / Akryl / Mica, samma recept som Salt Player</string>
     <string name="adb_modules_step_3_body">Lägg en index.html i webui/ och knappen WebUI öppnar den i en lokal WebView.</string>
     <string name="comput_warning_not_running">Ett kommando kör redan. Stoppa det först.</string>
     <string name="settings_high_refresh_rate_summary">Låt animationer gå i skärmens högsta uppdateringsfrekvens; stäng av för att följa systemets standard (sparar batteri)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider-adress (skrivskyddad, en kolumn med namnet command):</string>
-    <string name="glass_material_none">Av (halvtransparent)</string>
     <string name="setup_activate_running">Tjänsten kör — hon är vaken!</string>
     <string name="module_webui_close">Stäng</string>
     <string name="settings_auto_disable_usb_debugging">Stäng av USB-felsökning vid start</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s är inte längre betrodd.</string>
     <string name="comput_title">Comput-konsol</string>
     <string name="settings_module_policy_summary">Åtkomstläge, bakgrundsåtgärder, WebUI-brygga</string>
-    <string name="settings_show_logs_tab_summary">Visa posten för API-anropsloggen i nedre navigeringen</string>
     <string name="lab_stub_uninstall">Avinstallera</string>
     <string name="adb_modules_toggle_failed">Kunde inte ändra modulens tillstånd: %1$s</string>
     <string name="settings_api_log">API-anropslogg</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Hindra bakgrundsappar från att köra utan root.</string>
     <string name="comput_macros_empty">Inget makro än. Lägg till ett med knappen nedan.</string>
     <string name="adb_modules_install_success">Installerade %1$s</string>
-    <string name="glass_material_acrylic">Akryl</string>
     <string name="accessibility_manager_keep_alive_group">Vid liv</string>
     <string name="activation_dhizuku_steps">Med tjänsten igång: tryck på Aktivera nedan och det är klart med ett tryck.\nUtan tjänsten: visa kommandot och kör det en gång från en dator.</string>
     <string name="activation_root_desc_detail">Om din enhet redan är rootad är detta det enklaste sättet: ge superanvändaråtkomst och starta direkt.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Så läser du den</string>
     <string name="module_only_in_custom">Gäller bara i läget Anpassad</string>
     <string name="watchdog_notification_title">Shizako-vakthund</string>
-    <string name="settings_ui_style_summary">Växla mellan standard Material 3 och Liquid Glass</string>
     <string name="notify_install_title">Shizako-uppdatering redo</string>
     <string name="settings_group_accessibility">Tillgänglighet &amp; labb</string>
     <string name="home_info_apps">Behöriga appar</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makron</string>
     <string name="accessibility_manager_keep_alive_summary">Kör en förgrundsdaemon som återaktiverar de fästa tillgänglighetstjänsterna när systemet stänger av dem. Kräver Shizuku.</string>
     <string name="star_no_browser">Ingen webbläsare tillgänglig — projektets adress kopierades.</string>
-    <string name="settings_show_logs_tab">Visa loggfliken</string>
     <string name="adb_modules_trust_hint">Håll nedtryckt på ett kort för att märka en modul som Fullt förtroende: den kringgår då åtkomstlägespolicyn.</string>
     <string name="terminal_section_manual">Manuell inställning</string>
     <string name="comput_output_title">Utdata</string>

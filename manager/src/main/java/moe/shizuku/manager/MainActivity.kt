@@ -104,7 +104,6 @@ class MainActivity : AppActivity() {
     /** Compose 侧状态：当前目的地 / 徽标数量 / 日志 Tab 是否显示 / MD3 手势条内边距 */
     private var currentDestinationId by mutableIntStateOf(R.id.home_fragment)
     private var appsBadgeCount by mutableIntStateOf(0)
-    private var showLogsTab by mutableStateOf(true)
     private var navBottomInsetPx by mutableIntStateOf(0)
 
     /** 磨砂底（BlurView + BlurTarget）是否已接线 */
@@ -183,7 +182,6 @@ class MainActivity : AppActivity() {
         moe.shizuku.manager.ui.style.UiStyle.refresh()
 
         resolveNavColors()
-        showLogsTab = ShizukuSettings.getPreferences().getBoolean("show_logs_tab", true)
         moe.shizuku.manager.utils.StartupTrace.since(this, t0, "MainActivity.resolveNavColors")
 
         applyNavBarStyle()
@@ -386,7 +384,6 @@ class MainActivity : AppActivity() {
 
             // 入口与顺序来自用户自定义（设置 → 底部栏），改完立即重组，不重建 Activity
             val tabs = moe.shizuku.manager.ui.nav.NavTabs.visible()
-                .filter { showLogsTab || it.destinationId != R.id.logs_fragment }
             val items = tabs.map { tab ->
                 LiquidGlassNavItem(
                     id = tab.destinationId.toString(),

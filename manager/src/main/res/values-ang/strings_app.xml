@@ -37,13 +37,11 @@
     <string name="setup_activate_hint_done">Eal gearo. Far forþ to ende, oþþe wec Device Owner mode beneoþan for Dhizuku æpplas.</string>
     <string name="comput_history_hint">Nota cægbordes up / niþer cæglas to gangan þurh þæt stær.</string>
     <string name="activation_tag_easiest">Eaþelicost</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Openung utanweardra bendla biþ forstanden, for þam þe WebView internet ingang na biþ on.</string>
     <string name="dialog_adb_discovery_message">\"Wenc þu miht þæt þu ontyne \"Wireless debugging\" on \"Developer options\". \"Wireless debugging\" biþ selflice forstanden þanne þæt nett wealcaþ.  Gemune, ne forstand þu \"Developer options\" ne \"USB debugging\", oþþe Shizako biþ gestilled.\"</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
     <string name="settings_crash_logs_empty">Nane feallgewritu. Shizako hæfþ no giet gefeallen.</string>
     <string name="setup_start_method_subtitle">Cies hu þu wille onginnan Shizako. Seo hamside sceawaþ þone weg ærest.</string>
-    <string name="glass_material_glass">Gebluregod glæs</string>
     <string name="catalog_installing">Asetiende…</string>
     <string name="setup_get_started">Onginna nu</string>
     <string name="settings_ui_style">Andwlitan wise</string>
@@ -189,7 +187,6 @@
     <string name="catalog_results">%1$d modul funden</string>
     <string name="update_download_failed_title">Niðerladung fēoll</string>
     <string name="download_action_open">Opena</string>
-    <string name="settings_glass_material">Geweorc</string>
     <string name="adb_modules_title">ADB modul</string>
     <string name="accessibility_manager_unpin">Unfæstna</string>
     <string name="lab_stub_note_body">Sē stubb is ān biliþ-ānum APK: hit dēmaþ þā ilcan API freodōmas swā Shizuku, ac ne gefremmeþ nāwiht. Sōðe freodōm cēas gāþ þurh Shizako selfne. Asetung biþ funden þurh Shizuku þeowdom, þonne root, þonne wireless ADB; ādilegung nimeþ þæt stōwword eft. </string>
@@ -228,7 +225,6 @@
     <string name="setup_next">Nēxt</string>
     <string name="terminal_step_edit_title">Seta þīn terminal bōc</string>
     <string name="settings_greeting_morning">Gōdne morgen, hlāford</string>
-    <string name="settings_glass_material_summary">Dūnende glæs / Acrylic / Mica, ilcan mǣla swā Salt Player</string>
     <string name="adb_modules_step_3_body">Seta ān index.html on webui/, þonne openaþ sēo WebUI cnæpp hit on lōcum WebView.</string>
     <string name="comput_warning_not_running">Ān bebod yrnþ nū. Gestill hit ǣrest.</string>
     <string name="settings_high_refresh_rate_summary">Lǣt Shizako byrige edniwunga rinnan on þǣre hīehstan rǣte; ācƿenc tō fylgenne þǣre endebyrdnesse (sparaþ mægen)</string>
@@ -357,7 +353,6 @@
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Provider stede (rǣdinge an, ān rǣw gehaten command):</string>
     <string name="settings_title">Setednesse</string>
-    <string name="glass_material_none">Of (sceawigendlic)</string>
     <string name="setup_activate_running">Þenung yrnþ — heo is wacor nu!</string>
     <string name="module_webui_close">Beluc</string>
     <string name="settings_auto_disable_usb_debugging">Forwyrn USB fandunge on eft-onginne</string>
@@ -368,7 +363,6 @@
     <string name="comput_title">Comput console</string>
     <string name="dialog_stop_message">Shizako þenung biþ gestilled.</string>
     <string name="settings_module_policy_summary">Ingang had, bæc weorc, WebUI brycg</string>
-    <string name="settings_show_logs_tab_summary">Æteow þone API cige bōc ingang on þære botemlican lade</string>
     <string name="lab_stub_uninstall">Forlæt eall</string>
     <string name="notification_working">Ic wyrce\u2026</string>
     <string name="adb_modules_toggle_failed">Ne mihte ic onwendan þæs modules hefe: %1$s</string>
@@ -443,7 +437,6 @@
     <string name="download_app_brevent_desc">Forbēod hīwung apps þæt hīe on bæc yrnun būtan root.</string>
     <string name="comput_macros_empty">Nān macro gīet. Brūc þone cnæpp hēr niðer and ān sete.</string>
     <string name="adb_modules_install_success">Aseted %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Wacu</string>
     <string name="dialog_adb_pairing_title">Geþēod mid device</string>
     <string name="activation_dhizuku_steps">Mid þǣre þēnung yrnendre: tæpp Onlēacnes hēr niðer and hit biþ gedōn mid ānum tæppe.\nBūtan þǣre þēnung: sēo þæt bebēod and yrne hit ǣne on cræfte.</string>
@@ -546,7 +539,6 @@
     <string name="module_only_in_custom">Weorcþ ánlice on \"Custom\" móde</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">Fanda tó gestillenne and tó onginnenne \"Wireless debugging\" gif hit þurhwunaþ sécende.</string>
     <string name="watchdog_notification_title">Shizako weardhund</string>
-    <string name="settings_ui_style_summary">Wende betweoh gewunelic Material 3 and Liquid Glass</string>
     <string name="notify_install_title">Shizako níwe beo gearu</string>
     <string name="settings_use_system_color">Brýc þeodscipe hiwes bleoh</string>
     <string name="settings_crash_logs_count">Shizako féol %1$d síþum…</string>
@@ -580,7 +572,6 @@
     <string name="star_no_browser">Nán sécere gearu — þæt weorc áwriten is.</string>
     <string name="activation_status_activated">Æctiued</string>
     <string name="settings_debug">Fandunge</string>
-    <string name="settings_show_logs_tab">Sceawa gemynd sticca</string>
     <string name="adb_modules_trust_hint">Lang cnysse án card tó nemnenne module swá Full Trust: hit þonne gǽþ befóran ingang módes rǽd.</string>
     <string name="terminal_section_manual">Hand weorc</string>
     <string name="comput_output_title">Útgang</string>

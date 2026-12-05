@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Ĉio pretas. Daŭrigu al la fino, aŭ aktivigu sube la reĝimon de Aparata Posedanto por Dhizuku-aplikoj.</string>
     <string name="comput_history_hint">En la tekstujo uzu la supren / malsupren klavojn por trairi la historion.</string>
     <string name="activation_tag_easiest">Plej facila</string>
-    <string name="glass_material_mica">Mikao</string>
     <string name="module_webui_external_blocked">Malfermo de eksteraj ligiloj estas blokita, ĉar retaliro de WebView estas malŝaltita.</string>
     <string name="activation_status_dhizuku">Aparata Posedanto (Dhizuku)</string>
-    <string name="glass_material_glass">Malklara glaso</string>
     <string name="catalog_installing">Instalante…</string>
     <string name="settings_ui_style">Stilo de fasado</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d moduloj trovitaj</string>
     <string name="update_download_failed_title">Elŝuto malsukcesis</string>
     <string name="download_action_open">Malfermi</string>
-    <string name="settings_glass_material">Materialo</string>
     <string name="adb_modules_title">ADB-moduloj</string>
     <string name="accessibility_manager_unpin">Malpini</string>
     <string name="lab_stub_note_body">La anstataŭa pako estas nur subskriba APK: ĝi deklaras la samajn API-permesojn kiel Shizuku, sed efektivigas nenion. Veraj privilegiokontroloj ankoraŭ okazas tra Shizako mem. Instalado estas provata tra la Shizuku-servilo, poste root, poste sendrata ADB; malinstalado forigas la anstataŭan pakon denove.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopii eligon</string>
     <string name="terminal_step_edit_title">Agordu vian terminalan aplikaĵon</string>
     <string name="settings_greeting_morning">Bonan matenon, mastro</string>
-    <string name="settings_glass_material_summary">Malklara glaso / Akrilo / Mikao, samaj parametroj kiel Salt Player</string>
     <string name="adb_modules_step_3_body">Metu index.html en webui/, kaj la butono "WebUI" malfermos ĝin en loka WebView.</string>
     <string name="comput_warning_not_running">Komando jam ruliĝas. Haltigu ĝin unue.</string>
     <string name="settings_high_refresh_rate_summary">Ruligu la animaciojn de Shizako per la plej alta refreŝiga indico de la ekrano; malŝaltu por sekvi la sisteman antaŭagordon (ŝparas energion)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Adreso de la provizanto (nurlegebla, unu kolumno nomita command):</string>
-    <string name="glass_material_none">Malŝaltita (duontravidebla)</string>
     <string name="setup_activate_running">La servo funkcias — ŝi vekiĝis!</string>
     <string name="module_webui_close">Fermi</string>
     <string name="settings_auto_disable_usb_debugging">Malŝalti USB-sencimigadon ĉe starto</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s ne plu estas fidata.</string>
     <string name="comput_title">Comput-konzolo</string>
     <string name="settings_module_policy_summary">Alirmodo, fonaj agoj, WebUI-ponto</string>
-    <string name="settings_show_logs_tab_summary">Montri la eron de la API-voka protokolo en la malsupra navigado</string>
     <string name="lab_stub_uninstall">Malinstali</string>
     <string name="adb_modules_toggle_failed">Ne eblis ŝanĝi la staton de la modulo: %1$s</string>
     <string name="settings_api_log">Protokolo de API-vokoj</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Malhelpu funkadon de fonaj aplikaĵoj sen root.</string>
     <string name="comput_macros_empty">Ankoraŭ neniun makroon. Aldonu unu per la butono sube.</string>
     <string name="adb_modules_install_success">Instalita %1$s</string>
-    <string name="glass_material_acrylic">Akrilo</string>
     <string name="accessibility_manager_keep_alive_group">Vivtenado</string>
     <string name="activation_dhizuku_steps">Kun la servo funkcianta: frapu "Aktivigi" sube kaj ĝi finiĝas per unu frapo.\nSen la servo: vidu la komandon kaj rulu ĝin unufoje de komputilo.</string>
     <string name="activation_root_desc_detail">Se via aparato jam havas root, ĉi tio estas la plej facila maniero: donu superuzantan aliron kaj startu rekte.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Kiel legi ĝin</string>
     <string name="module_only_in_custom">Efikas nur en la reĝimo "Propra"</string>
     <string name="watchdog_notification_title">Garda hundo de Shizako</string>
-    <string name="settings_ui_style_summary">Ŝaltu inter norma Material 3 kaj Likva Glaso</string>
     <string name="notify_install_title">Shizako-ĝisdatigo pretas</string>
     <string name="settings_group_accessibility">Alirebleco &amp; laboratorio</string>
     <string name="home_info_apps">Rajtigitaj aplikaĵoj</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Makrooj</string>
     <string name="accessibility_manager_keep_alive_summary">Rulas fonan demonon, kiu reebligas la fiksitajn alireblecservojn ĉiufoje, kiam la sistemo malŝaltas ilin. Postulas Shizuku.</string>
     <string name="star_no_browser">Neniu retumilo disponeblas — la projekta URL estis kopiita.</string>
-    <string name="settings_show_logs_tab">Montri langeton de protokoloj</string>
     <string name="adb_modules_trust_hint">Longe premu karton por marki modulon kiel "Plena Fido": ĝi tiam preterpasas la politikon de alirmodo.</string>
     <string name="terminal_section_manual">Manuala agordo</string>
     <string name="comput_output_title">Eligo</string>

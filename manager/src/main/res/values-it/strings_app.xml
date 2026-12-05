@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Tutto pronto. Continua per finire, oppure attiva sotto la modalità Device Owner per le app Dhizuku.</string>
     <string name="comput_history_hint">Usa i tasti freccia su / giù della tastiera per scorrere la cronologia.</string>
     <string name="activation_tag_easiest">Il più semplice</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">L\'apertura dei link esterni è bloccata perché l\'accesso a Internet di WebView è disattivato.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">Vetro sfocato</string>
     <string name="catalog_installing">Installazione\u2026</string>
     <string name="settings_ui_style">Stile dell\'interfaccia</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d moduli trovati</string>
     <string name="update_download_failed_title">Download non riuscito</string>
     <string name="download_action_open">Apri</string>
-    <string name="settings_glass_material">Materiale</string>
     <string name="adb_modules_title">Moduli ADB</string>
     <string name="accessibility_manager_unpin">Rimuovi dai fissati</string>
     <string name="lab_stub_note_body">Lo stub è un APK di sola firma: dichiara gli stessi permessi API di Shizuku ma non implementa nulla. I controlli reali dei privilegi passano comunque da Shizako stessa. L\'installazione viene tentata tramite il server Shizuku, poi root, poi ADB wireless; la disinstallazione rimuove di nuovo il pacchetto segnaposto.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Copia output</string>
     <string name="terminal_step_edit_title">Imposta la tua app terminale</string>
     <string name="settings_greeting_morning">Buongiorno, maestro</string>
-    <string name="settings_glass_material_summary">Vetro sfocato / Acrilico / Mica, stesse ricette di Salt Player</string>
     <string name="adb_modules_step_3_body">Metti un index.html dentro webui/ e il pulsante \"WebUI\" lo aprirà in una WebView locale.</string>
     <string name="comput_warning_not_running">Un comando è già in esecuzione. Fermalo prima.</string>
     <string name="settings_high_refresh_rate_summary">Fai girare le animazioni alla frequenza di aggiornamento massima dello schermo; disattiva per seguire il valore predefinito del sistema (risparmi batteria)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Indirizzo del provider (sola lettura, una colonna chiamata command):</string>
-    <string name="glass_material_none">Off (traslucido)</string>
     <string name="setup_activate_running">Il servizio è in funzione — è sveglia!</string>
     <string name="module_webui_close">Chiudi</string>
     <string name="settings_auto_disable_usb_debugging">Disattiva il debug USB all\'avvio</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s non è più attendibile.</string>
     <string name="comput_title">Console Comput</string>
     <string name="settings_module_policy_summary">Modalità di accesso, azioni in background, bridge WebUI</string>
-    <string name="settings_show_logs_tab_summary">Mostra la voce del log delle chiamate API nella barra di navigazione in basso</string>
     <string name="lab_stub_uninstall">Disinstalla</string>
     <string name="adb_modules_toggle_failed">Impossibile cambiare lo stato del modulo: %1$s</string>
     <string name="settings_api_log">Log delle chiamate API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Impedisci alle app in background di girare senza root.</string>
     <string name="comput_macros_empty">Nessuna macro. Aggiungine una con il pulsante qui sotto.</string>
     <string name="adb_modules_install_success">Installato %1$s</string>
-    <string name="glass_material_acrylic">Acrilico</string>
     <string name="accessibility_manager_keep_alive_group">Sempre attivo</string>
     <string name="activation_dhizuku_steps">Con il servizio in esecuzione: tocca Attiva qui sotto e si fa con un tocco.\nSenza il servizio: guarda il comando ed eseguilo una volta da un computer.</string>
     <string name="activation_root_desc_detail">Se il dispositivo è già rootato, questo è il modo più semplice: concedi l\'accesso superuser e avvia direttamente.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Come leggerlo</string>
     <string name="module_only_in_custom">Ha effetto solo in modalità Personalizzato</string>
     <string name="watchdog_notification_title">Watchdog di Shizako</string>
-    <string name="settings_ui_style_summary">Passa tra Material 3 standard e Liquid Glass</string>
     <string name="notify_install_title">Nuova versione di Shizako pronta</string>
     <string name="settings_group_accessibility">Accessibilità e laboratorio</string>
     <string name="home_info_apps">App autorizzate</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Macro</string>
     <string name="accessibility_manager_keep_alive_summary">Esegue un daemon in primo piano che riattiva i servizi di accessibilità fissati ogni volta che il sistema li disattiva. Richiede Shizuku.</string>
     <string name="star_no_browser">Nessun browser disponibile — l\'URL del progetto è stato copiato.</string>
-    <string name="settings_show_logs_tab">Mostra la scheda dei log</string>
     <string name="adb_modules_trust_hint">Tieni premuta una scheda per contrassegnare un modulo come Full Trust: aggirerà così la politica della modalità di accesso.</string>
     <string name="terminal_section_manual">Configurazione manuale</string>
     <string name="comput_output_title">Output</string>

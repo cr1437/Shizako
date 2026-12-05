@@ -17,8 +17,8 @@ object DhizukuSettings {
 
     private const val NAME = "dhizuku"
     private const val KEY_GRANTED_UIDS = "granted_uids"
-    private const val ADMIN_REMOVAL_POLL_ATTEMPTS = 20
-    private const val ADMIN_REMOVAL_POLL_INTERVAL_MS = 100L
+    private const val ADMIN_REMOVAL_TIMEOUT_MS = 15_000L
+    private const val ADMIN_REMOVAL_POLL_INTERVAL_MS = 250L
 
     @Volatile
     private var preferences: SharedPreferences? = null
@@ -128,6 +128,7 @@ object DhizukuSettings {
             ?: return DhizukuAdminState.NONE
         return DhizukuAdminState.resolve(
             deviceAdminActive = dpm.isAdminActive(adminComponent),
+            profileOwner = dpm.isProfileOwnerApp(BuildConfig.APPLICATION_ID),
             deviceOwner = dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID),
         )
     }
@@ -186,16 +187,68 @@ object DhizukuSettings {
         if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) {
             return "still device owner; use clearDeviceOwner"
         }
+        if (dpm.isProfileOwnerApp(BuildConfig.APPLICATION_ID)) {
+            return "still profile owner; use clearProfileOwner"
+        }
         if (!dpm.isAdminActive(adminComponent)) return null
         return try {
             dpm.removeActiveAdmin(adminComponent)
-            repeat(ADMIN_REMOVAL_POLL_ATTEMPTS) {
-                if (!dpm.isAdminActive(adminComponent)) return null
-                SystemClock.sleep(ADMIN_REMOVAL_POLL_INTERVAL_MS)
-            }
-            if (dpm.isAdminActive(adminComponent)) "still active admin" else null
+            awaitAdminRemoved(dpm)
         } catch (t: Throwable) {
             t.message ?: t.javaClass.simpleName
+        }
+    }
+
+    /**
+     * 撤销普通 Profile Owner（非 Device Owner）。
+     *
+     * `removeActiveAdmin()` 对 Profile Owner 会被系统静默忽略，因为 owner 必须保持为
+     * active admin。正确入口是 `clearProfileOwner()`；API 24 起可用，与 minSdk 相同。
+     * 托管工作资料内的 owner 不允许自行清除，此时把系统异常原样交给 UI。
+     */
+    @Suppress("DEPRECATION")
+    fun clearProfileOwner(context: Context): String? {
+        val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            ?: return "DevicePolicyManager unavailable"
+        if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) {
+            return "still device owner; use clearDeviceOwner"
+        }
+        if (!dpm.isProfileOwnerApp(BuildConfig.APPLICATION_ID)) {
+            return if (dpm.isAdminActive(adminComponent)) {
+                "not profile owner; use clearDeviceAdmin"
+            } else {
+                null
+            }
+        }
+        return try {
+            dpm.clearProfileOwner(adminComponent)
+            if (
+                !dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID) &&
+                !dpm.isProfileOwnerApp(BuildConfig.APPLICATION_ID) &&
+                dpm.isAdminActive(adminComponent)
+            ) {
+                dpm.removeActiveAdmin(adminComponent)
+            }
+            awaitAdminRemoved(dpm)
+        } catch (t: Throwable) {
+            t.message ?: t.javaClass.simpleName
+        }
+    }
+
+    private fun awaitAdminRemoved(dpm: DevicePolicyManager): String? {
+        val deadline = SystemClock.elapsedRealtime() + ADMIN_REMOVAL_TIMEOUT_MS
+        while (true) {
+            if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) {
+                return "still device owner; use clearDeviceOwner"
+            }
+            if (dpm.isProfileOwnerApp(BuildConfig.APPLICATION_ID)) {
+                return "still profile owner; use clearProfileOwner"
+            }
+            if (!dpm.isAdminActive(adminComponent)) return null
+
+            val remaining = deadline - SystemClock.elapsedRealtime()
+            if (remaining <= 0L) return "still active admin"
+            SystemClock.sleep(minOf(ADMIN_REMOVAL_POLL_INTERVAL_MS, remaining))
         }
     }
 

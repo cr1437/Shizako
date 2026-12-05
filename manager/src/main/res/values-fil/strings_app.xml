@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Ayos na lahat. Magpatuloy para tapusin, o i-activate sa ibaba ang Device Owner mode para sa mga Dhizuku app.</string>
     <string name="comput_history_hint">Gamitin ang pataas / pababa na key sa keyboard para dumaan sa kasaysayan.</string>
     <string name="activation_tag_easiest">Pinakamadali</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Naka-block ang pagbubukas ng external link dahil naka-off ang internet access ng WebView.</string>
     <string name="activation_status_dhizuku">Device Owner (Dhizuku)</string>
-    <string name="glass_material_glass">Blurred glass</string>
     <string name="catalog_installing">Nag-i-install\u2026</string>
     <string name="settings_ui_style">Estilo ng interface</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">%1$d module ang nakita</string>
     <string name="update_download_failed_title">Nabigo ang pag-download</string>
     <string name="download_action_open">Buksan</string>
-    <string name="settings_glass_material">Materyal</string>
     <string name="adb_modules_title">ADB Modules</string>
     <string name="accessibility_manager_unpin">I-unpin</string>
     <string name="lab_stub_note_body">Ang stub ay signature-only na APK: idinedeklara nito ang parehong API permission gaya ng Shizuku pero wala itong implementasyon. Dumadaan pa rin sa Shizako mismo ang tunay na pag-check ng pribilehiyo. Sinusubukang i-install sa pamamagitan ng Shizuku server, tapos root, tapos wireless ADB; tinatanggal ng pag-uninstall ang placeholder package.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Kopyahin ang output</string>
     <string name="terminal_step_edit_title">Ilagay ang package name ng terminal app mo</string>
     <string name="settings_greeting_morning">Magandang umaga, master</string>
-    <string name="settings_glass_material_summary">Blurred glass / Acrylic / Mica, parehong recipe gaya ng Salt Player</string>
     <string name="adb_modules_step_3_body">Maglagay ng index.html sa webui/ at bubuksan ito ng button na "WebUI" sa lokal na WebView.</string>
     <string name="comput_warning_not_running">May command na tumatakbo. Patigilin muna ito.</string>
     <string name="settings_high_refresh_rate_summary">Patakbuhin ang mga animation sa pinakamataas na refresh rate ng display; i-off para sumunod sa default ng system (nakakatipid sa baterya)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Address ng provider (read-only, isang column na pinangalanang command):</string>
-    <string name="glass_material_none">Off (translucent)</string>
     <string name="setup_activate_running">Tumatakbo ang serbisyo \u2014 gising na siya!</string>
     <string name="module_webui_close">Isara</string>
     <string name="settings_auto_disable_usb_debugging">Awtomatikong i-off ang USB debugging sa boot</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">Hindi na pinagkakatiwalaan ang %1$s.</string>
     <string name="comput_title">Comput console</string>
     <string name="settings_module_policy_summary">Access mode, mga aksyon sa background, WebUI bridge</string>
-    <string name="settings_show_logs_tab_summary">Ipakita sa bottom navigation ang entry ng API call log</string>
     <string name="lab_stub_uninstall">I-uninstall</string>
     <string name="adb_modules_toggle_failed">Hindi mabago ang estado ng module: %1$s</string>
     <string name="settings_api_log">Log ng API call</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Pigilan ang mga background app sa pagtakbo nang walang root.</string>
     <string name="comput_macros_empty">Wala pang macro. Magdagdag gamit ang button sa ibaba.</string>
     <string name="adb_modules_install_success">Naka-install ang %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Keep-alive</string>
     <string name="activation_dhizuku_steps">Kung tumatakbo ang serbisyo: i-tap ang I-activate sa ibaba at isang tap lang ito.\nKung hindi tumatakbo: tingnan ang command at patakbuhin ito minsan mula sa computer.</string>
     <string name="activation_root_desc_detail">Kung naka-root na ang device mo, ito ang pinakamadaling paraan: bigyan ng superuser access at deretso simula.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Paano ito basahin</string>
     <string name="module_only_in_custom">Gumagana lang sa Custom mode</string>
     <string name="watchdog_notification_title">Watchdog ni Shizako</string>
-    <string name="settings_ui_style_summary">Lumipat sa pagitan ng standard na Material 3 at Liquid Glass</string>
     <string name="notify_install_title">Handa na ang update ng Shizako</string>
     <string name="settings_group_accessibility">Accessibility &amp; lab</string>
     <string name="home_info_apps">Mga awtorisadong app</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Mga macro</string>
     <string name="accessibility_manager_keep_alive_summary">Nagpapatakbo ng foreground daemon na muling nag-e-enable sa mga naka-pin na accessibility service kapag pinatay ito ng system. Kailangan ng Shizuku.</string>
     <string name="star_no_browser">Walang available na browser \u2014 nakopya na ang URL ng proyekto.</string>
-    <string name="settings_show_logs_tab">Ipakita ang logs tab</string>
     <string name="adb_modules_trust_hint">I-long press ang card para markahan ang module bilang Full Trust: nilalampasan nito ang patakaran ng access mode.</string>
     <string name="terminal_section_manual">Manwal na setup</string>
     <string name="comput_output_title">Output</string>

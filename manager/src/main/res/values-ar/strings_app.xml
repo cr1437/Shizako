@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">كل شيء جاهز. تابع لإكمال الإعداد، أو فعّل وضع مالك الجهاز بالأسفل لتطبيقات Dhizuku.</string>
     <string name="comput_history_hint">استخدم سهمَي الأعلى/الأسفل في لوحة المفاتيح للتنقل في السجل.</string>
     <string name="activation_tag_easiest">الأسهل</string>
-    <string name="glass_material_mica">ميكا</string>
     <string name="module_webui_external_blocked">فتح الروابط الخارجية محجوب لأن اتصال WebView بالإنترنت معطّل.</string>
     <string name="activation_status_dhizuku">مالك الجهاز (Dhizuku)</string>
-    <string name="glass_material_glass">زجاج مصنفر</string>
     <string name="catalog_installing">جارٍ التثبيت…</string>
     <string name="settings_ui_style">نمط الواجهة</string>
     <string name="tile_wireless_adb_subtitle">Shizako</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">تم العثور على %1$d وحدة</string>
     <string name="update_download_failed_title">فشل التنزيل</string>
     <string name="download_action_open">فتح</string>
-    <string name="settings_glass_material">المادة</string>
     <string name="adb_modules_title">وحدات ADB</string>
     <string name="accessibility_manager_unpin">إلغاء التثبيت</string>
     <string name="lab_stub_note_body">الحزمة البديلة هي APK توقيع فقط: تعلن أذونات API نفسها التي تعلنها Shizuku لكنها لا تنفّذ شيئاً. فحوص الصلاحيات الحقيقية تمرّ عبر Shizako نفسها. يُجرَّب التثبيت عبر خادم Shizuku، ثم root، ثم ADB اللاسلكي؛ وإلغاء التثبيت يحذف الحزمة البديلة مجدداً.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">نسخ الإخراج</string>
     <string name="terminal_step_edit_title">اكتب اسم حزمة تطبيق الطرفية</string>
     <string name="settings_greeting_morning">صباح الخير يا سيّدي</string>
-    <string name="settings_glass_material_summary">زجاج مصنفر / أكريليك / ميكا، بنفس معايير Salt Player</string>
     <string name="adb_modules_step_3_body">ضع ملف index.html داخل webui/ وسيفتحه زر \"WebUI\" في WebView محلي.</string>
     <string name="comput_warning_not_running">هناك أمر قيد التنفيذ بالفعل. أوقفه أولاً.</string>
     <string name="settings_high_refresh_rate_summary">شغّل الرسوم المتحركة بأعلى معدل تحديث للشاشة؛ عطّله لاتباع إعداد النظام الافتراضي (توفير للطاقة)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">عنوان الـ Provider (للقراءة فقط، عمود واحد باسم command):</string>
-    <string name="glass_material_none">معطّل (شفاف جزئياً)</string>
     <string name="setup_activate_running">الخدمة تعمل — لقد استيقظت!</string>
     <string name="module_webui_close">إغلاق</string>
     <string name="settings_auto_disable_usb_debugging">إيقاف تصحيح USB عند الإقلاع</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s لم يعد موثوقاً.</string>
     <string name="comput_title">كونسول Comput</string>
     <string name="settings_module_policy_summary">وضع الوصول، إجراءات الخلفية، جسر WebUI</string>
-    <string name="settings_show_logs_tab_summary">أظهر مدخل سجل استدعاءات API في شريط التنقل السفلي</string>
     <string name="lab_stub_uninstall">إلغاء التثبيت</string>
     <string name="adb_modules_toggle_failed">تعذّر تبديل حالة الوحدة: %1$s</string>
     <string name="settings_api_log">سجل استدعاءات API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">امنع التطبيقات من العمل في الخلفية دون Root.</string>
     <string name="comput_macros_empty">لا يوجد ماكرو بعد. أضف واحداً بالزر أدناه.</string>
     <string name="adb_modules_install_success">تم تثبيت %1$s</string>
-    <string name="glass_material_acrylic">أكريليك</string>
     <string name="accessibility_manager_keep_alive_group">الإبقاء حيّاً</string>
     <string name="activation_dhizuku_steps">والخدمة تعمل: اضغط \"تفعيل\" أدناه وينتهي الأمر بلمسة واحدة.\nوالخدمة لا تعمل: اضغط \"عرض الأمر\" ونفّذه مرة واحدة من حاسوب.</string>
     <string name="activation_root_desc_detail">إن كان جهازك مروّتاً، فهذه أسهل طريقة: امنح صلاحيات المستخدم الخارق ثم شغّلها مباشرة.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">كيف تقرأه</string>
     <string name="module_only_in_custom">يعمل فقط في الوضع المخصّص</string>
     <string name="watchdog_notification_title">حارس Shizako</string>
-    <string name="settings_ui_style_summary">بدّل بين Material 3 القياسي والزجاج السائل</string>
     <string name="notify_install_title">إصدار Shizako الجديد جاهز</string>
     <string name="settings_group_accessibility">إمكانية الوصول والمختبر</string>
     <string name="home_info_apps">التطبيقات المصرّح لها</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">الماكروهات</string>
     <string name="accessibility_manager_keep_alive_summary">يشغّل خادماً في المقدمة يعيد تفعيل خدمات إمكانية الوصول المثبّتة كلما أوقفها النظام. يحتاج Shizuku.</string>
     <string name="star_no_browser">لا يوجد متصفح متاح — نُسخ رابط المشروع</string>
-    <string name="settings_show_logs_tab">إظهار تبويب السجلات</string>
     <string name="adb_modules_trust_hint">اضغط مطولاً على البطاقة لتمييز الوحدة بـ \"ثقة كاملة\": عندها تتجاوز سياسة وضع الوصول.</string>
     <string name="terminal_section_manual">طريقة يدوية</string>
     <string name="comput_output_title">الإخراج</string>

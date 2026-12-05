@@ -37,12 +37,10 @@
     <string name="setup_activate_hint_done">كل شيء جاهز. تابع لإكمال الإعداد، أو فعّل وضع مالك الجهاز بالأسفل لتطبيقات Dhizuku.</string>
     <string name="comput_history_hint">استخدم مفتاحَي الأعلى / الأسفل في لوحة المفاتيح للتنقل في السجل.</string>
     <string name="activation_tag_easiest">الأسهل</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">فُتحت الروابط الخارجية لأن وصول WebView إلى الإنترنت مُعطَّل.</string>
     <string name="activation_status_dhizuku">مالك الجهاز (Dhizuku)</string>
     <string name="settings_crash_logs_empty">لم تتعثّر Shizako حتى الآن</string>
     <string name="setup_start_method_subtitle">اختر الطريقة التي تخطّط لبدء Shizako بها. ستظهر هذه الطريقة أولًا في الصفحة الرئيسية.</string>
-    <string name="glass_material_glass">زجاج ضبابي</string>
     <string name="catalog_installing">جارٍ التثبيت…</string>
     <string name="setup_get_started">هيّا نبدأ</string>
     <string name="settings_ui_style">نمط الواجهة</string>
@@ -188,7 +186,6 @@
     <string name="catalog_results">تم العثور على %1$d وحدة</string>
     <string name="update_download_failed_title">فشل التنزيل</string>
     <string name="download_action_open">فتح</string>
-    <string name="settings_glass_material">المادة</string>
     <string name="adb_modules_title">وحدات ADB</string>
     <string name="accessibility_manager_unpin">إلغاء التثبيت</string>
     <string name="lab_stub_note_body">الحزمة البديلة ملف APK للتوقيع فقط: تعلن أذونات API نفسها التي يعلنها Shizuku لكنها لا تنفّذ شيئًا. فحوصات الصلاحيات الحقيقية تمرّ عبر Shizako نفسه. يُجرَّب التثبيت عبر خادم Shizuku، ثم root، ثم ADB اللاسلكي؛ وإلغاء التثبيت يحذف حزمة الاستبدال مرة أخرى.</string>
@@ -227,7 +224,6 @@
     <string name="setup_next">التالي</string>
     <string name="terminal_step_edit_title">اكتب اسم حزمة تطبيق الطرفية</string>
     <string name="settings_greeting_morning">صباح الخير يا سيدي</string>
-    <string name="settings_glass_material_summary">زجاج ضبابي / Acrylic / Mica، بنفس إعدادات Salt Player</string>
     <string name="adb_modules_step_3_body">ضع ملف index.html داخل webui/ وسيفتحه زر \"WebUI\" في WebView محلي.</string>
     <string name="comput_warning_not_running">هناك أمر قيد التنفيذ بالفعل. أوقفه أولًا.</string>
     <string name="settings_high_refresh_rate_summary">تشغيل رسوم Shizako بأعلى معدّل تحديث للشاشة؛ أوقفه لاتباع الإعداد الافتراضي للنظام (توفير للطاقة)</string>
@@ -355,7 +351,6 @@
     <string name="update_speed">%1$s/ث</string>
     <string name="lab_connectors_uri">عنوان الـ Provider (للقراءة فقط، عمود واحد باسم command):</string>
     <string name="settings_title">الإعدادات</string>
-    <string name="glass_material_none">معطَّل (شبه شفاف)</string>
     <string name="setup_activate_running">الخدمة تعمل — لقد استيقظت!</string>
     <string name="module_webui_close">إغلاق</string>
     <string name="settings_auto_disable_usb_debugging">إيقاف تصحيح USB تلقائيًا عند الإقلاع</string>
@@ -366,7 +361,6 @@
     <string name="comput_title">طرفية Comput</string>
     <string name="dialog_stop_message">سيتم إيقاف خدمة Shizako.</string>
     <string name="settings_module_policy_summary">وضع الوصول، الإجراءات في الخلفية، جسر WebUI</string>
-    <string name="settings_show_logs_tab_summary">إظهار مدخل سجل استدعاءات API في شريط التنقّل السفلي</string>
     <string name="lab_stub_uninstall">إلغاء التثبيت</string>
     <string name="notification_working">جارٍ العمل…</string>
     <string name="adb_modules_toggle_failed">تعذّر تغيير حالة الوحدة: %1$s</string>
@@ -441,7 +435,6 @@
     <string name="download_app_brevent_desc">امنع تطبيقات الخلفية من العمل دون root.</string>
     <string name="comput_macros_empty">لا يوجد ماكرو بعد. أضف واحدًا بالزر بالأسفل.</string>
     <string name="adb_modules_install_success">تم تثبيت %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">إبقاء حيّة</string>
     <string name="dialog_adb_pairing_title">إقران بالجهاز</string>
     <string name="activation_dhizuku_steps">مع تشغيل الخدمة: اضغط \"تفعيل\" بالأسفل وسينتهي الأمر بلمسة واحدة.\nبدون تشغيل الخدمة: اعرض الأمر ونفّذه مرة واحدة من حاسوب.</string>
@@ -544,7 +537,6 @@
     <string name="module_only_in_custom">يسري فقط في الوضع \"المخصّص\"</string>
     <string name="dialog_adb_discovery_message_toggle_wireless_debugging">إذا استمر البحث بلا نتيجة، جرّب إيقاف \"التصحيح اللاسلكي\" ثم تفعيله من جديد.</string>
     <string name="watchdog_notification_title">حارس Shizako</string>
-    <string name="settings_ui_style_summary">التبديل بين Material 3 القياسي ومادة الزجاج</string>
     <string name="notify_install_title">تحديث Shizako جاهز</string>
     <string name="settings_use_system_color">استخدام لون ثيم النظام</string>
     <string name="settings_crash_logs_count">%1$d سجل انهيار</string>
@@ -578,7 +570,6 @@
     <string name="star_no_browser">لا يوجد متصفح متاح — تم نسخ رابط المشروع</string>
     <string name="activation_status_activated">مفعَّل</string>
     <string name="settings_debug">تصحيح</string>
-    <string name="settings_show_logs_tab">إظهار تبويب السجلات</string>
     <string name="adb_modules_trust_hint">اضغط مطوّلًا على البطاقة لتعليم الوحدة كـ \"ثقة كاملة\": عندها تتجاوز سياسة وضع الوصول.</string>
     <string name="terminal_section_manual">الطريقة اليدوية</string>
     <string name="comput_output_title">المخرجات</string>

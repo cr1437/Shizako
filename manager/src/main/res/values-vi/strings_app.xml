@@ -31,10 +31,8 @@
     <string name="setup_activate_hint_done">Xong rồi. Tiếp tục để hoàn tất, hoặc bật chế độ Chủ sở hữu thiết bị bên dưới cho các ứng dụng Dhizuku.</string>
     <string name="comput_history_hint">Dùng phím mũi tên lên / xuống trên bàn phím để duyệt lịch sử trong ô nhập.</string>
     <string name="activation_tag_easiest">Nhẹ nhàng nhất</string>
-    <string name="glass_material_mica">Mica</string>
     <string name="module_webui_external_blocked">Đã chặn liên kết ngoài vì WebView không có mạng.</string>
     <string name="activation_status_dhizuku">Chủ sở hữu thiết bị (Dhizuku)</string>
-    <string name="glass_material_glass">Kính mờ</string>
     <string name="catalog_installing">Đang cài đặt…</string>
     <string name="settings_ui_style">Phong cách giao diện</string>
     <string name="tile_wireless_adb_subtitle">Shizako-chan</string>
@@ -147,7 +145,6 @@
     <string name="catalog_results">Tìm thấy %1$d module</string>
     <string name="update_download_failed_title">Tải xuống thất bại</string>
     <string name="download_action_open">Mở</string>
-    <string name="settings_glass_material">Chất liệu</string>
     <string name="adb_modules_title">Module ADB</string>
     <string name="accessibility_manager_unpin">Bỏ ghim</string>
     <string name="lab_stub_note_body">Gói thay thế chỉ có manifest, không có phần thực thi nào: nó khai báo các quyền API giống Shizuku, còn việc kiểm tra quyền thật vẫn do bản thân Shizako làm. Khi cài, hệ thống lần lượt thử dịch vụ Shizuku, root rồi ADB không dây; khi gỡ thì gói thay thế cũng bị xóa đi.</string>
@@ -176,7 +173,6 @@
     <string name="comput_toolbar_copy">Sao chép kết quả</string>
     <string name="terminal_step_edit_title">Điền tên gói ứng dụng terminal của bạn</string>
     <string name="settings_greeting_morning">Chủ nhân, chào buổi sáng</string>
-    <string name="settings_glass_material_summary">Kính mờ / Acrylic / Mica, thông số lấy nguyên từ Salt Player</string>
     <string name="adb_modules_step_3_body">Đặt một tệp index.html vào webui/ là nút \"WebUI\" sẽ mở nó bằng WebView cục bộ.</string>
     <string name="comput_warning_not_running">Đang có một lệnh chạy rồi. Dừng nó trước đã.</string>
     <string name="settings_high_refresh_rate_summary">Cho animation của Shizako-chan chạy hết tần số quét cao nhất của màn hình; tắt thì theo mặc định hệ thống (tiết kiệm pin hơn)</string>
@@ -277,7 +273,6 @@
     <string name="language_zh_hant">繁體中文</string>
     <string name="update_speed">%1$s/s</string>
     <string name="lab_connectors_uri">Địa chỉ provider (chỉ đọc, một cột tên command):</string>
-    <string name="glass_material_none">Tắt (bán trong suốt)</string>
     <string name="setup_activate_running">Dịch vụ đang chạy — cô ấy tỉnh rồi!</string>
     <string name="module_webui_close">Đóng</string>
     <string name="settings_auto_disable_usb_debugging">Tự tắt Gỡ lỗi USB khi khởi động máy</string>
@@ -285,7 +280,6 @@
     <string name="adb_modules_trust_off">%1$s đã bị bỏ tin cậy.</string>
     <string name="comput_title">Bảng điều khiển Comput</string>
     <string name="settings_module_policy_summary">Chế độ truy cập, hành động nền, cầu nối WebUI</string>
-    <string name="settings_show_logs_tab_summary">Hiện mục nhật ký gọi API trên thanh điều hướng dưới</string>
     <string name="lab_stub_uninstall">Gỡ cài đặt</string>
     <string name="adb_modules_toggle_failed">Không đổi được trạng thái module: %1$s</string>
     <string name="settings_api_log">Nhật ký gọi API</string>
@@ -348,7 +342,6 @@
     <string name="download_app_brevent_desc">Chặn ứng dụng chạy nền lén lút mà không cần Root.</string>
     <string name="comput_macros_empty">Chưa có macro nào. Thêm một cái bằng nút bên dưới.</string>
     <string name="adb_modules_install_success">Đã cài %1$s</string>
-    <string name="glass_material_acrylic">Acrylic</string>
     <string name="accessibility_manager_keep_alive_group">Thường trú</string>
     <string name="activation_dhizuku_steps">Dịch vụ đang chạy: bấm \"Kích hoạt\" bên dưới, một cú chạm là xong.\nDịch vụ chưa chạy: bấm \"Xem lệnh\" và chạy nó một lần từ máy tính.</string>
     <string name="activation_root_desc_detail">Nếu máy đã có quyền Root thì đây là cách nhẹ nhàng nhất: cấp quyền superuser rồi khởi động trực tiếp.</string>
@@ -436,7 +429,6 @@
     <string name="lab_connectors_query_title">Đọc thế nào</string>
     <string name="module_only_in_custom">Chỉ có hiệu lực ở chế độ \"Tùy chỉnh\"</string>
     <string name="watchdog_notification_title">Watchdog Shizako-chan</string>
-    <string name="settings_ui_style_summary">Chuyển giữa Material 3 chuẩn và chất liệu kính</string>
     <string name="notify_install_title">Bản Shizako mới đã sẵn sàng</string>
     <string name="settings_group_accessibility">Trợ năng &amp; phòng thí nghiệm</string>
     <string name="home_info_apps">Ứng dụng được cấp quyền</string>
@@ -459,7 +451,6 @@
     <string name="comput_settings_macros">Macro</string>
     <string name="accessibility_manager_keep_alive_summary">Chạy một tiến trình nền thường trú: những dịch vụ trợ năng \"đã ghim\" bị hệ thống tắt sẽ tự động được bật lại. Cần Shizuku.</string>
     <string name="star_no_browser">Không tìm thấy trình duyệt nào mở được, địa chỉ dự án đã được sao chép</string>
-    <string name="settings_show_logs_tab">Hiện tab nhật ký</string>
     <string name="adb_modules_trust_hint">Nhấn giữ thẻ để đánh dấu module là \"Tin cậy hoàn toàn\": sau đó nó bỏ qua chính sách chế độ truy cập.</string>
     <string name="terminal_section_manual">Cách thủ công</string>
     <string name="comput_output_title">Kết quả</string>
