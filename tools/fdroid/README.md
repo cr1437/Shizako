@@ -25,19 +25,16 @@
 > fork 侧 failed 是环境噪声。
 > 现在等 review；第 4 节列了可能被追问的点。
 
-> ## 现状（截至 2026-10-17，zako3.16hp）
+> ## 现状（截至 2026-12-05，zako4.02）
 >
-> - 应用侧已到 **zako3.16hp**（versionCode 仍 **316**，只有 `versionName` 加 `hp` 后缀，
->   沿用 `zako3.01-hp` 的处理方式）。zako3.16 移除了整套兼容占位包（`:stub` 模块、
->   `copyStubApk`、`StubManager`），3.16hp 又修了配对资源回收与看门狗恢复出口。
-> - **recipe 仍有意留在 `zako3.15` / versionCode 315**（`f1a8e59`），尚未前移 ——
->   前移时机与要改的那一处措辞见仓库 `issues/fdroid-zako316-跟进.md`。
->   注意：3.16 起 `MaintainerNotes` 里「只有 F-Droid 变体才停发占位包」这句已不准确，
->   因为 GitHub 版也一并拔除了；前移 pin 时请顺带改掉。
-> - 前移 pin 需要的新值：`versionName: zako3.16`、`versionCode: 316`、
->   `commit:` 指向 `zako3.16` 对应提交；`CurrentVersion` / `CurrentVersionCode` 同步。
+> - 应用侧与 recipe 已同步到 **zako4.02 / versionCode 402**，pin 的提交为
+>   `31fe0a48f1073249df3f1778c53a9e44e544bf65`。
+> - 本机已用官方源加临时代理完成 `-Pfdroid` release/R8 构建，
+>   `shizako-zako4.02-f-release.apk` 的包名、版本和正式证书校验通过。
+> - F-Droid 流水线仍需在 fdroiddata MR 侧触发并合并；GitHub Release
+>   成功不代表 F-Droid 已发布。
 >
-> ## 现状（截至 2026-10-16，zako3.15）
+> ## 历史状态（截至 2026-10-16，zako3.15）
 >
 > - reviewer **linsui 亲手试用后报了两个问题**：配对配不上；配对失败之后仍显示「已配对」。
 >   两者都是本项目自己的 bug，已在 **zako3.15** 修掉，回复见 MR 的
@@ -108,7 +105,7 @@ F-Droid 不用 GitHub，走 **GitLab**：
 | 事项 | 影响 |
 |---|---|
 | **签名不同** | F-Droid 用它自己的密钥签名 APK → 用户**无法从 GitHub 版覆盖升级**（必须卸载重装）。这是 F-Droid 的固有限制，几乎所有应用都这样。stub 的权限是 `dangerous` 级（校验在本体），换签名后运行时无碍 ✔ |
-| **版本号规范** | `versionName` 形如 `zako3.16`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧已是 `zako3.16hp` / versionCode **316**，但 recipe 有意仍停在 `zako3.15` / **315**（前移时机见文首「现状」） |
+| **版本号规范** | `versionName` 形如 `zako4.02`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.02 / 402** |
 | **与官方 Shizuku 的关系** | **可以共存**。两个变体都只声明自己的 authority `com.churan.shizako.shizuku`，不再声明上游 authority，因此不会与官方 Shizuku 冲突（旧版曾声明上游 authority，那时的确不能共存 —— 该行为已在 zako3.16 移除，见 `manager/build.gradle` 里 `manifestPlaceholders` 上方的注释）。F-Droid 审核若问起，按此说明：自用 authority、不占用上游任何标识 |
 
 ## 4. 审核可能追问的点（提前准备答复）
