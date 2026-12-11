@@ -16,6 +16,24 @@ RepoType: git
 Repo: https://github.com/cr1437/Shizako.git
 
 Builds:
+  - versionName: zako4.03hp
+    versionCode: 404
+    commit: c8592264b0d9383d72fcb6cb334dc8c343c7f7d6
+    subdir: manager
+    gradle:
+      - yes
+    prebuild:
+      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
+        ../gradle/wrapper/gradle-wrapper.properties
+      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
+      - sed -i -e '/signing.gradle/d' build.gradle
+      - sdkmanager 'cmake;3.31.0'
+    scanignore:
+      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
+    ndk: 29.0.14206865
+    gradleprops:
+      - fdroid
+
   - versionName: zako4.03
     versionCode: 403
     commit: 5e501b4763da61a2b1084f9072801043db814f20
@@ -86,7 +104,7 @@ MaintainerNotes: |
   package (the `stub` module is not included, so no APK using the upstream application
   id is produced), declares only our own provider authority, switches the Gradle and
   Maven repositories to the official ones, and drops the `REQUEST_INSTALL_PACKAGES`
-  declaration. The zako4.03 installer remains available for explicit user action:
+  declaration. The zako4.03hp installer remains available for explicit user action:
   trusted callers can install silently, while untrusted calls open Shizako's manual
   queue and require the user to press Start. Because this variant does not request
   REQUEST_INSTALL_PACKAGES, it never hands files to the system installer. It never
@@ -108,5 +126,5 @@ MaintainerNotes: |
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: build.gradle|versionCode = (\d+)|.|versionName = "([^"]+)"
-CurrentVersion: zako4.03
-CurrentVersionCode: 403
+CurrentVersion: zako4.03hp
+CurrentVersionCode: 404
