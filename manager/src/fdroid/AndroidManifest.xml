@@ -8,10 +8,11 @@
 
   为什么去掉 android.permission.REQUEST_INSTALL_PACKAGES：
   本变体编译掉了自我更新、一键注入第三方 APK 与兼容性占位包
-  （见 fdroid/FdroidBuild.kt），仓库里没有任何一处使用 PackageInstaller
-  或 ACTION_INSTALL_PACKAGE —— 更新流程只是把已下载的 APK 用 ACTION_VIEW
-  交给系统安装器，调用方不需要这个权限。留着它只会在安装时多出一条
-  「安装未知应用」的权限条目，让用户以为应用能自行装包。
+  （见 fdroid/FdroidBuild.kt），也不会把陌生调用方的 APK 交给系统安装器。
+  ApkInstallActivity 会检测 canRequestPackageInstalls()；不可用时，普通 APK
+  和 APKS / XAPK 一样进入 Shizako 手动队列，由用户点“开始”后通过特权服务安装。
+  留着权限只会在安装时多出一条「安装未知应用」的权限条目，让用户以为应用
+  能自行装包。
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">

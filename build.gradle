@@ -59,6 +59,7 @@ ext {
     // zako4.01：补齐 Dhizuku 授权与 Device Owner 生命周期，恢复 root 服务重启后的
     // 持久化授权，并修复玻璃风格授权弹窗的可读性。
     // zako4.02：补齐首次启动权限准备，精简外观与导航设置，并修复设备管理员撤销。
-    versionCode = 402
-    versionName = "zako4.02"
+    // zako4.03：完善开机与 ADB 恢复、安装路由、存储代理入口和玻璃视觉一致性。
+    versionCode = 403
+    versionName = "zako4.03"
 }

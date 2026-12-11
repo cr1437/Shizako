@@ -74,7 +74,7 @@ NDK 29.0.14206865
 Build Tools 36.0.0
 ```
 
-当前发布基线：`versionCode=402`，`versionName=zako4.02`。
+当前发布基线：`versionCode=403`，`versionName=zako4.03`。
 
 UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
 `fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
@@ -429,6 +429,9 @@ ExecShellReceiver
 
 必须在复制、解包或执行 pm 之前完成调用方判定，否则重新打开提权链。
 未受信调用方不得进入 Shizako 特权静默安装；手动队列必须由用户点“开始”。
+目标构建未声明 `REQUEST_INSTALL_PACKAGES`（F-Droid 变体）或用户尚未授权系统安装器时，
+普通 APK 也必须进入 Shizako 手动队列，不能调用会抛 `SecurityException` 的
+`canRequestPackageInstalls()` 判断或落到系统“未知来源”设置页。
 
 支持：
 

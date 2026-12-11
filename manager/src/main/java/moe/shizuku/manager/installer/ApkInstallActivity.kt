@@ -1,10 +1,13 @@
 package moe.shizuku.manager.installer
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Log
@@ -118,7 +121,12 @@ class ApkInstallActivity : Activity() {
         val target = pendingBatch?.let { getString(R.string.installer_batch_count, it.size) } ?: first.name
         val format = pending?.format ?: pendingBatch?.firstOrNull()?.format ?: first.format
         val batchSize = pendingBatch?.size ?: 1
-        val route = InstallPolicy.route(decision, format, batchSize)
+        val route = InstallPolicy.route(
+            decision = decision,
+            format = format,
+            batchSize = batchSize,
+            systemInstallerAvailable = canUseSystemInstaller(),
+        )
         Log.i(
             TAG,
             "install route=$route decision=${decision.code} caller=${caller?.packageName ?: "?"} " +
@@ -260,6 +268,18 @@ class ApkInstallActivity : Activity() {
             toast(getString(R.string.apk1_install_failed, it.message ?: it.javaClass.simpleName))
         }
         finish()
+    }
+
+    private fun canUseSystemInstaller(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        // canRequestPackageInstalls() itself throws when the permission is absent,
+        // which is intentional for the F-Droid manifest.
+        if (checkSelfPermission(Manifest.permission.REQUEST_INSTALL_PACKAGES) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        return packageManager.canRequestPackageInstalls()
     }
 
     // ---------------- 小工具 ----------------

@@ -78,7 +78,26 @@ class InstallPolicyTest {
         val decision = InstallPolicy.decide(app(), null, "sig-a")
         assertEquals(
             InstallPolicy.EntryRoute.SYSTEM_INSTALLER,
-            InstallPolicy.route(decision, PackageFormat.APK, batchSize = 1),
+            InstallPolicy.route(
+                decision,
+                PackageFormat.APK,
+                batchSize = 1,
+                systemInstallerAvailable = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `untrusted apk uses manual queue when system installer is unavailable`() {
+        val decision = InstallPolicy.decide(app(), null, "sig-a")
+        assertEquals(
+            InstallPolicy.EntryRoute.MANUAL_QUEUE,
+            InstallPolicy.route(
+                decision,
+                PackageFormat.APK,
+                batchSize = 1,
+                systemInstallerAvailable = false,
+            ),
         )
     }
 

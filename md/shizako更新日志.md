@@ -15,7 +15,7 @@ STATUS: ACCUMULATING
 - 正式发布必须同时创建并推送版本 tag 和 GitHub Release，不能只完成其中一项。
 - 新版本成功推送和发布后，把本文件重置为这份空白模板，再开始下一代版本。
 
-当前目标版本：待定
+当前目标版本：zako4.03
 
 ## 新功能
 
@@ -32,7 +32,7 @@ STATUS: ACCUMULATING
 
 - 避免以不同身份再次启动时残留两个 Shizako 服务进程；无法安全替换旧服务时会停止本次启动并提示先停止现有服务。
 - 电脑 ADB 激活在启用「持久 TCP 模式」时，会先把 ADB 切到本机 5555 再启动服务，减少拔掉 USB 后服务被系统连带停止的情况；仍可在设置中关闭该模式，保留纯 USB 启动方式。
-- 第三方应用调用安装时不再弹出 Shizako 来源授权框：普通 APK 转交系统安装器，APKS / XAPK 与批量文件进入需手动开始的处理队列；只有受信来源能继续静默安装。
+- 第三方应用调用安装时不再弹出 Shizako 来源授权框：系统安装器可用时普通 APK 转交系统安装器；APKS / XAPK、批量文件以及 F-Droid 无安装权限构建统一进入需手动开始的处理队列；只有受信来源能继续静默安装。
 
 ## 性能与功耗
 
@@ -56,8 +56,8 @@ STATUS: ACCUMULATING
 
 ## 发布前检查
 
-- 目标版本号：
-- 构建与设备验证是否完成：部分完成；Full 构建（debug、全部 JVM 单测、release/R8）通过；Issue #28 的电脑 ADB 5555 命令、host 断开/重连后服务 PID 保持，以及激活页命令与说明已在 Android 16（API 36）AVD 验证；移除应用数据备份后的 debug 编译、全部 JVM 单测、应用管理菜单“存储代理”入口与新授权页已在 API 31 AVD 验证，旧备份 Activity 已不可启动；第三方 UID 调用普通 APK 已进入 Android 系统安装器、XAPK 已进入 Shizako 手动队列，旧来源授权 Activity 已移除；API 31 与 API 36 AVD 已完成开机、无 Wi‑Fi ADB 恢复和自动配对服务验证；Haze 1.7 透明玻璃控件已在 API 36 AVD 完成玻璃 / MD3 切换、拖拽、分区明暗和全暗背景验证；Android 15 与三星 FOTA 实机路径未验证
-- 根 `更新日志.md` 是否已新增同名版本段：
+- 目标版本号：403 / zako4.03
+- 构建与设备验证是否完成：部分完成；GitHub 与 F-Droid 两个变体的 403 Full 构建（debug、全部 JVM 单测、release/R8）通过；F-Droid release APK 确认为 `zako4.03-f` 且不含 `REQUEST_INSTALL_PACKAGES`，第三方 UID 的普通 APK 在 API 31 AVD 中进入 Shizako 手动队列；Issue #28 的电脑 ADB 5555 命令、host 断开/重连后服务 PID 保持，以及激活页命令与说明已在 Android 16（API 36）AVD 验证；移除应用数据备份后的 debug 编译、全部 JVM 单测、应用管理菜单“存储代理”入口与新授权页已在 API 31 AVD 验证，旧备份 Activity 已不可启动；API 31 与 API 36 AVD 已完成开机、无 Wi‑Fi ADB 恢复和自动配对服务验证；Haze 1.7 透明玻璃控件已在 API 36 AVD 完成玻璃 / MD3 切换、拖拽、分区明暗和全暗背景验证；Android 15 与三星 FOTA 实机路径未验证
+- 根 `更新日志.md` 是否已新增同名版本段：是
 - tag / Release 是否已准备：
 - 发布成功后是否已清空本文件：

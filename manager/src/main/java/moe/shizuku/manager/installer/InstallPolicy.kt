@@ -146,10 +146,14 @@ object InstallPolicy {
         decision: TrustDecision,
         format: PackageFormat,
         batchSize: Int,
+        systemInstallerAvailable: Boolean = true,
     ): EntryRoute = when {
         decision.allow -> EntryRoute.PRIVILEGED
         decision.denied -> EntryRoute.DENY
-        batchSize > 1 || format == PackageFormat.XAPK || format == PackageFormat.APKS ->
+        !systemInstallerAvailable ||
+            batchSize > 1 ||
+            format == PackageFormat.XAPK ||
+            format == PackageFormat.APKS ->
             EntryRoute.MANUAL_QUEUE
         else -> EntryRoute.SYSTEM_INSTALLER
     }

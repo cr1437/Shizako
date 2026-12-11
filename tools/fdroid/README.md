@@ -25,12 +25,12 @@
 > fork 侧 failed 是环境噪声。
 > 现在等 review；第 4 节列了可能被追问的点。
 
-> ## 现状（截至 2026-12-05，zako4.02）
+> ## 现状（截至 2026-12-12，zako4.03）
 >
-> - 应用侧与 recipe 已同步到 **zako4.02 / versionCode 402**，pin 的提交为
+> - 应用侧与 recipe 已同步到 **zako4.03 / versionCode 403**，pin 的提交为
 >   `31fe0a48f1073249df3f1778c53a9e44e544bf65`。
 > - 本机已用官方源加临时代理完成 `-Pfdroid` release/R8 构建，
->   `shizako-zako4.02-f-release.apk` 的包名、版本和正式证书校验通过。
+>   `shizako-zako4.03-f-release.apk` 的包名、版本和正式证书校验通过。
 > - F-Droid 流水线仍需在 fdroiddata MR 侧触发并合并；GitHub Release
 >   成功不代表 F-Droid 已发布。
 >
@@ -105,7 +105,7 @@ F-Droid 不用 GitHub，走 **GitLab**：
 | 事项 | 影响 |
 |---|---|
 | **签名不同** | F-Droid 用它自己的密钥签名 APK → 用户**无法从 GitHub 版覆盖升级**（必须卸载重装）。这是 F-Droid 的固有限制，几乎所有应用都这样。stub 的权限是 `dangerous` 级（校验在本体），换签名后运行时无碍 ✔ |
-| **版本号规范** | `versionName` 形如 `zako4.02`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.02 / 402** |
+| **版本号规范** | `versionName` 形如 `zako4.03`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.03 / 403** |
 | **与官方 Shizuku 的关系** | **可以共存**。两个变体都只声明自己的 authority `com.churan.shizako.shizuku`，不再声明上游 authority，因此不会与官方 Shizuku 冲突（旧版曾声明上游 authority，那时的确不能共存 —— 该行为已在 zako3.16 移除，见 `manager/build.gradle` 里 `manifestPlaceholders` 上方的注释）。F-Droid 审核若问起，按此说明：自用 authority、不占用上游任何标识 |
 
 ## 4. 审核可能追问的点（提前准备答复）
