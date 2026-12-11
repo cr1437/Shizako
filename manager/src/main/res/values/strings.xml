@@ -30,6 +30,17 @@
     <string name="dhizuku_device_owner_desc">Required for Dhizuku mode: lets Shizako share her Device Owner privileges with authorized apps.</string>
     <string name="dhizuku_device_owner_enabled">Shizako is now the Device Owner</string>
     <string name="dhizuku_device_owner_disabled">Device Owner mode disabled</string>
+    <string name="dhizuku_external_owner_note">Detected that %1$s currently holds Device Owner. Shizako can ask it to transfer ownership directly.</string>
+    <string name="dhizuku_transfer_action">Take over ownership</string>
+    <string name="dhizuku_transfer_running">Taking over…</string>
+    <string name="dhizuku_transfer_success">Device ownership transferred to Shizako</string>
+    <string name="dhizuku_transfer_unsupported">Taking over an existing Device Owner requires Android 9 or later.</string>
+    <string name="dhizuku_transfer_no_owner">No active Dhizuku-compatible Device Owner was found.</string>
+    <string name="dhizuku_transfer_provider_unavailable">The current Device Owner does not expose a reachable Dhizuku service.</string>
+    <string name="dhizuku_transfer_permission_denied">The current Device Owner denied the permission request.</string>
+    <string name="dhizuku_transfer_permission_unavailable">Could not receive a permission result from the current Device Owner.</string>
+    <string name="dhizuku_transfer_rejected">The current Device Owner blocked or did not complete the ownership transfer. Allow ownership changes in Dhizuku and try again.</string>
+    <string name="dhizuku_transfer_failed">Ownership transfer failed.</string>
     <string name="dhizuku_device_admin_enabled">Shizako is an active Device Admin</string>
     <string name="dhizuku_device_admin_desc">Device Owner is not active. Remove the unused Device Admin permission here if you no longer need it.</string>
     <string name="dhizuku_device_admin_disabled">Device Admin disabled</string>
@@ -385,7 +396,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <!-- Setup: finish step -->
     <string name="setup_finish_title">Everything is ready</string>
     <string name="setup_finish_summary">Start method: %1$s\nService: %2$s\nDevice Owner: %3$s</string>
-    <string name="setup_finish_detail">That is everything. Four things worth knowing now:\n\n1 · Authorize apps one by one — nothing gets privilege without your tap.\n2 · A reboot stops the service: open the app and wake her again (Device Owner mode survives reboots).\n3 · Everything you picked lives in Settings: looks, bottom bar, automation…\n4 · There is also a Toolbox: modules, console, accessibility manager and lab features.</string>
+    <string name="setup_finish_detail">That is everything. Four things worth knowing now:\n\n1 · Authorize apps one by one — nothing gets privilege without your tap.\n2 · A reboot stops the main Shizuku-compatible service: open the app and wake her again. Device Owner mode survives reboots, but it only serves apps using the Dhizuku API.\n3 · Everything you picked lives in Settings: looks, bottom bar, automation…\n4 · There is also a Toolbox: modules, console, accessibility manager and lab features.</string>
 
     <!-- Home: one-stop activation hub -->
     <string name="home_activation_hub_title">Activation</string>
@@ -393,7 +404,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="activation_hub_desc_running">Shizako is running. Device Owner mode can be activated in one tap.</string>
         <string name="activation_hub_desc_not_running">Shizako is not running. Tap the button below for the step-by-step activation guide.</string>
     <string name="activation_method_dhizuku">Dhizuku (Device Owner)</string>
-    <string name="activation_method_dhizuku_desc">Make Shizako the Device Owner; authorized apps can then use her privileges without root or wireless debugging.</string>
+    <string name="activation_method_dhizuku_desc">Optional Device Owner mode for apps using the Dhizuku API; they can borrow Device Owner privileges without root or wireless debugging. This does not start the regular Shizuku-compatible service.</string>
     <string name="activation_method_root">Root</string>
     <string name="activation_method_root_desc">Start directly on rooted devices.</string>
     <string name="activation_method_wireless_adb">Wireless debugging</string>
@@ -449,15 +460,15 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="activation_adb_action_copy">Copy command</string>
     <string name="activation_adb_action_send">Send to…</string>
     <string name="activation_adb_tcp_mode_note">This command follows Persistent TCP Mode. When the mode is on, ADB restarts on local port 5555 before Shizako starts, so disconnecting USB does not strand the service on ROMs that restart adbd. Turn the mode off in settings to use a USB-only command.</string>
-    <string name="activation_dhizuku_desc_detail">Make Shizako the Device Owner. Authorized apps can then use her privileges at any time — no root, and no need to keep wireless debugging on. Activation survives reboots.</string>
-    <string name="activation_dhizuku_steps">With the service running: tap Activate below and it is done in one tap.\nWithout the service: view the command and run it once from a computer.</string>
+    <string name="activation_dhizuku_desc_detail">Make Shizako the Device Owner so apps using the Dhizuku API can borrow Device Owner privileges at any time, without root or keeping wireless debugging on. Device Owner survives reboots, but this mode does not start the regular Shizuku-compatible service.</string>
+    <string name="activation_dhizuku_steps">This applies only to apps built with the Dhizuku API.\nIt does not start Shizako for regular Shizuku-API apps; use Root, Wireless debugging, or computer ADB for that.</string>
     <string name="activation_dhizuku_warning">Note: all accounts on the device must be removed before activation, otherwise the command fails. Some features (e.g. Find Device) may be affected afterwards.</string>
     <string name="activation_dhizuku_activating">Activating…</string>
     <string name="activation_section_faq">FAQ</string>
     <string name="activation_faq_reboot_q">Do I need to activate again after a reboot?</string>
-    <string name="activation_faq_reboot_a">Root: yes, start again after each boot (or enable \"Start on boot\" in settings). Wireless debugging / computer ADB: yes, the service stops on reboot. Dhizuku: no, Device Owner persists across reboots.</string>
+    <string name="activation_faq_reboot_a">Root: yes, start again after each boot (or enable \"Start on boot\" in settings). Wireless debugging / computer ADB: yes, the main Shizuku-compatible service stops on reboot. Dhizuku: the Device Owner role and Dhizuku-API access persist, but Dhizuku mode does not keep the main service running.</string>
     <string name="activation_faq_which_q">Which method should I pick?</string>
-    <string name="activation_faq_which_a">Root if the device is rooted; Wireless debugging for Android 11+ without a computer; computer ADB if you have a PC; Dhizuku if you want a one-time setup that survives reboots.</string>
+    <string name="activation_faq_which_a">Use Root, Wireless debugging, or computer ADB to start the main Shizuku-compatible service. Dhizuku is a separate optional mode for apps using the Dhizuku API; it is not another way to keep the main service running.</string>
     <string name="activation_faq_fail_q">Pairing or starting failed?</string>
     <string name="activation_faq_fail_a">Check that Wireless debugging is still enabled (some ROMs turn it off when the screen locks), that the pairing code and port are the latest ones shown, and that the device stays on the network. On MIUI, also enable \"USB debugging (Security settings)\".</string>
 

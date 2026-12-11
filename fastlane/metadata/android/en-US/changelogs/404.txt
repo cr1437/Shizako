@@ -1,0 +1,3 @@
+• Shizako can now take over an already active compatible Dhizuku Device Owner on Android 9+, without ADB or a factory reset.
+• Ownership takeover validates the old app's grant and its “allow ownership changes” setting; failures leave the existing owner unchanged.
+• Clarified that Root, wireless debugging, or computer ADB is still required for the main Shizuku-compatible service. Dhizuku mode only provides Device Owner privileges to Dhizuku-API apps.

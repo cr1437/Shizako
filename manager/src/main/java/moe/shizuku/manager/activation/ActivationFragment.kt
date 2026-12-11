@@ -30,6 +30,8 @@ import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.databinding.FragmentSubPageBinding
 import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.dhizuku.DhizukuAdminState
+import moe.shizuku.manager.dhizuku.DhizukuOwnershipTransfer
+import moe.shizuku.manager.dhizuku.DhizukuTransferResult
 import moe.shizuku.manager.starter.ServiceStartHelper
 import moe.shizuku.manager.starter.FotaAgent
 import moe.shizuku.manager.starter.Starter
@@ -169,6 +171,10 @@ class ActivationFragment : Fragment() {
             dhizukuActive = DhizukuSettings.isActive(context),
             dhizukuAdminState = DhizukuSettings.adminState(context),
             dhizukuModeEnabled = DhizukuSettings.isModeEnabled(),
+            externalDhizukuOwnerLabel =
+                DhizukuOwnershipTransfer.findExternalDeviceOwner(context)?.label,
+            dhizukuTransferSupported =
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P,
             rooted = EnvironmentUtils.isRooted(),
             fotaStartSupported = FotaAgent.availability(context).supported,
             paired = hasKey,
@@ -352,7 +358,43 @@ class ActivationFragment : Fragment() {
             Toast.makeText(context, R.string.dhizuku_mode_off_toast, Toast.LENGTH_SHORT).show()
             return
         }
-        if (uiState.activatingDhizuku || !Shizuku.pingBinder()) return
+        if (uiState.activatingDhizuku) return
+        val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(context)
+        if (externalOwner != null) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                Toast.makeText(
+                    context,
+                    R.string.dhizuku_transfer_unsupported,
+                    Toast.LENGTH_LONG,
+                ).show()
+                return
+            }
+            uiState = uiState.copy(activatingDhizuku = true)
+            Thread {
+                val result = DhizukuOwnershipTransfer.transfer(context, externalOwner)
+                view?.post {
+                    uiState = uiState.copy(activatingDhizuku = false)
+                    when (result) {
+                        DhizukuTransferResult.Success -> Toast.makeText(
+                            context,
+                            R.string.dhizuku_transfer_success,
+                            Toast.LENGTH_LONG,
+                        ).show()
+                        is DhizukuTransferResult.Failure -> Toast.makeText(
+                            context,
+                            getString(
+                                R.string.home_dhizuku_activate_failed,
+                                getString(DhizukuOwnershipTransfer.messageRes(result)),
+                            ),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                    refreshStatus()
+                }
+            }.start()
+            return
+        }
+        if (!Shizuku.pingBinder()) return
         uiState = uiState.copy(activatingDhizuku = true)
         Thread {
             val result = ActivationRunner.run(DhizukuSettings.setDeviceOwnerCommand)

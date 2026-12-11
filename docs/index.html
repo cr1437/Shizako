@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shizako — 使用 Shizuku API 的 Android 特权管理器</title>
-<meta name="description" content="Shizako 是使用 Shizuku API 的 Android 特权管理器：用 Root / 无线调试 / 电脑 ADB / Dhizuku 唤醒特权服务，再把权限安全地借给你信任的应用。兼容 Shizuku-API 生态，可与官方 Shizuku 共存。">
+<meta name="description" content="Shizako 是使用 Shizuku API 的 Android 特权管理器：Root / 无线调试 / 电脑 ADB 启动主服务；Dhizuku 设备所有者模式单独向 Dhizuku-API 应用提供持久特权。兼容 Shizuku-API 生态，可与官方 Shizuku 共存。">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shizako — 使用 Shizuku API 的 Android 特权管理器">
@@ -67,7 +67,7 @@
 
         <h1>Shizako</h1>
         <p class="hero-sub" data-i18n="hero.sub">使用 Shizuku API 的 Android 特权管理器。</p>
-        <p class="lede" data-i18n="hero.lede" data-i18n-html>用 Root / 无线调试 / 电脑 ADB / Dhizuku 唤醒一个特权小进程，再把这份特权<strong>借</strong>给你点头的应用 —— 每个应用的通行证都由你亲手发、随时能收回。</p>
+        <p class="lede" data-i18n="hero.lede" data-i18n-html>用 Root / 无线调试 / 电脑 ADB 启动 Shizuku 兼容主服务；Dhizuku 模式则单独把设备所有者特权<strong>借</strong>给使用 Dhizuku API 的应用 —— 每个应用的通行证都由你亲手发、随时能收回。</p>
 
         <div class="hero-cta">
           <a class="btn primary" href="https://github.com/cr1437/Shizako/releases/latest">
@@ -119,9 +119,9 @@
   <section class="section" id="activate">
     <div class="wrap">
       <div class="statement" data-reveal>
-        <h2 data-i18n="st.title" data-i18n-html>四种姿势，<span class="grad">把她叫醒</span>。</h2>
-        <p class="sub" data-i18n="st.sub">免 Root，也不用刷机。</p>
-        <p data-i18n="st.p">手里有什么就用什么：一台手机、一根数据线，或者已经 Root 的设备。只有 Dhizuku 会改变系统状态，其余三种只在本次开机内生效。</p>
+        <h2 data-i18n="st.title" data-i18n-html>三种方式启动主服务，<span class="grad">另加可选 Dhizuku</span>。</h2>
+        <p class="sub" data-i18n="st.sub">主服务免 Root 也能启动；Dhizuku 是独立的设备所有者通道。</p>
+        <p data-i18n="st.p">Root / 无线调试 / 电脑 ADB 启动供普通 Shizuku-API 应用使用的主服务。Dhizuku 会改变系统状态，只让 Dhizuku-API 应用借用设备所有者特权，不会启动主服务。</p>
         <a class="link-more" href="act/index.html"><span data-i18n="st.link">看真机截图教程</span> <span aria-hidden="true">↗</span></a>
       </div>
 
@@ -145,7 +145,7 @@
         <div class="method" data-reveal>
           <span class="step-num">04 · 设备所有者</span>
           <h3 data-i18n="a4.t">Dhizuku</h3>
-          <p data-i18n="a4.d">电脑执行一次 dpm 命令，之后免 Root、免无线调试，重启也不失效。</p>
+          <p data-i18n="a4.d">电脑执行一次 dpm 命令，之后 Dhizuku-API 应用可免 Root、免无线调试使用 DO 特权；不会启动普通 Shizuku 主服务。</p>
           <span class="chip" data-i18n="a4.tag">重启不失效</span>
         </div>
       </div>
@@ -180,7 +180,7 @@
         <article class="card feature" data-reveal>
           <span class="feature-label"><span class="icon" data-icon="smartphone-nfc"></span><span data-i18n="fl.do">设备所有者</span></span>
           <h3 data-i18n="f4.t">Dhizuku 模式</h3>
-          <p data-i18n="f4.d">一键成为「设备所有者」：特权常驻、免 Root 免无线调试，重启也不失效。</p>
+          <p data-i18n="f4.d">供 Dhizuku-API 应用使用的可选设备所有者模式：特权常驻、免 Root 免无线调试；不会启动 Shizuku 兼容主服务。</p>
         </article>
         <article class="card feature" data-reveal>
           <span class="feature-label">

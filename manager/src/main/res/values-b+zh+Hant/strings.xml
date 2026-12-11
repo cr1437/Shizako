@@ -171,7 +171,7 @@
     <string name="activation_hub_desc_running">Shizako醬 正在待命，點一下就能啟用裝置擁有者模式。</string>
         <string name="activation_hub_desc_not_running">Shizako醬 還沒醒呢，點下方按鈕挑一種方式叫醒她吧～</string>
     <string name="activation_method_dhizuku">Dhizuku（裝置擁有者）</string>
-    <string name="activation_method_dhizuku_desc">讓 Shizako醬 成為裝置擁有者，授權應用不需 Root、不需保持無線偵錯也能借用她的特權。</string>
+    <string name="activation_method_dhizuku_desc">可選的裝置擁有者模式，僅供使用 Dhizuku API 的應用程式；它們不需 Root、不需保持無線偵錯就能借用裝置擁有者特權。這不會啟動一般的 Shizuku 相容服務。</string>
     <string name="activation_method_root">Root</string>
     <string name="activation_method_root_desc">裝置已有 Root 權限時，直接啟動。</string>
     <string name="activation_method_wireless_adb">無線偵錯</string>
@@ -217,15 +217,15 @@
     <string name="activation_adb_action_copy">複製指令</string>
     <string name="activation_adb_action_send">傳送到…</string>
     <string name="activation_adb_tcp_mode_note">此指令遵循「持久 TCP 模式」。開啟時，會在啟動 Shizako 前把 ADB 切到本機 5555；這樣在會於拔線時重新啟動 adbd 的系統上，斷開 USB 後服務仍能被重新連上。若只想使用 USB，請在設定中關閉該模式。</string>
-    <string name="activation_dhizuku_desc_detail">讓 Shizako醬 成為裝置擁有者。之後授權的應用程式隨時可以借用她的特權——不用 Root，也不用一直開著無線偵錯，重新開機也不會失效。</string>
-    <string name="activation_dhizuku_steps">服務執行中：輕觸下方「啟用」，一鍵完成。\n服務未執行：輕觸「檢視指令」，在電腦上執行一次即可。</string>
+    <string name="activation_dhizuku_desc_detail">讓 Shizako醬 成為裝置擁有者，使使用 Dhizuku API 的應用程式隨時借用裝置擁有者特權——不用 Root，也不用一直開著無線偵錯。裝置擁有者身分重新開機後仍然有效，但這個模式不會啟動一般的 Shizuku 相容服務。</string>
+    <string name="activation_dhizuku_steps">這個模式只供使用 Dhizuku API 的應用程式使用。\n它不會為一般 Shizuku-API 應用程式啟動 Shizako 主服務；主服務仍需透過 Root、無線偵錯或電腦 ADB 啟動。</string>
     <string name="activation_dhizuku_warning">注意：啟用前需要移除裝置上的所有帳號，否則指令會失敗；啟用後「尋找裝置」等部分功能可能受影響。</string>
     <string name="activation_dhizuku_activating">啟用中…</string>
     <string name="activation_section_faq">常見問題</string>
     <string name="activation_faq_reboot_q">重新開機後需要重新啟用嗎？</string>
-    <string name="activation_faq_reboot_a">Root：需要，每次開機後重新啟動（或在設定裡開啟「開機啟動」）。無線偵錯 / 電腦 ADB：需要，重開機後服務會停止。Dhizuku：不需要，裝置擁有者身分重開機後依然有效。</string>
+    <string name="activation_faq_reboot_a">Root：需要，每次開機後重新啟動（或在設定裡開啟「開機啟動」）。無線偵錯 / 電腦 ADB：需要，重開機後主 Shizuku 相容服務會停止。Dhizuku：裝置擁有者身分和 Dhizuku-API 存取會保留，但 Dhizuku 模式不會讓主服務繼續執行。</string>
     <string name="activation_faq_which_q">我該選哪種方式？</string>
-    <string name="activation_faq_which_a">有 Root 就用 Root；Android 11+ 且沒電腦就用無線偵錯；手邊有電腦就用電腦 ADB；想一勞永逸、重開機不失效就用 Dhizuku。</string>
+    <string name="activation_faq_which_a">要啟動主 Shizuku 相容服務，請用 Root、無線偵錯或電腦 ADB。Dhizuku 是供 Dhizuku-API 應用程式單獨使用的可選模式，不是讓主服務持續執行的方式。</string>
     <string name="activation_faq_fail_q">配對或啟動失敗怎麼辦？</string>
     <string name="activation_faq_fail_a">確認「無線偵錯」還開著（部分系統鎖定螢幕後會自動關閉）；確認輸入的是目前畫面上最新顯示的配對碼和通訊埠；MIUI 還需要額外開啟「USB 偵錯（安全設定）」。</string>
 
@@ -491,6 +491,17 @@
 <string name="setup_activate_failed">啟動失敗</string>
 <string name="star_prompt_message">她用著還順手的話，去 GitHub 點個 Star 就是最大的鼓勵 —— 也能讓更多搞機的人看到她。\n\n點「不再提醒」就再也不提了。</string>
 <string name="dhizuku_device_owner_enabled">Shizako醬 已成為設備所有者</string>
+<string name="dhizuku_external_owner_note">偵測到 %1$s 目前持有裝置擁有者。Shizako 可以直接要求它轉移擁有權。</string>
+<string name="dhizuku_transfer_action">接管裝置擁有者</string>
+<string name="dhizuku_transfer_running">正在接管…</string>
+<string name="dhizuku_transfer_success">裝置擁有權已轉移到 Shizako</string>
+<string name="dhizuku_transfer_unsupported">接管現有裝置擁有者需要 Android 9 或更新版本。</string>
+<string name="dhizuku_transfer_no_owner">找不到已啟用且相容 Dhizuku 的裝置擁有者。</string>
+<string name="dhizuku_transfer_provider_unavailable">目前的裝置擁有者沒有提供可存取的 Dhizuku 服務。</string>
+<string name="dhizuku_transfer_permission_denied">目前的裝置擁有者拒絕了授權要求。</string>
+<string name="dhizuku_transfer_permission_unavailable">未能收到目前裝置擁有者的授權結果。</string>
+<string name="dhizuku_transfer_rejected">目前的裝置擁有者阻止了擁有權轉移，或轉移沒有完成。請在 Dhizuku 中允許擁有權變更後重試。</string>
+<string name="dhizuku_transfer_failed">擁有權轉移失敗。</string>
 <string name="dhizuku_device_admin_enabled">Shizako醬 目前是裝置管理員</string>
 <string name="dhizuku_device_admin_desc">裝置擁有者尚未啟用。Dhizuku 特權暫不可用；如果不再需要這層管理權限，可以在這裡關閉。</string>
 <string name="dhizuku_profile_owner_enabled">Shizako醬 目前是設定檔擁有者</string>
@@ -576,7 +587,7 @@
 <string name="update_download_channel">Shizako 下載</string>
 <string name="activation_toast_starting">正在啟動 Shizako 服務…</string>
 <string name="setup_finish_title">一切就緒</string>
-    <string name="setup_finish_detail">到這裡就完成了。三件值得知道的事：\n\n1 · 應用要逐個授權。每次都是我當面問你，不會有誰偷偷拿到特權。\n2 · 重開機後服務掉了，打開 App 再叫醒她一次（root 與裝置擁有者模式不受影響）。\n3 · 剛才選的東西都在「調教設定」裡，隨時能改。</string>
+    <string name="setup_finish_detail">到這裡就完成了。三件值得知道的事：\n\n1 · 應用要逐個授權。每次都是我當面問你，不會有誰偷偷拿到特權。\n2 · 重開機後主 Shizuku 相容服務會停止，打開 App 再叫醒她一次。Dhizuku 裝置擁有者模式重開機後仍有效，但只服務使用 Dhizuku API 的應用程式。\n3 · 剛才選的東西都在「調教設定」裡，隨時能改。</string>
 <string name="api_log_title">API 調用日誌</string>
 <string name="download_app_stopapp_desc">一鍵停用應用，支持靜默安裝 / 卸載。</string>
 <string name="settings_bg_crop_failed">這張圖裁切失敗了</string>

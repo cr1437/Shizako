@@ -85,6 +85,9 @@ data class ActivationUiState(
     val dhizukuAdminState: DhizukuAdminState = DhizukuAdminState.NONE,
     /** 设置里的「Dhizuku 模式」总开关：关掉时本页按钮要置灰（此前只有引导页做了，本页点了只弹 Toast） */
     val dhizukuModeEnabled: Boolean = true,
+    /** 已激活、且提供 Dhizuku Provider 的其它 Device Owner；非空时可直接走协议接管 */
+    val externalDhizukuOwnerLabel: String? = null,
+    val dhizukuTransferSupported: Boolean = false,
     val rooted: Boolean = false,
     /** Exact Samsung FOTA package is present as uid 1000 with its Main activity. */
     val fotaStartSupported: Boolean = false,
@@ -406,14 +409,27 @@ fun ActivationScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.error,
                 )
+                state.externalDhizukuOwnerLabel?.let { ownerLabel ->
+                    Text(
+                        text = stringResource(R.string.dhizuku_external_owner_note, ownerLabel),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.onCard,
+                    )
+                }
                 if (state.dhizukuAdminState != DhizukuAdminState.DEVICE_OWNER) {
                     HintPrimaryButton(
                         palette = palette,
                         text = stringResource(
-                            if (state.activatingDhizuku) R.string.activation_dhizuku_activating
+                            if (state.activatingDhizuku && state.externalDhizukuOwnerLabel != null)
+                                R.string.dhizuku_transfer_running
+                            else if (state.activatingDhizuku) R.string.activation_dhizuku_activating
+                            else if (state.externalDhizukuOwnerLabel != null) R.string.dhizuku_transfer_action
                             else R.string.activation_method_action_activate
                         ),
-                        enabled = state.serviceRunning &&
+                        enabled = (
+                            state.serviceRunning ||
+                                (state.externalDhizukuOwnerLabel != null && state.dhizukuTransferSupported)
+                            ) &&
                             !state.activatingDhizuku &&
                             !state.clearingDhizukuAdmin &&
                             !state.clearingDhizukuProfileOwner &&

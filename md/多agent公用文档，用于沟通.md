@@ -217,6 +217,19 @@
 - 限制：stock AVD 无法复现 ROM 拒绝可选运行时授权的异常分支；Hail 在 Shizuku
   server 可用时可能回退到 Shizuku 后端，双授权重放需结合日志判断实际通道。
 
+### Google APIs AVD 启动初期可能拒绝设置 Device Owner
+
+- 触发：新建 AVD 首次启动后立即执行 `dpm set-device-owner`。
+- 现象：`dumpsys account` 显示 `Accounts: 0`，系统仍报
+  “already some accounts on the device”。
+- 根因：Android 16 的 DPM 在账户兼容性缓存 `mHasIncompatibleAccounts` 尚未加载时
+  按最保守结果处理，会把状态暂时视为“有账户”。
+- 处理：等账户服务完成初始化后重试 `dpm set-device-owner`；也可先完成安装、
+  首次启动和必要的系统界面交互。不要为绕过检查删除账户数据库。
+- 验证：同一 Android 36 `google_apis` AVD 在缓存就绪后成功设置 Dhizuku
+  Device Owner；API 31 `default` AVD 也可正常设置。
+- 遗留：不同镜像完成初始化的耗时不同，不能把 `boot_completed=1` 当成账户缓存已就绪。
+
 ### API 24 工具集和现代镜像不同
 
 - 触发：在 Android 7 镜像执行 `awk`、复杂管道或现代 toybox 命令。

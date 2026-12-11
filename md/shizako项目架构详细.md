@@ -74,7 +74,7 @@ NDK 29.0.14206865
 Build Tools 36.0.0
 ```
 
-当前发布基线：`versionCode=403`，`versionName=zako4.03`。
+当前发布基线：`versionCode=404`，`versionName=zako4.03hp`。
 
 UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
 `fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
@@ -347,11 +347,30 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 `clearDeviceOwnerApp()`。激活页与「Dhizuku 应用」页共用这套身份语义，任何 Owner
 状态都不得进入普通管理员撤销入口。
 
+普通 Device Admin 不等于 Device Owner，也不能提供 Dhizuku 的 DO 能力。Dhizuku 模式是
+独立于 Shizuku 兼容主服务的特权通道：它只让 Dhizuku-API 应用借用 Shizako 的 Device Owner
+权限，不会启动或保活普通 Shizuku-API 应用所连接的 `shizako_server`。后者仍必须通过 Root、
+无线调试或电脑 ADB 启动。
+
 `DhizukuProvider` 是导出的 ContentProvider，手写 `onTransact` 转发 DO 能力：
 
 - `remoteTransact` 必须复制转发头之后的数据，不能把原 Parcel 直接交给目标。
 - `remoteProcess`、`setDelegatedScopes`、`remoteTransact` 共用调用方授权检查。
 - 委派 scope 需要 API 26 守卫；软件模式关闭或不是 DO 时应返回不可用。
+
+如果设备已有其它兼容 Dhizuku 的 Device Owner，激活入口可通过 Dhizuku 协议接管：
+
+- 只接受当前真实 DO、且 `<owner>.dhizuku_server.provider` 实际解析到同一包的服务；
+  官方 `com.rosan.dhizuku` 使用固定 Provider / 授权 action 名称，兼容 fork 使用派生名称。
+- 先向旧 owner 请求 Dhizuku 权限，再把系统 `IDevicePolicyManager` Binder 经
+  `com.rosan.dhizuku.server` 远端事务信封交给旧 owner 执行
+  `transferOwnership(oldAdmin, ShizakoAdmin, bundle)`。
+- Android 9+ / API 28 才支持所有权迁移。Shizako 的
+  `res/xml/dhizuku_device_admin.xml` 必须声明 `<support-transfer-ownership/>`。
+- 旧 Dhizuku 的“允许所有权变更”开关、Provider、授权回调或目标声明任一不满足时，
+  状态保持不变并明确失败；不能绕过旧 owner 的安全开关。
+- 转移成功后等待系统真实状态变为 Shizako Device Owner，且重启后由系统继续持有；
+  `DhizukuOwnershipTransfer` 负责协议与状态确认，`DhizukuTransferPolicy` 负责纯协议映射。
 
 授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。
 用户解锁前，`DhizukuProvider` 的全部 Device Owner 能力必须 fail closed；

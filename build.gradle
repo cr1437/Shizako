@@ -60,6 +60,8 @@ ext {
     // 持久化授权，并修复玻璃风格授权弹窗的可读性。
     // zako4.02：补齐首次启动权限准备，精简外观与导航设置，并修复设备管理员撤销。
     // zako4.03：完善开机与 ADB 恢复、安装路由、存储代理入口和玻璃视觉一致性。
-    versionCode = 403
-    versionName = "zako4.03"
+    // zako4.03hp：通过 Dhizuku 协议接管已激活的兼容 Device Owner，并澄清
+    // Device Admin、Device Owner 与 Shizuku 兼容主服务的边界。
+    versionCode = 404
+    versionName = "zako4.03hp"
 }

@@ -26,6 +26,17 @@
     <string name="dhizuku_device_owner_desc">Dhizuku 模式需要：让 Shizako酱 把设备所有者特权分享给已授权的应用。</string>
     <string name="dhizuku_device_owner_enabled">Shizako酱 已成为设备所有者</string>
     <string name="dhizuku_device_owner_disabled">设备所有者模式已关闭</string>
+    <string name="dhizuku_external_owner_note">检测到 %1$s 当前持有设备所有者。Shizako 可以直接请求它转移所有权。</string>
+    <string name="dhizuku_transfer_action">接管设备所有者</string>
+    <string name="dhizuku_transfer_running">正在接管…</string>
+    <string name="dhizuku_transfer_success">设备所有者已转移到 Shizako</string>
+    <string name="dhizuku_transfer_unsupported">接管现有设备所有者需要 Android 9 或更高版本。</string>
+    <string name="dhizuku_transfer_no_owner">没有找到已激活且兼容 Dhizuku 的设备所有者。</string>
+    <string name="dhizuku_transfer_provider_unavailable">当前设备所有者没有提供可访问的 Dhizuku 服务。</string>
+    <string name="dhizuku_transfer_permission_denied">当前设备所有者拒绝了授权请求。</string>
+    <string name="dhizuku_transfer_permission_unavailable">未能收到当前设备所有者的授权结果。</string>
+    <string name="dhizuku_transfer_rejected">当前设备所有者阻止了所有权转移，或转移没有完成。请在 Dhizuku 中允许所有权变更后重试。</string>
+    <string name="dhizuku_transfer_failed">所有权转移失败。</string>
     <string name="dhizuku_device_admin_enabled">Shizako酱 当前是设备管理员</string>
     <string name="dhizuku_device_admin_desc">设备所有者未激活。Dhizuku 特权暂不可用；如果不再需要这层管理权限，可以在这里关闭。</string>
     <string name="dhizuku_device_admin_disabled">设备管理员已关闭</string>
@@ -134,7 +145,7 @@
     <string name="activation_hub_desc_running">Shizako酱 正在待命，点一下就能激活设备所有者模式。</string>
         <string name="activation_hub_desc_not_running">Shizako酱 还没醒呢，点下方按钮挑一种方式叫醒她吧～</string>
     <string name="activation_method_dhizuku">Dhizuku（设备所有者）</string>
-    <string name="activation_method_dhizuku_desc">让 Shizako酱 当上设备所有者，授权应用不用 Root、不用守着无线调试也能借用她的特权。</string>
+    <string name="activation_method_dhizuku_desc">可选的设备所有者模式，仅供使用 Dhizuku API 的应用；它们不用 Root、不用守着无线调试就能借用设备所有者特权。这不会启动普通的 Shizuku 兼容服务。</string>
     <string name="activation_method_root">Root</string>
     <string name="activation_method_root_desc">设备已有 Root 权限时，直接启动。</string>
     <string name="activation_method_wireless_adb">无线调试</string>
@@ -190,15 +201,15 @@
     <string name="activation_adb_action_copy">复制命令</string>
     <string name="activation_adb_action_send">发送到…</string>
     <string name="activation_adb_tcp_mode_note">此命令遵循「持久 TCP 模式」。开启时，会在启动 Shizako 前把 ADB 切到本机 5555；这样在会于拔线时重启 adbd 的系统上，断开 USB 后服务仍能被重新连上。若只想使用 USB，请在设置中关闭该模式。</string>
-    <string name="activation_dhizuku_desc_detail">让 Shizako酱 成为设备所有者。之后授权的应用随时可以借用她的特权——不用 Root，也不用一直开着无线调试，重启手机也不会失效。</string>
-    <string name="activation_dhizuku_steps">服务运行中：点下方「激活」，一键搞定。\n服务未运行：点「查看指令」，在电脑上执行一次即可。</string>
+    <string name="activation_dhizuku_desc_detail">让 Shizako酱 成为设备所有者，使使用 Dhizuku API 的应用随时借用设备所有者特权——不用 Root，也不用一直开着无线调试。设备所有者身份重启后仍然有效，但这个模式不会启动普通的 Shizuku 兼容服务。</string>
+    <string name="activation_dhizuku_steps">这个模式只供使用 Dhizuku API 的应用使用。\n它不会为普通 Shizuku-API 应用启动 Shizako 主服务；主服务仍需通过 Root、无线调试或电脑 ADB 启动。</string>
     <string name="activation_dhizuku_warning">注意：激活前需要移除设备上的所有账号，否则命令会失败；激活后「查找设备」等部分功能可能受影响。</string>
     <string name="activation_dhizuku_activating">激活中…</string>
     <string name="activation_section_faq">常见问题</string>
     <string name="activation_faq_reboot_q">重启手机后需要重新激活吗？</string>
-    <string name="activation_faq_reboot_a">Root：需要，每次开机后重新启动（或在设置里开启「开机启动」）。无线调试 / 电脑 ADB：需要，重启后服务会停止。Dhizuku：不需要，设备所有者身份重启后依然有效。</string>
+    <string name="activation_faq_reboot_a">Root：需要，每次开机后重新启动（或在设置里开启「开机启动」）。无线调试 / 电脑 ADB：需要，重启后主 Shizuku 兼容服务会停止。Dhizuku：设备所有者身份和 Dhizuku-API 访问会保留，但 Dhizuku 模式不会让主服务继续运行。</string>
     <string name="activation_faq_which_q">我该选哪种方式？</string>
-    <string name="activation_faq_which_a">有 Root 就用 Root；Android 11+ 且没电脑就用无线调试；手边有电脑就用电脑 ADB；想一劳永逸、重启不失效就用 Dhizuku。</string>
+    <string name="activation_faq_which_a">要启动主 Shizuku 兼容服务，请用 Root、无线调试或电脑 ADB。Dhizuku 是供 Dhizuku-API 应用单独使用的可选模式，不是让主服务持续运行的方式。</string>
     <string name="activation_faq_fail_q">配对或启动失败怎么办？</string>
     <string name="activation_faq_fail_a">确认「无线调试」还开着（部分系统锁屏后会自动关闭）；确认输入的是当前界面上最新显示的配对码和端口；MIUI 还需要额外开启「USB 调试（安全设置）」。</string>
 
@@ -578,7 +589,7 @@
 
     <!-- 引导：完成步骤 -->
     <string name="setup_finish_title">一切就绪</string>
-    <string name="setup_finish_detail">到这里就完成了。四件值得知道的事：\n\n1 · 应用要逐个授权。每次都是当面问你，不会有谁偷偷拿到特权。\n2 · 重启手机后服务会停：打开 App 再叫醒她一次（Dhizuku 设备所有者模式不受影响）。\n3 · 刚才选的东西都在「调教设置」里：外观、底栏、自动化……随时能改。\n4 · 还有一座「工具箱」：模块、控制台、无障碍管理器、实验室功能都在那里，慢慢逛。</string>
+    <string name="setup_finish_detail">到这里就完成了。四件值得知道的事：\n\n1 · 应用要逐个授权。每次都是当面问你，不会有谁偷偷拿到特权。\n2 · 重启手机后主 Shizuku 兼容服务会停：打开 App 再叫醒她一次。Dhizuku 设备所有者模式重启后仍有效，但只服务于使用 Dhizuku API 的应用。\n3 · 刚才选的东西都在「调教设置」里：外观、底栏、自动化……随时能改。\n4 · 还有一座「工具箱」：模块、控制台、无障碍管理器、实验室功能都在那里，慢慢逛。</string>
     <string name="setup_finish_summary">启动方式：%1$s\n服务状态：%2$s\n设备所有者：%3$s</string>
     <string name="overview">首页</string>
     <string name="search">搜索</string>

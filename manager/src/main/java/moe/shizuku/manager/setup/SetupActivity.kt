@@ -34,7 +34,9 @@ import moe.shizuku.manager.adb.AdbPairingService
 import moe.shizuku.manager.adb.AdbPairingState
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.app.ThemeHelper
+import moe.shizuku.manager.dhizuku.DhizukuOwnershipTransfer
 import moe.shizuku.manager.dhizuku.DhizukuSettings
+import moe.shizuku.manager.dhizuku.DhizukuTransferResult
 import moe.shizuku.manager.starter.ServiceStartHelper
 import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.ui.glass.GlassWindow
@@ -97,6 +99,8 @@ class SetupActivity : AppActivity() {
     private var dhizukuActive by mutableStateOf(false)
     /** 设置里的「Dhizuku 模式」总开关：关掉后本页的 Dhizuku 按钮要置灰，而不是点了没反应。 */
     private var dhizukuModeEnabled by mutableStateOf(true)
+    private var dhizukuExternalOwnerLabel by mutableStateOf<String?>(null)
+    private var dhizukuTransferSupported by mutableStateOf(false)
     private var activatingDhizuku by mutableStateOf(false)
     /** 缺了这个 mutableStateOf，方法卡点了 UI 不刷新（表现为「点不了」）——已修。 */
     private var preferredMethod by mutableStateOf(ShizukuSettings.StartMethod.UNSET)
@@ -203,6 +207,8 @@ class SetupActivity : AppActivity() {
                     shizukuRunning = shizukuRunning,
                     dhizukuActive = dhizukuActive,
                     dhizukuModeEnabled = dhizukuModeEnabled,
+                    externalDhizukuOwnerLabel = dhizukuExternalOwnerLabel,
+                    dhizukuTransferSupported = dhizukuTransferSupported,
                     activatingDhizuku = activatingDhizuku,
                     preferredMethod = preferredMethod,
                     paired = paired,
@@ -267,6 +273,9 @@ class SetupActivity : AppActivity() {
         shizukuRunning = Shizuku.pingBinder()
         dhizukuActive = DhizukuSettings.isActive(this)
         dhizukuModeEnabled = DhizukuSettings.isModeEnabled()
+        dhizukuExternalOwnerLabel =
+            DhizukuOwnershipTransfer.findExternalDeviceOwner(this)?.label
+        dhizukuTransferSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
         // 激活可能在旋转前就开始了：重建后要把转圈状态接回来，否则按钮会「复活」
         activatingDhizuku = dhizukuActivationInFlight
         preferredMethod = ShizukuSettings.getPreferredStartMethod()
@@ -681,11 +690,52 @@ class SetupActivity : AppActivity() {
             Toast.makeText(this, R.string.dhizuku_mode_off_toast, Toast.LENGTH_SHORT).show()
             return
         }
+        if (activatingDhizuku || dhizukuActivationInFlight) return
+        val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(this)
+        if (externalOwner != null) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+                Toast.makeText(
+                    this,
+                    R.string.dhizuku_transfer_unsupported,
+                    Toast.LENGTH_LONG,
+                ).show()
+                return
+            }
+            dhizukuActivationInFlight = true
+            activatingDhizuku = true
+            Thread {
+                val result = DhizukuOwnershipTransfer.transfer(this, externalOwner)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) {
+                        dhizukuActivationInFlight = false
+                        return@runOnUiThread
+                    }
+                    dhizukuActivationInFlight = false
+                    activatingDhizuku = false
+                    refreshStates()
+                    when (result) {
+                        DhizukuTransferResult.Success -> Toast.makeText(
+                            this,
+                            R.string.dhizuku_transfer_success,
+                            Toast.LENGTH_LONG,
+                        ).show()
+                        is DhizukuTransferResult.Failure -> Toast.makeText(
+                            this,
+                            getString(
+                                R.string.home_dhizuku_activate_failed,
+                                getString(DhizukuOwnershipTransfer.messageRes(result)),
+                            ),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+            }.start()
+            return
+        }
         if (!Shizuku.pingBinder()) {
             Toast.makeText(this, R.string.setup_activate_dhizuku_not_running, Toast.LENGTH_LONG).show()
             return
         }
-        if (activatingDhizuku || dhizukuActivationInFlight) return
         dhizukuActivationInFlight = true
         activatingDhizuku = true
 

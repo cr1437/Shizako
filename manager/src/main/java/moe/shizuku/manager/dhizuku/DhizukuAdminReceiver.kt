@@ -3,8 +3,10 @@ package moe.shizuku.manager.dhizuku
 import android.app.admin.DeviceAdminReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.PersistableBundle
 import android.widget.Toast
 import moe.shizuku.manager.R
+import moe.shizuku.manager.utils.Logger.LOGGER
 
 /**
  * Shizako 的 Device Owner 激活入口。
@@ -35,6 +37,14 @@ class DhizukuAdminReceiver : DeviceAdminReceiver() {
             R.string.dhizuku_device_admin_enabled
         }
         Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onTransferOwnershipComplete(
+        context: Context,
+        bundle: PersistableBundle?,
+    ) {
+        super.onTransferOwnershipComplete(context, bundle)
+        LOGGER.i("Dhizuku: Shizako became Device Owner through ownership transfer")
     }
 
     override fun onDisabled(context: Context, intent: Intent) {

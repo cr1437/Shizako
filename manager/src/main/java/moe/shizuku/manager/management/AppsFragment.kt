@@ -43,7 +43,9 @@ import moe.shizuku.manager.databinding.FragmentAppsBinding
 import moe.shizuku.manager.dhizuku.DhizukuApp
 import moe.shizuku.manager.dhizuku.DhizukuAdminState
 import moe.shizuku.manager.dhizuku.DhizukuAppsScreen
+import moe.shizuku.manager.dhizuku.DhizukuOwnershipTransfer
 import moe.shizuku.manager.dhizuku.DhizukuSettings
+import moe.shizuku.manager.dhizuku.DhizukuTransferResult
 import moe.shizuku.manager.dhizuku.loadDhizukuApps
 import moe.shizuku.manager.ui.glass.GlassOptionSlider
 import moe.shizuku.manager.ui.hint.HintStyle
@@ -580,6 +582,8 @@ class AppsFragment : Fragment() {
 
     private var dhizukuApps by mutableStateOf<List<DhizukuApp>>(emptyList())
     private var dhizukuAdminState by mutableStateOf(DhizukuAdminState.NONE)
+    private var dhizukuExternalOwnerLabel by mutableStateOf<String?>(null)
+    private var dhizukuTransferSupported by mutableStateOf(false)
     private var dhizukuActivating by mutableStateOf(false)
     /** 正在撤销 Device Owner（issue #12） */
     private var dhizukuClearingOwner by mutableStateOf(false)
@@ -645,6 +649,8 @@ class AppsFragment : Fragment() {
                 palette = palette,
                 listState = dhizukuListState,
                 adminState = dhizukuAdminState,
+                externalOwnerLabel = dhizukuExternalOwnerLabel,
+                transferSupported = dhizukuTransferSupported,
                 apps = dhizukuApps,
                 activating = dhizukuActivating,
                 clearingDeviceOwner = dhizukuClearingOwner,
@@ -694,12 +700,16 @@ class AppsFragment : Fragment() {
         Thread {
             // 用真实管理身份而不是 isActive：软开关关掉后仍要能从这里退出（issue #12）
             val adminState = DhizukuSettings.adminState(appContext)
+            val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(appContext)
             val apps = loadDhizukuApps(appContext.packageManager)
             activity?.runOnUiThread {
                 // 期间又刷新过 / 页面已销毁：丢弃这次结果
                 if (seq == dhizukuRefreshSeq && isAdded) {
                     dhizukuLoadedAt = android.os.SystemClock.uptimeMillis()
                     dhizukuAdminState = adminState
+                    dhizukuExternalOwnerLabel = externalOwner?.label
+                    dhizukuTransferSupported =
+                        android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P
                     dhizukuApps = apps
                     // 授权在别处被撤销 / 应用被卸载：多选集合里不能留已经不存在的 uid
                     val alive = apps.mapTo(HashSet()) { it.uid }
@@ -738,6 +748,41 @@ class AppsFragment : Fragment() {
             return
         }
         if (dhizukuActivating) return
+        val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(context)
+        if (externalOwner != null) {
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) {
+                Toast.makeText(
+                    context,
+                    R.string.dhizuku_transfer_unsupported,
+                    Toast.LENGTH_LONG,
+                ).show()
+                return
+            }
+            dhizukuActivating = true
+            Thread {
+                val result = DhizukuOwnershipTransfer.transfer(context, externalOwner)
+                activity?.runOnUiThread {
+                    dhizukuActivating = false
+                    refreshDhizuku()
+                    when (result) {
+                        DhizukuTransferResult.Success -> Toast.makeText(
+                            context,
+                            R.string.dhizuku_transfer_success,
+                            Toast.LENGTH_LONG,
+                        ).show()
+                        is DhizukuTransferResult.Failure -> Toast.makeText(
+                            context,
+                            getString(
+                                R.string.home_dhizuku_activate_failed,
+                                getString(DhizukuOwnershipTransfer.messageRes(result)),
+                            ),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+            }.start()
+            return
+        }
         dhizukuActivating = true
         Thread {
             val result = ActivationRunner.run(DhizukuSettings.setDeviceOwnerCommand)

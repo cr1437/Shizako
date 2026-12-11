@@ -134,6 +134,8 @@ data class SetupUiState(
     val dhizukuActive: Boolean = false,
     /** 设置里的「Dhizuku 模式」总开关：关掉后引导页的 Dhizuku 按钮要置灰，不能看着能点却没反应。 */
     val dhizukuModeEnabled: Boolean = true,
+    val externalDhizukuOwnerLabel: String? = null,
+    val dhizukuTransferSupported: Boolean = false,
     val activatingDhizuku: Boolean = false,
     val preferredMethod: Int = ShizukuSettings.StartMethod.UNSET,
     val paired: Boolean = false,
@@ -1248,14 +1250,27 @@ private fun ActivatePage(
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.error,
                 )
+                state.externalDhizukuOwnerLabel?.let { ownerLabel ->
+                    Text(
+                        text = stringResource(R.string.dhizuku_external_owner_note, ownerLabel),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.variant,
+                    )
+                }
                 Spacer(Modifier.height(4.dp))
                 HintPrimaryButton(
                     palette = palette,
                     text = stringResource(
-                        if (state.activatingDhizuku) R.string.setup_activate_dhizuku_running
+                        if (state.activatingDhizuku && state.externalDhizukuOwnerLabel != null)
+                            R.string.dhizuku_transfer_running
+                        else if (state.activatingDhizuku) R.string.setup_activate_dhizuku_running
+                        else if (state.externalDhizukuOwnerLabel != null) R.string.dhizuku_transfer_action
                         else R.string.setup_activate_dhizuku,
                     ),
-                    enabled = state.shizukuRunning &&
+                    enabled = (
+                        state.shizukuRunning ||
+                            (state.externalDhizukuOwnerLabel != null && state.dhizukuTransferSupported)
+                        ) &&
                         !state.activatingDhizuku &&
                         state.dhizukuModeEnabled,
                     onClick = onActivateDhizuku,

@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 9+ 只允许把设备所有权迁移给显式声明该能力的 DeviceAdminReceiver。 -->
+    <support-transfer-ownership />
     <uses-policies />
 </device-admin>

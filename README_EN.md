@@ -49,9 +49,9 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 | Root-free privilege | Near-root powers through ADB / wireless debugging — no disassembly, no flashing, no cold sweat |
 | Permission passes | Every app needs your explicit approval on first connect; revoke any time |
 | Official ecosystem | Apps written against the official Shizuku-API connect **without changing a single line** |
-| Dhizuku mode | One tap makes her the Device Owner — persistent privilege, no root, no wireless debugging; revocable in-app |
+| Dhizuku mode | Optional Device Owner mode for Dhizuku-API apps; persistent privilege with no root or wireless debugging, but it does not start the Shizuku-compatible main service |
 | Onboarding wizard | Step-by-step first-run guide (language / look / start method) that completes activation right inside; 10-second forced disclaimer |
-| Four activation methods | Root / wireless debugging / PC ADB / Dhizuku on one page; one-tap start once paired |
+| Main service and privilege modes | Root / wireless debugging / PC ADB start the main service; Dhizuku (Device Owner) separately provides persistent privileges to Dhizuku-API apps |
 | Privileged storage proxy | The server exposes a restricted file API as shell/root: four-tier access fallback + path allowlist + full audit; third-party apps need a separate grant |
 | Install trust list + batch queue | Only trusted apps install silently; other callers use the system installer for APKs or Shizako's manual queue for XAPK / APKS |
 | EXEC_SHELL automation | Broadcast entry with token + signature verification for Tasker / MacroDroid to run privileged commands and get results by package name |
@@ -114,7 +114,7 @@ Download the latest APK from [Releases](https://github.com/cr1437/Shizako/releas
 | Wireless debugging | Android 11+, enable wireless debugging and scan / pair | You who can't be bothered with a cable |
 | PC ADB | Run the in-app `adb` command on a computer once; no version limit | You with a computer nearby |
 | Root | Wake her straight from an existing root environment | The hardcore rooted player |
-| Dhizuku (Device Owner) | Run `adb shell dpm set-device-owner com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver` on a computer once (no accounts allowed on the device); afterwards no root and no wireless debugging is needed; revoke in-app via "Dhizuku apps → Remove device owner" | The set-and-forget type |
+| Dhizuku (Device Owner, optional) | Run `adb shell dpm set-device-owner com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver` on a computer once (no accounts allowed on the device). Dhizuku-API apps can then borrow Device Owner privileges without root or wireless debugging; this does not start the main service used by regular Shizuku-API apps | You need Dhizuku-API privileges |
 
 A step-by-step illustrated guide lives on the [website activation page](https://cr1437.github.io/Shizako/act/);
 the flow matches upstream Shizuku, so the [upstream setup guide](https://shizuku.rikka.app/guide/setup/)
@@ -150,6 +150,7 @@ shows the authorisation dialog — your nod is what counts.
 
 ### Dhizuku compatibility: she is her own Device Owner
 
+- This path provides the Dhizuku-API Device Owner channel only; the regular Shizuku-compatible main service still requires Root, wireless debugging, or computer ADB
 - Once set as Device Owner, Dhizuku-API apps use Shizako as Dhizuku, **without code changes**
 - Privilege forwarding happens entirely inside the Shizako process; the system sees Shizako as the caller —
   no system-binder backdoor is opened for third parties

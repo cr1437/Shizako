@@ -23,7 +23,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - name: Write key
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        # main pushes and tag pushes must both get the release keystore. The old
+        # refs/heads/master condition silently produced debug-signed CI releases.
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
         run: |
           echo KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} > signing.properties
           echo KEYSTORE_ALIAS=${{ secrets.KEYSTORE_ALIAS }} >> signing.properties
@@ -97,11 +99,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          # 只建带更新说明的 Release；APK 由维护者用本地签名包手动上传
-          # （CI 里 Write key 的条件仍是 refs/heads/master，且仓库已改名 main，
-          #   所以 CI 产物是 debug 签名的，直接挂上去会和正式签名冲突）。
-          gh release create "$TAG" --title "$TAG" --notes-file release_body.md --verify-tag \
-            || gh release edit "$TAG" --title "$TAG" --notes-file release_body.md
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' build.gradle | head -1)
+          APK="out/apk/shizako-${VERSION}-release.apk"
+          MAPPING="out/mapping/mapping-${VERSION}.txt"
+          test -f "$APK"
+          test -f "$MAPPING"
+          sha256sum "$APK" "$MAPPING" > SHA256SUMS.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file release_body.md
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file release_body.md --verify-tag
+          fi
+          gh release upload "$TAG" "$APK" "$MAPPING" SHA256SUMS.txt --clobber
 
       # ── 兜底：main 推送时，如果 build.gradle 的版本 tag 已经推到远端但还没有
       #    Release，就补建一个。
@@ -136,4 +145,13 @@ jobs:
           else
             gh release create "$TAG" --title "$TAG" --notes-file release_body.md --verify-tag
             echo "release $TAG created"
+          fi
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' build.gradle | head -1)
+          APK="out/apk/shizako-${VERSION}-release.apk"
+          MAPPING="out/mapping/mapping-${VERSION}.txt"
+          if test -f "$APK" && test -f "$MAPPING"; then
+            sha256sum "$APK" "$MAPPING" > SHA256SUMS.txt
+            gh release upload "$TAG" "$APK" "$MAPPING" SHA256SUMS.txt --clobber
+          else
+            echo "release assets were not generated; leaving the release notes-only for manual upload"
           fi

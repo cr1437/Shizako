@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>激活教程 — Shizako</title>
-<meta name="description" content="Shizako 激活教程：无线调试 / 电脑 ADB / Root / Dhizuku 四种方式的真机截图与分步说明，以及常见问题排查。">
+<meta name="description" content="Shizako 激活教程：无线调试 / 电脑 ADB / Root 启动主服务的真机截图与分步说明，以及可选 Dhizuku 设备所有者模式和常见问题排查。">
 <meta name="theme-color" content="#07080d">
 <link rel="icon" type="image/png" sizes="64x64" href="../assets/icon-64.png">
 <link rel="apple-touch-icon" href="../assets/icon.png">
@@ -52,15 +52,15 @@
       <p class="eyebrow">GUIDE</p>
       <h1>激活教程：把 Shizako 叫醒</h1>
       <p class="lede">
-        这份教程配的全部是<b>真机截图</b>（vivo V2417A / Android 16）。四种激活方式按「你手上有什么」来选就行，
-        只有 Dhizuku 会改变系统状态（成为设备所有者），其余三种都只在本次开机内生效。
+        这份教程配的全部是<b>真机截图</b>（vivo V2417A / Android 16）。Root、无线调试和电脑 ADB 用于启动供普通
+        Shizuku-API 应用使用的主服务；Dhizuku 是独立的设备所有者模式，只服务于 Dhizuku-API 应用。
       </p>
       <ul class="guide-toc">
         <li><a href="#pick">先挑一种方式</a></li>
         <li><a href="#wireless">① 无线调试（推荐）</a></li>
         <li><a href="#adb">② 电脑 ADB</a></li>
         <li><a href="#root">③ Root</a></li>
-        <li><a href="#dhizuku">④ Dhizuku</a></li>
+        <li><a href="#dhizuku">可选：Dhizuku</a></li>
         <li><a href="#after">激活之后</a></li>
         <li><a href="#faq">遇到问题</a></li>
       </ul>
@@ -99,10 +99,10 @@
               <td>已经 Root 的设备，最省事</td>
             </tr>
             <tr>
-              <td><b>Dhizuku</b></td>
+              <td><b>Dhizuku（可选）</b></td>
               <td>电脑执行一次命令；激活前设备上不能有账户</td>
-              <td><b>不用</b>，特权与开机一起就位</td>
-              <td>想一劳永逸，也不想一直开着无线调试</td>
+              <td><b>不启动主服务</b>；仅向 Dhizuku-API 应用提供 DO 特权</td>
+              <td>需要 Dhizuku-API 特权，而不需要普通 Shizuku 主服务</td>
             </tr>
           </tbody>
         </table>
@@ -110,7 +110,7 @@
       <div class="note" style="margin-top:18px">
         <span class="icon" data-icon="lightbulb"></span>
         <span>还没装 App？先到 <a href="https://github.com/cr1437/Shizako/releases/latest">最新版本</a> 下载安装。
-        装好后打开，会看到「一站式激活」——四种方式都在那一个页面里。</span>
+        装好后打开，会看到「一站式激活」——三种主服务启动方式和可选的 Dhizuku 模式都在那里。</span>
       </div>
     </div>
   </section>
@@ -292,17 +292,17 @@
   <section class="section" id="dhizuku">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">④ 重启不失效</p>
+        <p class="eyebrow">可选 · 重启不失效</p>
         <h2>Dhizuku（设备所有者）</h2>
         <p>
-          把 Shizako 设为设备所有者（Device Owner），之后授权的应用可以随时借用特权，
-          不用 Root、也不用一直开着无线调试，<b>重启手机也不会失效</b>。
+          把 Shizako 设为设备所有者（Device Owner），之后使用 Dhizuku API 的应用可以随时借用 DO 特权，
+          不用 Root、也不用一直开着无线调试，<b>重启手机也不会失效</b>。这不是启动 Shizuku 兼容主服务的方式。
         </p>
       </div>
       <div class="steps">
         <div class="step" data-reveal>
-          <h3>服务先跑起来</h3>
-          <p>用上面任意一种方式让服务处于「运行中」——Dhizuku 激活需要在服务运行时发起。</p>
+          <h3>确认需要的是 Dhizuku-API 特权</h3>
+          <p>普通 Shizuku-API 应用仍要使用上面的主服务启动方式；Dhizuku 只适合明确使用 Dhizuku API 的应用。</p>
         </div>
         <div class="step" data-reveal>
           <h3>点「激活」，或按提示在电脑执行一次命令</h3>
@@ -360,8 +360,8 @@
         <details>
           <summary>重启手机后要重新激活吗？</summary>
           <p>
-            无线调试 / 电脑 ADB / Root 三种方式：<b>需要</b>（Root 可以在设置里打开「开机启动」免掉这一步）。
-            Dhizuku：<b>不需要</b>，设备所有者身份重启后依然有效。
+            无线调试 / 电脑 ADB / Root 三种方式启动的主服务：<b>重启后需要重新启动</b>（Root 可以在设置里打开「开机启动」）。
+            Dhizuku：设备所有者身份和 Dhizuku-API 访问会保留，但它不会让 Shizuku 兼容主服务继续运行。
           </p>
         </details>
         <details>

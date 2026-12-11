@@ -68,6 +68,8 @@ fun DhizukuAppsScreen(
     palette: HintPalette,
     listState: LazyListState,
     adminState: DhizukuAdminState,
+    externalOwnerLabel: String?,
+    transferSupported: Boolean,
     apps: List<DhizukuApp>,
     activating: Boolean,
     clearingDeviceOwner: Boolean,
@@ -117,13 +119,28 @@ fun DhizukuAppsScreen(
             item {
                 Box(modifier = Modifier.itemEntrance(1)) {
                     HintCard(palette = palette) {
+                        externalOwnerLabel?.let { ownerLabel ->
+                            Text(
+                                text = stringResource(
+                                    R.string.dhizuku_external_owner_note,
+                                    ownerLabel,
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.onCard,
+                            )
+                        }
                         HintPrimaryButton(
                             palette = palette,
                             text = stringResource(
-                                if (activating) R.string.activation_dhizuku_activating
+                                if (activating && externalOwnerLabel != null)
+                                    R.string.dhizuku_transfer_running
+                                else if (activating) R.string.activation_dhizuku_activating
+                                else if (externalOwnerLabel != null) R.string.dhizuku_transfer_action
                                 else R.string.activation_method_action_activate
                             ),
-                            enabled = !activating && !clearingDeviceAdmin,
+                            enabled = (externalOwnerLabel == null || transferSupported) &&
+                                !activating &&
+                                !clearingDeviceAdmin,
                             onClick = onActivate,
                         )
                         HintSecondaryButton(

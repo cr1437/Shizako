@@ -48,9 +48,9 @@
 | 免 Root 特权 | 通过 ADB / 无线调试获得近似 Root 的能力 —— 不拆机、不刷机、不心惊胆战 |
 | 通行证制度 | 每个应用第一次连接都要你亲自授权，随时反悔、随时收回 |
 | 官方生态直连 | 用官方 Shizuku-API 写的应用**一行代码不用改**就能连上她 |
-| Dhizuku 模式 | 一键把她扶上「设备所有者」，特权常驻、免 Root 免无线调试；不需要时应用内可「取消设备所有者」 |
+| Dhizuku 模式 | 可选的设备所有者模式，只供 Dhizuku-API 应用使用；特权常驻、免 Root 免无线调试，但不会启动 Shizuku 兼容主服务 |
 | 新手引导 | 首次启动逐步向导：语言 / 外观 / 启动方式，引导内**直接完成激活**；免责声明 10 秒强制阅读 |
-| 四种激活方式 | Root / 无线调试 / 电脑 ADB / Dhizuku，一页搞定；已配对可一键启动 |
+| 主服务与特权模式 | Root / 无线调试 / 电脑 ADB 启动主服务；Dhizuku（设备所有者）单独为 Dhizuku-API 应用提供持久特权 |
 | 特权存储代理 | 服务进程以 shell/root 身份提供受限文件接口，四层访问降级 + 路径白名单 + 全量审计；第三方应用需单独授权 |
 | 安装信任列表 + 批量队列 | 只有受信应用可静默直装；陌生调用方的普通 APK 交给系统安装器，XAPK / APKS 进入手动队列 |
 | EXEC_SHELL 自动化 | 带令牌与签名校验的广播入口，Tasker / MacroDroid 可执行特权命令并按包名收回结果 |
@@ -104,7 +104,7 @@
 | 无线调试 | Android 11+，开无线调试后扫码 / 配对即可 | 懒得插线的你 |
 | 电脑 ADB | 电脑跑一次应用内给出的 `adb` 命令，无版本限制 | 手边有电脑的你 |
 | Root | 已有 Root 环境直接唤醒 | 有 Root 的极致玩家 |
-| Dhizuku（设备所有者） | 电脑执行一次 `adb shell dpm set-device-owner com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver`（设备上不能有账户），之后免 Root、免无线调试；不需要时在应用内「Dhizuku 应用」页点「取消设备所有者」即可退回 | 一劳永逸党 |
+| Dhizuku（设备所有者，可选） | 电脑执行一次 `adb shell dpm set-device-owner com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver`（设备上不能有账户）。之后 Dhizuku-API 应用可免 Root、免无线调试借用 DO 特权；它不会启动普通 Shizuku-API 应用使用的主服务 | 需要 Dhizuku-API 特权的人 |
 
 图文并茂的完整教程在[官网激活指南](https://cr1437.github.io/Shizako/act/)；流程与上游 Shizuku 一致，也可参考[上游配置指南](https://shizuku.rikka.app/zh-hans/guide/setup/)，把 Shizuku 换成 Shizako 即可。
 
@@ -133,6 +133,7 @@ Shizako 通过 Shizuku API 与特权服务通信。用官方 `dev.rikka.shizuku:
 
 ### Dhizuku 兼容：她是自己的设备所有者
 
+- 这只提供 Dhizuku-API 的 Device Owner 通道；普通 Shizuku 兼容主服务仍要通过 Root、无线调试或电脑 ADB 启动
 - 被设为 Device Owner 后，Dhizuku-API 应用把 Shizako 当 Dhizuku 用，**不用改代码**
 - 特权转发全部发生在 Shizako 进程内，系统看到调用者是 Shizako 自己 —— 没给第三方开系统 binder 后门
 - 每个 Dhizuku-API 应用首次借用都会弹授权框，同意后记入本地白名单，可在「Dhizuku 授权的应用」页面收回
