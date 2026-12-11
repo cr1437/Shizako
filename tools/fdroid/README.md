@@ -28,7 +28,7 @@
 > ## 现状（截至 2026-12-12，zako4.03）
 >
 > - 应用侧与 recipe 已同步到 **zako4.03 / versionCode 403**，pin 的提交为
->   `31fe0a48f1073249df3f1778c53a9e44e544bf65`。
+>   `5e501b4763da61a2b1084f9072801043db814f20`。
 > - 本机已用官方源加临时代理完成 `-Pfdroid` release/R8 构建，
 >   `shizako-zako4.03-f-release.apk` 的包名、版本和正式证书校验通过。
 > - F-Droid 流水线仍需在 fdroiddata MR 侧触发并合并；GitHub Release
