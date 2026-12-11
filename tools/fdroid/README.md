@@ -27,10 +27,11 @@
 
 > ## 现状（截至 2026-12-12，zako4.03）
 >
-> - 应用侧与 recipe 已同步到 **zako4.03 / versionCode 403**，pin 的提交为
+> - 应用侧与仓库内 recipe 已更新到 **zako4.03 / versionCode 403**，pin 的提交为
 >   `5e501b4763da61a2b1084f9072801043db814f20`。
 > - 本机已用官方源加临时代理完成 `-Pfdroid` release/R8 构建，
 >   `shizako-zako4.03-f-release.apk` 的包名、版本和正式证书校验通过。
+> - 本机没有可用的 GitLab 凭据，**fdroiddata MR 尚未推送到 403**。
 > - F-Droid 流水线仍需在 fdroiddata MR 侧触发并合并；GitHub Release
 >   成功不代表 F-Droid 已发布。
 >
