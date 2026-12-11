@@ -12,6 +12,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
+import moe.shizuku.manager.app.AdaptiveTextHelper
 import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AppListEmptyBinding
 import moe.shizuku.manager.databinding.AppListItemBinding
@@ -31,4 +32,14 @@ class EmptyViewHolder(private val binding: AppListEmptyBinding) : BaseViewHolder
         val CREATOR = Creator<Any> { inflater: LayoutInflater, parent: ViewGroup? -> EmptyViewHolder(AppListEmptyBinding.inflate(inflater, parent, false)) }
     }
 
+    override fun onBind() {
+        itemView.post {
+            if (!itemView.isAttachedToWindow ||
+                !moe.shizuku.manager.app.ThemeHelper.isUsingGlass()
+            ) return@post
+            val sample = AdaptiveTextHelper.resolveBehind(itemView) ?: return@post
+            binding.emptyText.setTextColor(sample.colors.body)
+            binding.emptyIcon.setColorFilter(sample.colors.title)
+        }
+    }
 }

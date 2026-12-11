@@ -108,6 +108,8 @@ data class SettingsUiState(
     val autoDisableUsbDebugging: Boolean = false,
     /** 持久 TCP 模式（照搬 Shevery）：断网也能直连回来 */
     val tcpMode: Boolean = false,
+    /** persist.adb.tcp.port：重启后仍保留经典 ADB 端口 */
+    val persistAdbPort: Boolean = false,
     /** Dhizuku（Device Owner）模式总开关：默认开，关掉后不再对外提供 Dhizuku 特权 */
     val dhizukuMode: Boolean = true,
 )
@@ -142,6 +144,7 @@ fun SettingsScreen(
     onWatchdog: (Boolean) -> Unit,
     onKeepAlive: () -> Unit,
     onTcpMode: (Boolean) -> Unit,
+    onPersistAdbPort: (Boolean) -> Unit = {},
     onAutoUpdate: (Boolean) -> Unit,
     onDhizukuMode: (Boolean) -> Unit,
     onApiLogEnabled: (Boolean) -> Unit,
@@ -318,7 +321,8 @@ fun SettingsScreen(
 
             SettingsPage.STARTUP -> StartupPage(
                 state, palette, pageListState, pageCollapsedChange, go,
-                onStartOnBoot, onWatchdog, onKeepAlive, onTcpMode, onAutoUpdate, onAutoDisableUsbDebugging,
+                onStartOnBoot, onWatchdog, onKeepAlive, onTcpMode, onPersistAdbPort,
+                onAutoUpdate, onAutoDisableUsbDebugging,
                 onDhizukuMode,
             )
 
@@ -922,6 +926,7 @@ private fun StartupPage(
     onWatchdog: (Boolean) -> Unit,
     onKeepAlive: () -> Unit,
     onTcpMode: (Boolean) -> Unit,
+    onPersistAdbPort: (Boolean) -> Unit,
     onAutoUpdate: (Boolean) -> Unit,
     onAutoDisableUsbDebugging: (Boolean) -> Unit,
     onDhizukuMode: (Boolean) -> Unit,
@@ -958,6 +963,13 @@ private fun StartupPage(
             summary = stringResource(R.string.settings_tcp_mode_summary),
             checked = state.tcpMode,
             onChange = onTcpMode,
+        )
+        SettingSwitchRow(
+            palette = palette,
+            title = stringResource(R.string.settings_persist_adb_port),
+            summary = stringResource(R.string.settings_persist_adb_port_summary),
+            checked = state.persistAdbPort,
+            onChange = onPersistAdbPort,
         )
         // Dhizuku（Device Owner）模式总开关：关掉后不再对外提供特权。
         // 文案里必须点明「不会撤销设备所有者」——那是 adb 才干得掉的事，App 撤不掉自己。

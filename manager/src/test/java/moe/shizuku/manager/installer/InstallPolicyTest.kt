@@ -74,6 +74,43 @@ class InstallPolicyTest {
     }
 
     @Test
+    fun `untrusted apk is routed to system installer`() {
+        val decision = InstallPolicy.decide(app(), null, "sig-a")
+        assertEquals(
+            InstallPolicy.EntryRoute.SYSTEM_INSTALLER,
+            InstallPolicy.route(decision, PackageFormat.APK, batchSize = 1),
+        )
+    }
+
+    @Test
+    fun `untrusted split package opens manual queue`() {
+        val decision = InstallPolicy.decide(app(), null, "sig-a")
+        assertEquals(
+            InstallPolicy.EntryRoute.MANUAL_QUEUE,
+            InstallPolicy.route(decision, PackageFormat.XAPK, batchSize = 1),
+        )
+        assertEquals(
+            InstallPolicy.EntryRoute.MANUAL_QUEUE,
+            InstallPolicy.route(decision, PackageFormat.APKS, batchSize = 1),
+        )
+    }
+
+    @Test
+    fun `trusted and unknown callers never use fallback routes`() {
+        val trustedDecision = InstallPolicy.decide(app(), trusted(), "sig-a")
+        assertEquals(
+            InstallPolicy.EntryRoute.PRIVILEGED,
+            InstallPolicy.route(trustedDecision, PackageFormat.APKS, batchSize = 1),
+        )
+
+        val unknownDecision = InstallPolicy.decide(null, null, null)
+        assertEquals(
+            InstallPolicy.EntryRoute.DENY,
+            InstallPolicy.route(unknownDecision, PackageFormat.APK, batchSize = 1),
+        )
+    }
+
+    @Test
     fun `trusted app with matching uid and signature is allowed`() {
         val decision = InstallPolicy.decide(app(), trusted(), "sig-a")
         assertTrue(decision.allow)

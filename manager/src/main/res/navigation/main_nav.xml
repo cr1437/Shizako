@@ -69,6 +69,10 @@
             android:defaultValue="true"
             app:argType="boolean" />
         <argument
+            android:name="moe.shizuku.manager.extra.IS_SYSTEM"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <argument
             android:name="moe.shizuku.manager.extra.HOST"
             android:defaultValue="@null"
             app:argType="string"

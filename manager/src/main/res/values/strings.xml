@@ -448,6 +448,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="activation_adb_steps">1. Enable USB debugging in Developer options and connect the computer\n2. Copy the command below and run it in a terminal (adb)\n3. The service starts immediately; no root needed</string>
     <string name="activation_adb_action_copy">Copy command</string>
     <string name="activation_adb_action_send">Send to…</string>
+    <string name="activation_adb_tcp_mode_note">This command follows Persistent TCP Mode. When the mode is on, ADB restarts on local port 5555 before Shizako starts, so disconnecting USB does not strand the service on ROMs that restart adbd. Turn the mode off in settings to use a USB-only command.</string>
     <string name="activation_dhizuku_desc_detail">Make Shizako the Device Owner. Authorized apps can then use her privileges at any time — no root, and no need to keep wireless debugging on. Activation survives reboots.</string>
     <string name="activation_dhizuku_steps">With the service running: tap Activate below and it is done in one tap.\nWithout the service: view the command and run it once from a computer.</string>
     <string name="activation_dhizuku_warning">Note: all accounts on the device must be removed before activation, otherwise the command fails. Some features (e.g. Find Device) may be affected afterwards.</string>
@@ -463,8 +464,8 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <!-- Wireless debugging floating pair window (replaces notification input) -->
 
     <string name="settings_translation_summary">Help us translate %s into your language</string>
-    <string name="settings_start_on_boot">Start on boot (root)</string>
-    <string name="settings_start_on_boot_summary">For rooted devices, Shizako is able to start automatically on boot</string>
+    <string name="settings_start_on_boot">Start on boot</string>
+    <string name="settings_start_on_boot_summary">Run one start attempt after boot, then stop. This is independent of the watchdog and works with supported root or ADB start methods.</string>
     <string name="settings_use_system_color">Use system theme color</string>
     <string name="settings_high_refresh_rate">High refresh rate</string>
     <string name="settings_high_refresh_rate_summary">Run animations at the display\'s highest refresh rate; disable to follow the system default (saves power)</string>
@@ -790,7 +791,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
 
     <!-- 持久 TCP 模式（照搬 Shevery） -->
     <string name="settings_tcp_mode">Persistent TCP Mode</string>
-    <string name="settings_tcp_mode_summary">Bind ADB to local TCP port 5555 so Shizako can reconnect directly — even offline or after Wireless Debugging is turned off — until reboot.</string>
+    <string name="settings_tcp_mode_summary">Bind ADB to local TCP port 5555 so Shizako can reconnect offline, after Wireless Debugging is turned off, or after unplugging USB when adbd stays enabled, until ADB restarts.</string>
     <!-- Dhizuku（Device Owner）模式总开关；文案须点明「不撤销设备所有者」 -->
     <string name="settings_dhizuku_mode">Dhizuku mode</string>
     <string name="settings_dhizuku_mode_summary">Let apps borrow Shizako\'s Device Owner privileges. Turning it off stops lending them immediately — it does not revoke Shizako\'s Device Owner status (that needs a dpm command over ADB).</string>
@@ -873,4 +874,31 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="automation_notify_channel_desc">Shown while an automation command is running</string>
     <string name="automation_notify_title">Running automation command</string>
     <string name="automation_notify_text">A whitelisted shell command is running</string>
+
+    <!-- Issue #25: independent boot start, persistent ADB port and Samsung system UID -->
+    <string name="boot_start_notification_channel">One-shot boot start</string>
+    <string name="boot_start_notification_title">Starting Shizako after boot</string>
+    <string name="boot_start_notification_text">Waiting briefly for Wi-Fi or a saved ADB port, then this notification disappears.</string>
+    <string name="settings_persist_adb_port">Keep the ADB port after reboot</string>
+    <string name="settings_persist_adb_port_summary">Writes adbd’s persistent TCP port so an ADB start can reconnect without Wi-Fi after a reboot. Usually requires root or the Samsung system UID.</string>
+    <string name="settings_persist_adb_port_ok">The ADB port will stay available after reboot.</string>
+    <string name="settings_persist_adb_port_cleared">The persistent ADB port was removed.</string>
+    <string name="settings_persist_adb_port_refused">Android refused the persistent port. Start Shizako as root or the Samsung system user and try again.</string>
+    <string name="settings_persist_adb_port_unavailable">Start Shizako first; this setting is applied through the running server.</string>
+    <string name="settings_persist_adb_port_unknown">The write result could not be confirmed. Check the server log before relying on it after reboot.</string>
+    <string name="activation_method_system">Samsung system UID</string>
+    <string name="activation_tag_samsung">Samsung</string>
+    <string name="activation_system_desc_detail">On supported Samsung devices, start Shizako as system UID 1000 through the firmware’s FOTA agent.</string>
+    <string name="activation_system_steps">1. Tap Start below\n2. Keep Shizako open while the FOTA agent launches\n3. Wait until the service reports system UID in the status card</string>
+    <string name="activation_system_unavailable">This device no longer exposes a compatible Samsung FOTA agent.</string>
+    <string name="activation_status_running_system">Running as system</string>
+    <string name="start_failed_system_no_agent">Samsung’s FOTA agent is missing, not running as system UID, or has no usable Main activity. The system-UID start cannot proceed.</string>
+    <string name="start_failed_system_timeout">The Samsung system-UID start did not produce a service. Keep Shizako open, or switch to Wireless debugging and try again.</string>
+    <string name="accessibility_pairing_service_description">Reads the six-digit code from Android Settings’ wireless-debugging pairing dialog so the code does not have to be typed. The service only sees the known Settings packages, pairs once, and turns itself off.</string>
+    <string name="adb_pairing_auto_enable">Pair without typing</string>
+    <string name="adb_pairing_auto_open_settings">Open Wireless debugging</string>
+    <string name="adb_pairing_auto_ready">Automatic pairing is ready and only reads the system Settings pairing dialog.</string>
+    <string name="adb_pairing_auto_unavailable">Turn on the scoped pairing accessibility service once, or continue with the notification code input.</string>
+    <string name="adb_pairing_auto_enable_hint">Enable Shizako’s pairing service, then return here.</string>
+    <string name="adb_pairing_auto_failed">Automatic pairing failed. Reopen the system pairing dialog and try again.</string>
 </resources>

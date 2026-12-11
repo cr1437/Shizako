@@ -18,6 +18,7 @@ import moe.shizuku.manager.databinding.AboutDialogBinding
 import moe.shizuku.manager.databinding.FragmentHomeBinding
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.management.appsViewModel
+import moe.shizuku.manager.model.ServerIdentity
 import moe.shizuku.manager.utils.AppIconCache
 import rikka.core.ktx.unsafeLazy
 import rikka.lifecycle.Status
@@ -69,8 +70,11 @@ class HomeFragment : Fragment() {
                 val status = homeModel.serviceStatus.value?.data ?: return@observe
                 adapter.updateData()
                 ShizukuSettings.setLastLaunchMode(
-                    if (status.uid == 0) ShizukuSettings.LaunchMethod.ROOT
-                    else ShizukuSettings.LaunchMethod.ADB
+                    when (ServerIdentity.fromUid(status.uid)) {
+                        ServerIdentity.ROOT -> ShizukuSettings.LaunchMethod.ROOT
+                        ServerIdentity.SYSTEM -> ShizukuSettings.LaunchMethod.SYSTEM
+                        ServerIdentity.ADB -> ShizukuSettings.LaunchMethod.ADB
+                    }
                 )
             }
         }

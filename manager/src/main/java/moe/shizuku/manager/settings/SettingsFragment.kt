@@ -1,6 +1,5 @@
 package moe.shizuku.manager.settings
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
@@ -29,7 +28,6 @@ import moe.shizuku.manager.activation.ActivationRunner
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.ShizukuSettings.AUTO_UPDATE
-import moe.shizuku.manager.ShizukuSettings.KEEP_START_ON_BOOT
 import moe.shizuku.manager.ShizukuSettings.WATCHDOG_ENABLED
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.app.AppActivity
@@ -39,7 +37,6 @@ import moe.shizuku.manager.app.ThemeHelper.KEY_USE_SYSTEM_COLOR
 import moe.shizuku.manager.ktx.isComponentEnabled
 import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
-import moe.shizuku.manager.receiver.BootCompleteReceiver
 import moe.shizuku.manager.ui.glass.GlassWindow
 import moe.shizuku.manager.ui.hint.resolveHintPalette
 import moe.shizuku.manager.ui.theme.setShizakoContent
@@ -98,6 +95,7 @@ class SettingsFragment : Fragment() {
 
     /** Compose 只读状态：Fragment 单向下发 */
     private var uiState by mutableStateOf(SettingsUiState())
+    private var persistAdbPortBusy = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -132,6 +130,7 @@ class SettingsFragment : Fragment() {
                     onWatchdog = ::setWatchdog,
                     onKeepAlive = ::onKeepAliveClick,
                     onTcpMode = ::setTcpMode,
+                    onPersistAdbPort = ::setPersistAdbPort,
                     onDhizukuMode = ::setDhizukuMode,
                     onAutoUpdate = ::setAutoUpdate,
                     onApiLogEnabled = ::setApiLogEnabled,
@@ -356,14 +355,13 @@ class SettingsFragment : Fragment() {
 
     private fun refreshState() {
         val context = requireContext()
-        val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
         uiState = SettingsUiState(
             uiStyle = ThemeHelper.getUiStyle(),
             nightMode = ShizukuSettings.getNightMode(),
             blackNight = ThemeHelper.isBlackNightTheme(context),
             useSystemColor = ThemeHelper.isUsingSystemColor(),
             highRefresh = ShizukuSettings.isHighRefreshRateEnabled(),
-            startOnBoot = context.packageManager.isComponentEnabled(componentName),
+            startOnBoot = ShizukuSettings.isStartOnBootEnabled(),
             watchdog = ShizukuSettings.isWatchdogEnabled(),
             keepAliveWhitelisted = (context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager)
                 ?.isIgnoringBatteryOptimizations(context.packageName) == true,
@@ -381,6 +379,7 @@ class SettingsFragment : Fragment() {
             autoDisableUsbDebugging = ShizukuSettings.getAutoDisableUsbDebugging(),
             dhizukuMode = ShizukuSettings.isDhizukuEnabled(),
             tcpMode = ShizukuSettings.isTcpMode(),
+            persistAdbPort = ShizukuSettings.isPersistAdbPortEnabled(),
             hasCustomBackground = BackgroundHelper.isEnabled(context),
             hasBackgroundOriginal = BackgroundHelper.hasOriginal(context),
             bgBlur = BackgroundHelper.blur(context).toFloat(),
@@ -471,8 +470,8 @@ class SettingsFragment : Fragment() {
 
     private fun setStartOnBoot(enabled: Boolean) {
         val context = requireContext()
-        val componentName = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
-        context.packageManager.setComponentEnabled(componentName, enabled)
+        ShizukuSettings.setStartOnBootEnabled(enabled)
+        ShizukuSettings.updateBootReceiver(context)
         refreshState()
     }
 
@@ -533,6 +532,37 @@ class SettingsFragment : Fragment() {
     private fun setTcpMode(enabled: Boolean) {
         ShizukuSettings.setTcpMode(enabled)
         uiState = uiState.copy(tcpMode = enabled)
+    }
+
+    private fun setPersistAdbPort(enabled: Boolean) {
+        if (persistAdbPortBusy) return
+        persistAdbPortBusy = true
+        val context = requireContext()
+        Thread {
+            val outcome = moe.shizuku.manager.adb.AdbPortPersistence.setEnabled(context, enabled)
+            val host = activity
+            if (host == null) {
+                persistAdbPortBusy = false
+                return@Thread
+            }
+            host.runOnUiThread {
+                persistAdbPortBusy = false
+                if (!isAdded) return@runOnUiThread
+                val message = when (outcome) {
+                    moe.shizuku.manager.adb.AdbPortPersistence.Outcome.APPLIED ->
+                        if (enabled) R.string.settings_persist_adb_port_ok
+                        else R.string.settings_persist_adb_port_cleared
+                    moe.shizuku.manager.adb.AdbPortPersistence.Outcome.REFUSED ->
+                        R.string.settings_persist_adb_port_refused
+                    moe.shizuku.manager.adb.AdbPortPersistence.Outcome.UNAVAILABLE ->
+                        R.string.settings_persist_adb_port_unavailable
+                    moe.shizuku.manager.adb.AdbPortPersistence.Outcome.UNKNOWN ->
+                        R.string.settings_persist_adb_port_unknown
+                }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                refreshState()
+            }
+        }.start()
     }
 
     private fun setAutoUpdate(enabled: Boolean) {

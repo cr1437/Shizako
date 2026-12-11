@@ -60,6 +60,16 @@ object AdaptiveTextHelper {
         }
     }
 
+    /**
+     * 某个 View 后方背景的采样结果。
+     *
+     * [luminance] 供玻璃轨道、描边等非文字元素选深浅；[colors] 是同一块区域对应的文字色。
+     */
+    data class RegionSample(
+        val luminance: Float,
+        val colors: TextColors,
+    )
+
     private const val CACHE_MAX = 64
 
     /** 区域亮度缓存：key = 底图版本 + 区域 + 阈值 */
@@ -219,19 +229,29 @@ object AdaptiveTextHelper {
      * @param body 副标题 TextView（可为 null）
      * @return 真正生效的 [TextColors]，null 表示没有背景图、没动颜色
      */
+    fun resolveBehind(
+        view: View,
+        threshold: Float = DEFAULT_LUMINANCE_THRESHOLD,
+    ): RegionSample? {
+        val context = view.context.applicationContext
+        val bitmap = BackgroundHelper.cachedBitmap(context) ?: return null
+        val window = windowSize(view) ?: return null
+        val region = regionBehind(view, bitmap, window)
+        val cacheKey = "${BackgroundHelper.imageVersion(context)}:${bitmap.width}x${bitmap.height}"
+        val luminance = averageLuminance(bitmap, region, cacheKey)
+        return RegionSample(
+            luminance = luminance,
+            colors = fromLuminance(luminance, threshold),
+        )
+    }
+
     fun applyToCard(
         card: View,
         title: TextView,
         body: TextView? = null,
         threshold: Float = DEFAULT_LUMINANCE_THRESHOLD,
     ): TextColors? {
-        val context = card.context.applicationContext
-        val bitmap = BackgroundHelper.cachedBitmap(context) ?: return null
-        val window = windowSize(card) ?: return null
-        val region = regionBehind(card, bitmap, window)
-        val cacheKey = "${BackgroundHelper.imageVersion(context)}:${bitmap.width}x${bitmap.height}"
-
-        val colors = resolve(bitmap, region, threshold, cacheKey)
+        val colors = resolveBehind(card, threshold)?.colors ?: return null
         apply(title, body, colors)
         return colors
     }

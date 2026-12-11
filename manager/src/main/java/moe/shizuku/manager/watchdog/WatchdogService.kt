@@ -14,15 +14,10 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
-import moe.shizuku.manager.adb.AdbStarter
 import moe.shizuku.manager.starter.ServiceStartHelper
-import moe.shizuku.manager.utils.EnvironmentUtils
 import rikka.shizuku.Shizuku
 
 /**
@@ -442,22 +437,8 @@ class WatchdogService : Service() {
                 true
             }
             ShizukuSettings.LaunchMethod.ADB -> {
-                if (ShizukuSettings.isTcpMode() && EnvironmentUtils.isAdbPortLive(AdbStarter.TCP_MODE_PORT)) {
-                    // TCP 模式：本机 5555 还活着，直接连回来（不用网络、不用无线调试）——照搬 Shevery
-                    CoroutineScope(Dispatchers.IO).launch {
-                        runCatching {
-                            AdbStarter.start("127.0.0.1", AdbStarter.TCP_MODE_PORT, applicationContext)
-                        }
-                    }
-                    true
-                } else if (ServiceStartHelper.canAdbAutoStart(this)) {
-                    ServiceStartHelper.startAdb(this)
-                    true
-                } else {
-                    // 无从下手：不能自动开无线调试，5555 也不通。交给调用方停表并如实告知。
-                    Log.w(TAG, "Cannot restart: last launch mode is ADB but neither TCP 5555 nor auto wireless-debugging is available")
-                    false
-                }
+                ServiceStartHelper.startAdb(this)
+                true
             }
             else -> false
         }

@@ -60,11 +60,7 @@ class ServiceTile : TileService() {
                 ServiceStartHelper.startRoot { updateTile() }
             }
             ShizukuSettings.LaunchMethod.ADB -> {
-                if (ServiceStartHelper.canAdbAutoStart(this)) {
-                    ServiceStartHelper.startAdb(this) { updateTile() }
-                } else {
-                    openMainActivity()
-                }
+                ServiceStartHelper.startAdb(this) { updateTile() }
             }
             else -> openMainActivity()
         }

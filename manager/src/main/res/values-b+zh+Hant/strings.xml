@@ -106,8 +106,8 @@
     <string name="dialog_adb_pairing_mdns_timeout">未搜尋到配對服務。mDNS 群播很可能被系統、VPN 或防火牆攔截——GrapheneOS 開啟 VPN 時以及部分華為 / 鴻蒙機型都會如此。請手動填寫配對通訊埠，通訊埠編號請見裝置「無線偵錯」頁面。</string>
     <string name="development_settings">開發人員選項</string>
     <string name="home_root_description_sui">如果您正在使用 Magisk，可以嘗試 %1$s。對於 Root 使用者，它將最終取代 Shizako。注意，已有的應用程式需要一點點修改來使用 %2$s。</string>
-    <string name="settings_start_on_boot_summary">對於已 Root 裝置，Shizako 可以在開機時自動啟動</string>
-    <string name="settings_start_on_boot">在開機時啟動 (Root)</string>
+    <string name="settings_start_on_boot_summary">開機後只嘗試啟動一次，隨後結束，不會常駐；與看門狗獨立，適用於支援的 Root 或 ADB 啟動方式。</string>
+    <string name="settings_start_on_boot">開機啟動</string>
     <string name="grant_dialog_button_allow_always">一律允許</string>
     <string name="grant_dialog_button_deny">拒絕</string>
     <string name="permission_warning_template">要允許「%1$s」%2$s 嗎？</string>
@@ -216,6 +216,7 @@
     <string name="activation_adb_steps">1. 在開發人員選項中開啟 USB 偵錯並連接電腦\n2. 複製下面的指令，在電腦終端機（adb）裡執行\n3. 服務立即啟動，無需 Root</string>
     <string name="activation_adb_action_copy">複製指令</string>
     <string name="activation_adb_action_send">傳送到…</string>
+    <string name="activation_adb_tcp_mode_note">此指令遵循「持久 TCP 模式」。開啟時，會在啟動 Shizako 前把 ADB 切到本機 5555；這樣在會於拔線時重新啟動 adbd 的系統上，斷開 USB 後服務仍能被重新連上。若只想使用 USB，請在設定中關閉該模式。</string>
     <string name="activation_dhizuku_desc_detail">讓 Shizako醬 成為裝置擁有者。之後授權的應用程式隨時可以借用她的特權——不用 Root，也不用一直開著無線偵錯，重新開機也不會失效。</string>
     <string name="activation_dhizuku_steps">服務執行中：輕觸下方「啟用」，一鍵完成。\n服務未執行：輕觸「檢視指令」，在電腦上執行一次即可。</string>
     <string name="activation_dhizuku_warning">注意：啟用前需要移除裝置上的所有帳號，否則指令會失敗；啟用後「尋找裝置」等部分功能可能受影響。</string>
@@ -736,4 +737,33 @@
     <string name="automation_notify_channel_desc">執行自動化命令時顯示</string>
     <string name="automation_notify_title">正在執行自動化命令</string>
     <string name="automation_notify_text">正在背景執行白名單命令</string>
+
+    <!-- Issue #25：獨立開機啟動、持久 ADB 埠與三星 system UID -->
+    <string name="boot_start_notification_channel">一次性開機啟動</string>
+    <string name="boot_start_notification_title">正在開機啟動 Shizako</string>
+    <string name="boot_start_notification_text">短暫等待 Wi-Fi 或已儲存的 ADB 埠；嘗試結束後此通知會自動消失。</string>
+    <string name="settings_tcp_mode">持久 TCP 模式</string>
+    <string name="settings_tcp_mode_summary">把 ADB 綁回本機 TCP 5555：斷網、無線偵錯被關掉，或拔掉 USB 後只要 adbd 仍在執行，也能直接連回來，直到 ADB 重新啟動</string>
+    <string name="settings_persist_adb_port">重新啟動後保留 ADB 埠</string>
+    <string name="settings_persist_adb_port_summary">寫入 adbd 的持久 TCP 埠，使 ADB 啟動在重新啟動後無 Wi-Fi 也能重新連線。通常需要 Root 或三星 system UID。</string>
+    <string name="settings_persist_adb_port_ok">ADB 埠將在重新啟動後繼續可用。</string>
+    <string name="settings_persist_adb_port_cleared">已移除持久 ADB 埠。</string>
+    <string name="settings_persist_adb_port_refused">Android 拒絕了持久埠設定。請以 Root 或三星 system 使用者啟動 Shizako 後重試。</string>
+    <string name="settings_persist_adb_port_unavailable">請先啟動 Shizako；此設定需要透過正在執行的服務寫入。</string>
+    <string name="settings_persist_adb_port_unknown">無法確認寫入結果。依賴它於重新啟動後恢復前，請先檢查服務記錄。</string>
+    <string name="activation_method_system">三星 system UID</string>
+    <string name="activation_tag_samsung">三星</string>
+    <string name="activation_system_desc_detail">在受支援的三星裝置上，透過韌體內建的 FOTA agent 以 system UID 1000 啟動 Shizako。</string>
+    <string name="activation_system_steps">1. 點下方「啟動」\n2. FOTA agent 啟動期間請保持 Shizako 在前台\n3. 等待狀態卡顯示服務正以 system UID 執行</string>
+    <string name="activation_system_unavailable">此裝置沒有可用的相容三星 FOTA agent。</string>
+    <string name="activation_status_running_system">正以 system 身分執行</string>
+    <string name="start_failed_system_no_agent">找不到三星 FOTA agent、其身分不是 system UID，或缺少可用的 Main Activity，因此無法執行 system UID 啟動。</string>
+    <string name="start_failed_system_timeout">三星 system UID 啟動沒有產生服務。請保持 Shizako 在前台，或改用無線偵錯重試。</string>
+    <string name="accessibility_pairing_service_description">從 Android 設定的無線偵錯配對視窗讀取六位配對碼，免去手動輸入。服務只讀取已知的設定應用，完成一次配對後自動關閉。</string>
+    <string name="adb_pairing_auto_enable">免輸配對碼</string>
+    <string name="adb_pairing_auto_open_settings">開啟無線偵錯</string>
+    <string name="adb_pairing_auto_ready">自動配對已就緒，只會讀取系統設定中的配對視窗。</string>
+    <string name="adb_pairing_auto_unavailable">請先開啟受限範圍的無障礙配對服務，或繼續使用通知列輸入配對碼。</string>
+    <string name="adb_pairing_auto_enable_hint">請開啟 Shizako 的配對服務，然後返回此頁面。</string>
+    <string name="adb_pairing_auto_failed">自動配對失敗。請重新開啟系統配對視窗後再試。</string>
 </resources>

@@ -248,14 +248,22 @@
 - 触发：在已运行模拟器和 Gradle 的环境中下载大镜像。
 - 处理：先关模拟器和 Gradle；用腾讯 AndroidSDK 镜像并按 XML SHA-1 校验；
   镜像相对 URL 失败时可启动本地静态 HTTP 镜像。
+- SDK Manager 即使已连上本地代理，也可能建立 TLS 连接后长期生成 0 字节临时文件。
+  此时不要重复等它：从对应 `sys-img*.xml` 读取 `complete/location`、`size`、`checksum`，
+  用 `curl -x <proxy> -C -` 下载到 `.temp/PackageOperationNN/<archive>`，校验后重新运行
+  SDK Manager，它会复用完整归档并完成安装。`src/android-36` 的 Google APIs x86_64
+  归档可用这种方式稳定安装。
 - 验证：本机尝试获取 API 34+ 镜像时曾卡住并导致宿主崩溃。
-- 遗留：镜像压缩包约 2.4 GB，下载期间应保持模拟器关闭。
+- 遗留：镜像压缩包通常 1.5–2.5 GB，下载期间应保持模拟器关闭。
 
 ### API 37.2 的 16 KB 页镜像可能触发 SurfaceFlinger 崩溃
 
 - 触发：启动 `system-images;android-37.2;google_apis_ps16k;x86_64`。
 - 根因：当前 emulator 的 gfxstream 广播 `ReadColorBufferDMA`，但镜像的
   `mapper.ranchu` 会因颜色缓冲读回断言 `hasReadColorBufferDma` 失败。
+- 同一镜像还可能让 `android.hardware.uwb-service` 因缺少 `/dev/uwb0` 反复 SIGABRT，
+  表现为 `package` Binder 间歇消失、安装报 `Can't find service: package`。这不是 APK
+  或 manifest 错误；先等待 `service check package` 稳定，仍反复消失时改用已验证旧 AVD。
 - 处理：使用 `-gpu swiftshader_indirect -feature -Vulkan -screen multi-touch`，
   并在系统启动后执行 `pm disable-user --user 0 com.android.systemui`；E 盘 AVD
   `ShizakoAPI37` 的启动入口是 `E:\build-env\android-avd\Launch-ShizakoAPI37.cmd`。

@@ -130,7 +130,7 @@ def check_managed_docs(texts: dict[Path, str], errors: list[str]) -> None:
         "Gradle 模块",
         "Binder 分发与授权",
         "Dhizuku / Device Owner",
-        "IStorageProxy 与备份",
+        "IStorageProxy",
         "Android 虚拟机",
     )
     for domain in expected_domains:

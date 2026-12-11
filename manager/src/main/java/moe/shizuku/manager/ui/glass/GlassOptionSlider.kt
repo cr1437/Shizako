@@ -1,5 +1,6 @@
 package moe.shizuku.manager.ui.glass
 
+import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -39,6 +40,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlin.math.roundToInt
 
 /**
@@ -66,6 +72,18 @@ fun GlassOptionSlider(
     val count = options.size
     val density = LocalDensity.current.density
     val insetPx = 3f * density
+    val trackShape = remember { RoundedCornerShape(percent = 50) }
+    val blurSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val hazeState = rememberHazeState(blurEnabled = blurSupported)
+    val hazeStyle = remember(trackColor) {
+        HazeStyle(
+            backgroundColor = Color.Transparent,
+            tint = HazeTint(trackColor),
+            blurRadius = 10.dp,
+            noiseFactor = 0.06f,
+            fallbackTint = HazeTint(trackColor),
+        )
+    }
 
     var widthPx by remember { mutableIntStateOf(0) }
     val position = remember { Animatable(selectedIndex.toFloat()) }
@@ -101,9 +119,7 @@ fun GlassOptionSlider(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(percent = 50))
-            .background(trackColor)
-            .border(0.6.dp, edgeColor, RoundedCornerShape(percent = 50))
+            .clip(trackShape)
             .onSizeChanged { widthPx = it.width }
             .pointerInput(count, widthPx) {
                 detectHorizontalDragGestures(
@@ -126,6 +142,28 @@ fun GlassOptionSlider(
                 )
             },
     ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .hazeSource(hazeState)
+                .background(trackColor),
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .hazeEffect(
+                    state = hazeState,
+                    style = hazeStyle,
+                ) {
+                    blurEnabled = blurSupported
+                },
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .border(0.6.dp, edgeColor, trackShape),
+        )
+
         // 会滑动的玻璃滑块（绝对定位：左内边距 + 索引 × 段宽）
         Box(
             modifier = Modifier

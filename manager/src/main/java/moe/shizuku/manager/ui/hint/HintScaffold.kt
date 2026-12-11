@@ -775,9 +775,9 @@ fun HintPrimaryButton(
     // 投影 / 缩放走上面的 updateTransition：三个属性都在同一状态下起止
     val container by androidx.compose.animation.animateColorAsState(
         targetValue = when (visual) {
-            VISUAL_DISABLED -> palette.accent.copy(alpha = 0.35f)
-            VISUAL_PRESSED -> palette.accent.copy(alpha = 0.82f)
-            else -> palette.accent
+            VISUAL_DISABLED -> palette.glassFillTop.copy(alpha = 0.06f)
+            VISUAL_PRESSED -> palette.accent.copy(alpha = 0.20f)
+            else -> palette.glassFillTop
         },
         label = "container",
     )
@@ -785,8 +785,8 @@ fun HintPrimaryButton(
     val elevation by transition.animateDp(label = "elevation") { s ->
         when (s) {
             VISUAL_DISABLED -> 0.dp
-            VISUAL_PRESSED -> 4.dp
-            else -> 14.dp
+            VISUAL_PRESSED -> 3.dp
+            else -> 6.dp
         }
     }
     val scale by transition.animateFloat(label = "scale") { s ->
@@ -806,7 +806,7 @@ fun HintPrimaryButton(
             .drawBehind {
                 drawRoundRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.35f), Color.Transparent),
+                        colors = listOf(palette.glassEdge, Color.Transparent),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height),
                     ),
@@ -816,7 +816,7 @@ fun HintPrimaryButton(
             }
             .clickable(
                 interactionSource = interaction,
-                indication = androidx.compose.material3.ripple(color = palette.onAccent),
+                indication = androidx.compose.material3.ripple(color = palette.accent),
                 enabled = enabled,
                 onClick = onClick,
             ),
@@ -826,8 +826,8 @@ fun HintPrimaryButton(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Medium,
-            // 自适应：压在强调色胶囊上，对比不够就换黑/白
-            color = ensureReadable(palette.onAccent, container),
+            // 透明玻璃按钮不再依赖实心强调色底，文字跟随自适应调色板。
+            color = if (enabled) palette.onCard else palette.variant.copy(alpha = 0.38f),
             // 玻璃胶囊没有 M3 Button 那套默认内边距，自己补上，
             // 否则 wrap_content 时按钮只有一个字那么大
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
@@ -935,13 +935,9 @@ fun HintSecondaryButton(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            // 【修改】文字色按底自适应：启用态优先浅灰 #E0E0E0（深色底上清晰），
-            // 禁用态整体压到 38% —— 一眼分清能不能点。
+            // 透明玻璃次按钮同样使用调色板的高对比文字色。
             color = if (enabled) {
-                readableTextOn(
-                    background = androidx.compose.ui.graphics.lerp(palette.card, container, 1f),
-                    preferred = ButtonTokens.TextSoftLight,
-                )
+                palette.onCard
             } else {
                 palette.onCard.copy(alpha = ButtonTokens.DISABLED_CONTENT_ALPHA)
             },

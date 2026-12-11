@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -49,17 +48,18 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -164,6 +164,16 @@ fun LiquidGlassNavBar(
     val effectiveBlur = blurRadius.coerceIn(0.dp, LiquidGlassNavDefaults.MaxBlurRadius)
     val glass = rememberGlassColors(accent = accent, blurSupported = blurSupported)
     val capsule = remember { RoundedCornerShape(percent = 50) }
+    val hazeState = rememberHazeState(blurEnabled = useBlur)
+    val hazeStyle = remember(effectiveBlur, glass.baseTop) {
+        HazeStyle(
+            backgroundColor = Color.Transparent,
+            tint = HazeTint(glass.baseTop),
+            blurRadius = effectiveBlur,
+            noiseFactor = 0.08f,
+            fallbackTint = HazeTint(glass.baseTop),
+        )
+    }
     val springSpec = remember {
         spring<Float>(
             dampingRatio = LiquidGlassNavDefaults.SpringDampingRatio,
@@ -190,9 +200,6 @@ fun LiquidGlassNavBar(
     LaunchedEffect(animationTarget, lastIndex) {
         if (!dragging) slide.animateTo(animationTarget.coerceIn(0, lastIndex).toFloat(), springSpec)
     }
-
-    var barTopLeft by remember { mutableStateOf(Offset.Zero) }
-    val containerSize = LocalWindowInfo.current.containerSize
 
     BoxWithConstraints(
         modifier = modifier
@@ -252,7 +259,6 @@ fun LiquidGlassNavBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(barHeight)
-                .onGloballyPositioned { barTopLeft = it.positionInRoot() }
                 .pointerInput(count, tabWidthPx, lastIndex) {
                     detectHorizontalDragGestures(
                         onDragStart = { offset ->
@@ -273,37 +279,39 @@ fun LiquidGlassNavBar(
                     )
                 },
         ) {
-            // ---------- 玻璃面板（全静态）----------
+            // ---------- Haze 1.7 背景源 + 原有玻璃叠层 ----------
             Box(modifier = Modifier.matchParentSize().clip(capsule)) {
-                if (useBlur && backdrop != null) {
-                    Box(
-                        modifier = Modifier
-                            .requiredSize(
-                                width = with(density) { containerSize.width.toDp() },
-                                height = with(density) { containerSize.height.toDp() },
-                            )
-                            .offset {
-                                IntOffset(-barTopLeft.x.roundToInt(), -barTopLeft.y.roundToInt())
-                            }
-                            .blur(effectiveBlur, BlurredEdgeTreatment.Unbounded),
-                    ) {
-                        backdrop()
-                    }
-                }
+                // Haze 只接收 Compose 内的 source。宿主提供 backdrop 时直接采样它，
+                // 没有时采样与原设计一致的半透明玻璃底，避免破坏已有视觉层。
                 Box(
                     modifier = Modifier
                         .matchParentSize()
-                        .then(
-                            if (useBlur) {
-                                Modifier.blur(effectiveBlur, BlurredEdgeTreatment.Unbounded)
-                            } else {
-                                Modifier
-                            },
-                        )
+                        .hazeSource(hazeState)
                         .background(glassBaseBrush(glass)),
-                )
+                ) {
+                    if (backdrop != null) {
+                        Box(modifier = Modifier.matchParentSize()) {
+                            backdrop()
+                        }
+                    }
+                }
                 Canvas(modifier = Modifier.matchParentSize()) {
                     drawInnerGlow(glass, capsuleCornerPx)
+                }
+                if (frosted) {
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .hazeEffect(
+                                state = hazeState,
+                                style = hazeStyle,
+                            ) {
+                                blurEnabled = useBlur
+                            },
+                    )
+                }
+                // Haze 负责背景模糊，描边仍由本组件绘制，保持原 Liquid Glass 轮廓。
+                Canvas(modifier = Modifier.matchParentSize()) {
                     drawEdgeRefraction(glass, capsuleCornerPx, barStrokePx)
                 }
             }

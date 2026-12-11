@@ -1,16 +1,12 @@
 package moe.shizuku.manager.receiver
 
-import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.util.Log
-import androidx.annotation.RequiresApi
 import moe.shizuku.manager.AppConstants
 import moe.shizuku.manager.ShizukuSettings
-import moe.shizuku.manager.starter.ServiceStartHelper
+import moe.shizuku.manager.starter.BootStartService
 import moe.shizuku.manager.utils.UserHandleCompat
 import moe.shizuku.manager.watchdog.WatchdogService
 import rikka.shizuku.Shizuku
@@ -23,8 +19,9 @@ class BootCompleteReceiver : BroadcastReceiver() {
             return
         }
 
-        // 后台保活：把看门狗也带到岗（用户开着看门狗的话；通知上有「杀后台」按钮）
-        if (ShizukuSettings.isWatchdogEnabled()) {
+        // The watchdog is not direct-boot aware. Start it only after the user storage
+        // is available, and independently of whether this one-shot boot start is on.
+        if (BootLaunchPolicy.shouldStartWatchdog(intent.action, ShizukuSettings.isWatchdogEnabled())) {
             runCatching { WatchdogService.start(context) }
         }
 
@@ -36,25 +33,24 @@ class BootCompleteReceiver : BroadcastReceiver() {
             "boot action=${intent.action} user=$userId mode=$launchMode binder=$binderRunning"
         )
 
-        if (userId > 0 || binderRunning) return
+        if (!BootLaunchPolicy.shouldStartOneShot(
+                ShizukuSettings.isStartOnBootEnabled(),
+                userId,
+                binderRunning,
+            )
+        ) {
+            Log.i(AppConstants.TAG, "One-shot boot start skipped by policy")
+            return
+        }
 
-        when (launchMode) {
-            ShizukuSettings.LaunchMethod.ROOT -> ServiceStartHelper.startRoot()
-            ShizukuSettings.LaunchMethod.ADB -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU // https://r.android.com/2128832
-                    && context.checkSelfPermission(WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {
-                    adbStart(context)
-                } else {
-                    Log.w(AppConstants.TAG, "No support start on boot")
-                }
-            }
+        when {
+            BootLaunchPolicy.supportsOneShot(launchMode) ->
+                BootStartService.start(context, launchMode)
+            launchMode == ShizukuSettings.LaunchMethod.SYSTEM -> Log.i(
+                AppConstants.TAG,
+                "Samsung system-UID start needs the activation UI; boot start skipped",
+            )
             else -> Log.w(AppConstants.TAG, "No support start on boot")
         }
-    }
-
-    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    private fun adbStart(context: Context) {
-        val pending = goAsync()
-        ServiceStartHelper.startAdb(context) { pending.finish() }
     }
 }

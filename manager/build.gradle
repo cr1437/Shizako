@@ -288,6 +288,10 @@ dependencies {
     // 正好对上「描边常驻 + 实心泛光」的选中动效）。库很大但 release 会被 R8 裁掉未用图标。
     implementation 'androidx.compose.material:material-icons-extended:1.7.8'
 
+    // 玻璃材质背景采样与模糊。1.7.0 与项目当前 Kotlin 2.2.21 / Compose 1.9 系列对齐；
+    // 不要升级到 2.x：Haze Glass 会把 SDK/AGP 门槛抬到 Android 37 和 AGP 9.1。
+    implementation 'dev.chrisbanes.haze:haze:1.7.0'
+
     // 背景图取色：Palette API（dominantSwatch → titleTextColor / bodyTextColor）
     implementation 'androidx.palette:palette-ktx:1.0.0'
 

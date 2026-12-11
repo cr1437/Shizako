@@ -1,6 +1,7 @@
 package moe.shizuku.manager.management
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -24,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.core.view.isVisible
+import androidx.core.view.MenuItemCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -31,6 +33,7 @@ import androidx.recyclerview.widget.RecyclerView.AdapterDataObserver
 import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.activation.ActivationRunner
+import moe.shizuku.manager.app.AdaptiveTextHelper
 import moe.shizuku.manager.batch.BatchApp
 import moe.shizuku.manager.batch.BatchFlow
 import moe.shizuku.manager.batch.BatchTarget
@@ -109,6 +112,7 @@ class AppsFragment : Fragment() {
 
         binding.toolbar.title = getString(R.string.home_app_management_title)
         binding.toolbar.inflateMenu(R.menu.menu_apps)
+        binding.appBar.post { applyAppsToolbarColors() }
 
         // 从工具箱 push 进来时（上一级就是工具箱）当次级页用：给返回箭头，
         // 从底栏 Tab 进来时不加（那是顶层页，右上角也没有"上一级"）
@@ -204,11 +208,11 @@ class AppsFragment : Fragment() {
                     true
                 }
 
-                R.id.menu_data_backup -> {
+                R.id.menu_storage_proxy -> {
                     startActivity(
                         Intent(
                             requireContext(),
-                            moe.shizuku.manager.storage.DataBackupActivity::class.java,
+                            moe.shizuku.manager.storage.StorageProxyActivity::class.java,
                         )
                     )
                     true
@@ -261,6 +265,40 @@ class AppsFragment : Fragment() {
         if (!available || !onFirstPage) {
             binding.swipeRefresh.isRefreshing = false
         }
+        if (binding.activationPrompt.isVisible) {
+            binding.activationPrompt.post { applyActivationPromptTextColors() }
+        }
+        binding.appBar.post { applyAppsToolbarColors() }
+    }
+
+    /**
+     * 玻璃页的提示层直接压在窗口背景上，按该区域背后的图片选黑白字，
+     * 不沿用全局深色 / 浅色主题。
+     */
+    private fun applyActivationPromptTextColors() {
+        val binding = binding ?: return
+        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        val sample = AdaptiveTextHelper.resolveBehind(binding.activationPrompt) ?: return
+        binding.activationPromptTitle.setTextColor(sample.colors.title)
+        binding.activationPromptBody.setTextColor(sample.colors.body)
+        binding.activationPromptIcon.setColorFilter(sample.colors.title)
+        binding.activationPromptAction.setTextColor(sample.colors.title)
+    }
+
+    /** 玻璃顶栏直接透出背景，标题和菜单图标也要按顶栏区域明暗切换。 */
+    private fun applyAppsToolbarColors() {
+        val binding = binding ?: return
+        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        val color = AdaptiveTextHelper.resolveBehind(binding.appBar)?.colors?.title ?: return
+        val tint = ColorStateList.valueOf(color)
+        binding.toolbar.setTitleTextColor(color)
+        binding.toolbar.navigationIcon?.setTint(color)
+        binding.toolbar.overflowIcon?.setTint(color)
+        for (index in 0 until binding.toolbar.menu.size()) {
+            val item = binding.toolbar.menu.getItem(index)
+            MenuItemCompat.setIconTintList(item, tint)
+            item.icon?.setTint(color)
+        }
     }
 
     // ---------------- F1/F2/F3/F5/F7：多选 / 批量 / 模板 ----------------
@@ -291,19 +329,30 @@ class AppsFragment : Fragment() {
                 adapter.invertSelection()
             }
         }
-        // 悬浮胶囊底栏：圆角 + 表面色；玻璃主题下 ksuAppBarBackground 是透明色，
-        // 直接用 surface，文字才压得住列表内容。
+        // 悬浮胶囊底栏：MD3 用不透明 surface；玻璃风格只铺一层淡玻璃，
+        // 不能继续使用 colorSurface，否则会在壁纸上留下整块实色。
         val radius = 18f * resources.displayMetrics.density
-        val surface = runCatching {
-            rikka.core.util.ResourceUtils.resolveColor(
-                requireContext().theme,
-                com.google.android.material.R.attr.colorSurface,
-            )
-        }.getOrNull() ?: 0
+        val glass = moe.shizuku.manager.app.ThemeHelper.isUsingGlass()
+        val fill = if (glass) {
+            requireContext().getColor(R.color.glass_card_fill_top)
+        } else {
+            runCatching {
+                rikka.core.util.ResourceUtils.resolveColor(
+                    requireContext().theme,
+                    com.google.android.material.R.attr.colorSurface,
+                )
+            }.getOrNull() ?: 0
+        }
         binding.batchBar.background = android.graphics.drawable.GradientDrawable().apply {
             shape = android.graphics.drawable.GradientDrawable.RECTANGLE
             cornerRadius = radius
-            setColor(surface)
+            setColor(fill)
+            if (glass) {
+                setStroke(
+                    (0.8f * resources.displayMetrics.density).toInt().coerceAtLeast(1),
+                    requireContext().getColor(R.color.glass_card_stroke),
+                )
+            }
         }
 
         binding.batchGrant.setOnClickListener { startBatch(BatchType.GRANT) }
@@ -365,6 +414,21 @@ class AppsFragment : Fragment() {
         binding.batchGrant.isEnabled = has
         binding.batchRevoke.isEnabled = has
         binding.batchTemplate.isEnabled = has
+        binding.batchBar.post { applyBatchBarTextColors() }
+    }
+
+    private fun applyBatchBarTextColors() {
+        val binding = binding ?: return
+        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        val color = AdaptiveTextHelper.resolveBehind(binding.batchBar)?.colors?.title ?: return
+        listOf(
+            binding.batchSelectAll,
+            binding.batchInvert,
+            binding.batchGrant,
+            binding.batchRevoke,
+            binding.batchTemplate,
+            binding.batchCancel,
+        ).forEach { it.setTextColor(color) }
     }
 
     private fun selectedBatchApps(): List<BatchApp> {
@@ -434,6 +498,27 @@ class AppsFragment : Fragment() {
         binding.appsSegmented.setShizakoContent {
             val style = moe.shizuku.manager.ui.style.UiStyle.current
             val palette = remember(style) { resolveHintPalette(requireContext()) }
+            val adaptive = remember(style) {
+                AdaptiveTextHelper.resolveBehind(binding.appsSegmented)
+            }
+            val backgroundIsDark = adaptive?.luminance?.let {
+                it <= AdaptiveTextHelper.DEFAULT_LUMINANCE_THRESHOLD
+            }
+            val glassText = when (backgroundIsDark) {
+                true -> Color.White.copy(alpha = 0.84f)
+                false -> Color.Black.copy(alpha = 0.78f)
+                null -> palette.variant
+            }
+            val glassTrack = when (backgroundIsDark) {
+                true -> Color.White.copy(alpha = 0.10f)
+                false -> Color.Black.copy(alpha = 0.08f)
+                null -> Color.White.copy(alpha = 0.10f)
+            }
+            val glassEdge = when (backgroundIsDark) {
+                true -> Color.White.copy(alpha = 0.38f)
+                false -> Color.Black.copy(alpha = 0.24f)
+                null -> Color.White.copy(alpha = 0.38f)
+            }
             val labels = listOf(
                 getString(R.string.apps_tab_shizako),
                 getString(R.string.apps_tab_dhizuku),
@@ -456,9 +541,9 @@ class AppsFragment : Fragment() {
                         .padding(horizontal = 2.dp),
                     thumbColor = palette.accent,
                     thumbContentColor = palette.onAccent,
-                    unselectedContentColor = palette.variant,
-                    trackColor = Color.White.copy(alpha = 0.10f),
-                    edgeColor = Color.White.copy(alpha = 0.38f),
+                    unselectedContentColor = glassText,
+                    trackColor = glassTrack,
+                    edgeColor = glassEdge,
                 )
             } else {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {

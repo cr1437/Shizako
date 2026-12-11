@@ -165,8 +165,11 @@
 
     <style name="Widget.Ksu.Button.Glass" parent="Widget.Material3.Button">
         <item name="cornerRadius">24dp</item>
+        <item name="backgroundTint">@color/glass_button_fill</item>
         <item name="strokeColor">@color/glass_card_stroke</item>
         <item name="strokeWidth">0.8dp</item>
+        <item name="android:textColor">?attr/appColorPrimary</item>
+        <item name="iconTint">?attr/appColorPrimary</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">24dp</item>
         <item name="android:paddingEnd">24dp</item>

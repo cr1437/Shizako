@@ -70,7 +70,7 @@ import moe.shizuku.manager.ui.hint.HintStep
 import moe.shizuku.manager.utils.EnvironmentUtils
 
 /** 服务当前跑在什么身份下。 */
-enum class ServiceMode { NOT_RUNNING, ROOT, ADB }
+enum class ServiceMode { NOT_RUNNING, ROOT, SYSTEM, ADB }
 
 /** 激活页状态，由 Fragment 单向下发。 */
 @Immutable
@@ -86,6 +86,8 @@ data class ActivationUiState(
     /** 设置里的「Dhizuku 模式」总开关：关掉时本页按钮要置灰（此前只有引导页做了，本页点了只弹 Toast） */
     val dhizukuModeEnabled: Boolean = true,
     val rooted: Boolean = false,
+    /** Exact Samsung FOTA package is present as uid 1000 with its Main activity. */
+    val fotaStartSupported: Boolean = false,
     val activatingDhizuku: Boolean = false,
     /** 正在撤销 Device Owner（issue #12 的退出路径，进行中时按钮转圈/禁用） */
     val clearingDhizuku: Boolean = false,
@@ -126,6 +128,7 @@ fun ActivationScreen(
     palette: HintPalette,
     listState: LazyListState,
     onStartRoot: () -> Unit,
+    onStartSystem: () -> Unit,
     onStartPairing: () -> Unit,
     onStartAdbPaired: () -> Unit,
     /** 手动指定端口直连（mDNS 被系统/VPN 拦、或 ADB 已经开在固定端口时用） */
@@ -250,6 +253,26 @@ fun ActivationScreen(
             }
         }}
 
+        if (state.fotaStartSupported) {
+            item { Box(modifier = Modifier.itemEntrance(2)) {
+                MethodCard(
+                    iconRes = R.drawable.ic_root_24dp,
+                    titleRes = R.string.activation_method_system,
+                    tagRes = R.string.activation_tag_samsung,
+                    descriptionRes = R.string.activation_system_desc_detail,
+                    stepsRes = R.string.activation_system_steps,
+                    palette = palette,
+                ) {
+                    HintPrimaryButton(
+                        palette = palette,
+                        text = stringResource(R.string.activation_method_action_start),
+                        enabled = !state.serviceRunning,
+                        onClick = onStartSystem,
+                    )
+                }
+            }}
+        }
+
         if (state.supportsWirelessAdb) {
             item { Box(modifier = Modifier.itemEntrance(2)) {
                 MethodCard(
@@ -361,6 +384,11 @@ fun ActivationScreen(
                         modifier = Modifier.weight(1f),
                     )
                 }
+                Text(
+                    text = stringResource(R.string.activation_adb_tcp_mode_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.variant,
+                )
             }
         }}
 
@@ -787,6 +815,7 @@ private fun StatusCard(state: ActivationUiState, palette: HintPalette) {
                 when (state.serviceMode) {
                     ServiceMode.NOT_RUNNING -> R.string.activation_status_not_running
                     ServiceMode.ROOT -> R.string.activation_status_running_root
+                    ServiceMode.SYSTEM -> R.string.activation_status_running_system
                     ServiceMode.ADB -> R.string.activation_status_running_adb
                 }
             ),

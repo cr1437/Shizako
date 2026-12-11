@@ -115,9 +115,23 @@ object ServiceStartHelper {
                     }
                 }
 
-                // 无线调试（mDNS `_adb-tls-connect._tcp`）是 Android 11 才有的能力，
-                // 更早的版本没有这条路，TCP 直连又没成功就只能收工。
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return@launch
+                // 无线调试（mDNS `_adb-tls-connect._tcp`）是 Android 11 才有的能力。
+                // Android 10 及以下仍可走已经监听的经典 ADB TCP 端口。
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                    val livePort = resolveLivePort()
+                    if (livePort > 0) {
+                        try {
+                            AdbStarter.start("127.0.0.1", livePort, appContext)
+                        } catch (e: AdbAuthPendingException) {
+                            notifyAuthPending(appContext)
+                        } catch (e: Throwable) {
+                            Log.w(TAG, "ADB start failed on classic port $livePort", e)
+                        }
+                    } else {
+                        Log.w(TAG, "No classic ADB TCP port is listening")
+                    }
+                    return@launch
+                }
 
                 // ② 自动开无线调试需要 WRITE_SECURE_SETTINGS；没有权限时不要写系统设置
                 // （配对流程里无线调试本来就是开着的，直接连就行）
@@ -131,7 +145,11 @@ object ServiceStartHelper {
 
                 var port = -1
 
-                if (Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1) {
+                val wirelessEnabled = runCatching {
+                    Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1
+                }.getOrDefault(false)
+
+                if (wirelessEnabled) {
                     // ③ mDNS 找无线调试端口 → 交给 AdbStarter 连接并启动
                     // （TCP 模式下它顺手把端口切到 5555 并关掉无线调试）
                     //

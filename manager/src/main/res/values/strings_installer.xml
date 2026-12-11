@@ -13,7 +13,7 @@
     <string name="settings_install">Installation</string>
     <string name="settings_install_summary">Trusted sources · batch · history</string>
     <string name="installer_settings_section">Installation</string>
-    <string name="installer_settings_note">Apps outside the trusted list must ask you before a silent install. Every request and its result is written to the API call log.</string>
+    <string name="installer_settings_note">Only trusted sources may install silently. Other apps can hand APKs to the system installer or open Shizako\'s manual queue; they never bypass a user action.</string>
     <string name="installer_settings_trusted">%1$d trusted sources</string>
     <string name="installer_settings_unfinished">%1$d unfinished items</string>
     <string name="installer_settings_history">%1$d records</string>
@@ -28,7 +28,7 @@
     <string name="installer_trust_need_service">Shizako service is not running; start it to list authorized apps.</string>
     <string name="installer_trust_add_manual">Add by package name</string>
     <string name="installer_trust_count">%1$d trusted</string>
-    <string name="installer_trust_empty">No trusted sources yet. Every external install request will ask first.</string>
+    <string name="installer_trust_empty">No trusted sources yet. Unlisted apps cannot install silently.</string>
     <string name="installer_trust_remove">Remove</string>
     <string name="installer_trust_remove_message">Remove %1$s from the trusted list?</string>
     <string name="installer_trust_detail">uid %1$d · signature %2$s</string>
@@ -43,18 +43,6 @@
     <string name="installer_trust_uid_changed">UID changed since it was listed; please add it again.</string>
     <string name="installer_close">Close</string>
 
-    <!-- 安装确认框（F2） -->
-    <string name="installer_confirm_title">Install request</string>
-    <string name="installer_confirm_message">%1$s wants to install %2$s.</string>
-    <string name="installer_confirm_caller">Requested by</string>
-    <string name="installer_confirm_format">Format</string>
-    <string name="installer_confirm_size">Size</string>
-    <string name="installer_confirm_hint">Allow once installs this file only. Adding to trusted sources lets this app install silently from now on.</string>
-    <string name="installer_confirm_allow_once">Allow once</string>
-    <string name="installer_confirm_trust">Always allow</string>
-    <string name="installer_confirm_deny">Deny</string>
-    <string name="installer_denied_by_user">Install request denied.</string>
-    <string name="installer_trust_failed">Could not add to trusted sources.</string>
     <string name="installer_denied_no_caller">Install request denied: caller unknown.</string>
     <string name="installer_denied_pkg_mismatch">Install request denied: package does not match the trusted entry.</string>
     <string name="installer_denied_uid_mismatch">Install request denied: UID mismatch (the app may have been reinstalled).</string>

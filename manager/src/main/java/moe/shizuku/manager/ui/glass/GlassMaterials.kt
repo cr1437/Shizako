@@ -8,8 +8,8 @@ import moe.shizuku.manager.ShizukuSettings
 /**
  * 玻璃风格的运行时可观察配置。
  *
- * 卡片本身使用稳定的半透明面板 + 噪点；实时磨砂只控制顶栏 / 底栏的 BlurView。
- * 已停用且不可选择的 Haze 毛玻璃 / 亚克力 / 云母分支不再保留。
+ * 卡片本身使用稳定的半透明面板 + 噪点；Compose 玻璃底栏和分段控件由
+ * Haze 1.7.0 负责背景采样模糊，顶部 / 底部 View 层的实时磨砂仍由 BlurView 控制。
  */
 object GlassMaterials {
 

@@ -23,14 +23,14 @@ import java.util.Locale
  *
  * 1. 先按规格 F2 判定调用方（[InstallCaller] + [InstallPolicy]）；
  *    - 本应用 UI / 系统 Resolver / 信任列表应用 → 直接装；
- *    - 未受信任的外部应用 → 弹 [InstallConfirmActivity]（允许本次 / 加入信任 / 拒绝）；
+ *    - 未受信任应用的普通 APK → 交给系统安装器；
+ *    - 未受信任应用的 APKS / XAPK / 批量文件 → 打开 Shizako 队列，由用户手动开始；
  *    - 拿不到调用方 / UID 或签名对不上 → 拒绝并写审计日志。
  * 2. 多文件分享（`ACTION_SEND_MULTIPLE`）不直接开装，而是打开批量页并把文件**预置**进队列，
  *    由用户点「开始」—— 规格安全要求「批量队列只能由本应用 UI 手动触发」。
  * 3. 装失败且是普通 APK 时保留原有兜底：退回系统安装器，用户还能手动完成。
  *
- * 页面无 UI（透明主题），结果用 Toast 告知，随即 finish。唯一的例外是要用户确认时，
- * 会起一个带对话框的 [InstallConfirmActivity]。
+ * 页面无 UI（透明主题）；需要人工处理的兜底只打开系统安装器或 Shizako 队列。
  */
 class ApkInstallActivity : Activity() {
 
@@ -116,65 +116,35 @@ class ApkInstallActivity : Activity() {
         val trusted = TrustedInstallerStore.findByPackage(this, caller?.packageName)
         val decision = InstallPolicy.decide(caller, trusted, caller?.signatureHash)
         val target = pendingBatch?.let { getString(R.string.installer_batch_count, it.size) } ?: first.name
+        val format = pending?.format ?: pendingBatch?.firstOrNull()?.format ?: first.format
+        val batchSize = pendingBatch?.size ?: 1
+        val route = InstallPolicy.route(decision, format, batchSize)
+        Log.i(
+            TAG,
+            "install route=$route decision=${decision.code} caller=${caller?.packageName ?: "?"} " +
+                "uid=${caller?.uid ?: -1} format=$format batch=$batchSize",
+        )
 
-        when {
-            decision.allow -> {
-                recordDecision(decision, target, allowed = true)
+        when (route) {
+            InstallPolicy.EntryRoute.PRIVILEGED -> {
+                recordRoutedDecision(decision, target, "privileged")
                 ui { startInstall(InstallPolicy.sourceOf(decision)) }
             }
 
-            decision.needsConfirm -> ui { askUser(first) }
+            InstallPolicy.EntryRoute.SYSTEM_INSTALLER -> {
+                recordRoutedDecision(decision, target, "system_installer")
+                launchSystemInstaller(first.uri, first.name)
+            }
 
-            else -> {
-                recordDecision(decision, target, allowed = false)
+            InstallPolicy.EntryRoute.MANUAL_QUEUE -> {
+                recordRoutedDecision(decision, target, "manual_queue")
+                val batch = pendingBatch ?: listOf(first)
+                ui { openBatch(batch, InstallSource.USER_APPROVED) }
+            }
+
+            InstallPolicy.EntryRoute.DENY -> {
+                recordRoutedDecision(decision, target, "deny")
                 ui { finishWithToast(denyReason(decision)) }
-            }
-        }
-    }
-
-    private fun askUser(first: Incoming) {
-        val target = pendingBatch?.let { getString(R.string.installer_batch_count, it.size) } ?: first.name
-        val callerPackage = caller?.packageName
-        startActivityForResult(
-            InstallConfirmActivity.intent(
-                context = this,
-                callerLabel = InstallCaller.labelOf(this, callerPackage),
-                callerPackage = callerPackage,
-                fileName = target,
-                sizeText = if (pendingBatch == null) formatSize(first.size) else "",
-                format = if (pendingBatch == null) first.format else PackageFormat.APK,
-            ),
-            REQUEST_CONFIRM,
-        )
-    }
-
-    @Deprecated("Activity 里只用这一处结果回调，换成 registerForActivityResult 需要 ComponentActivity")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode != REQUEST_CONFIRM) return
-        val target = pending?.name ?: pendingBatch?.let { getString(R.string.installer_batch_count, it.size) } ?: ""
-        when (InstallConfirmActivity.decisionOf(resultCode, data)) {
-            InstallConfirmActivity.DECISION_ONCE -> {
-                recordUserDecision("once", target, allowed = true)
-                startInstall(InstallSource.USER_APPROVED)
-            }
-
-            InstallConfirmActivity.DECISION_TRUST -> {
-                val trusted = caller?.packageName?.let {
-                    TrustedInstallerStore.fromCurrentPackage(this, it, null)
-                }
-                if (trusted != null) {
-                    TrustedInstallerStore.put(this, trusted)
-                    recordUserDecision("trust", target, allowed = true)
-                } else {
-                    toast(getString(R.string.installer_trust_failed))
-                }
-                startInstall(InstallSource.TRUSTED_APP)
-            }
-
-            else -> {
-                recordUserDecision("deny", target, allowed = false)
-                finishWithToast(getString(R.string.installer_denied_by_user))
             }
         }
     }
@@ -248,16 +218,11 @@ class ApkInstallActivity : Activity() {
 
     // ---------------- 审计 ----------------
 
-    private fun recordDecision(decision: TrustDecision, target: String, allowed: Boolean) {
+    private fun recordRoutedDecision(decision: TrustDecision, target: String, route: String) {
         val detail = "src=install;caller=${caller?.packageName ?: "?"};uid=${caller?.uid ?: -1};" +
-            "decision=${decision.code};file=${sanitize(target)};fmt=${pending?.format ?: pendingBatch?.firstOrNull()?.format}"
-        runCatching { ApiAuditLog.record(this, "install.request", allowed, detail) }
-    }
-
-    private fun recordUserDecision(kind: String, target: String, allowed: Boolean) {
-        val detail = "src=install;caller=${caller?.packageName ?: "?"};uid=${caller?.uid ?: -1};" +
-            "decision=user_$kind;file=${sanitize(target)};fmt=${pending?.format ?: pendingBatch?.firstOrNull()?.format}"
-        runCatching { ApiAuditLog.record(this, "install.request", allowed, detail) }
+            "decision=${decision.code};route=$route;file=${sanitize(target)};" +
+            "fmt=${pending?.format ?: pendingBatch?.firstOrNull()?.format}"
+        runCatching { ApiAuditLog.record(this, "install.request", route != "deny", detail) }
     }
 
     // ---------------- 系统安装器兜底 ----------------
@@ -285,12 +250,13 @@ class ApkInstallActivity : Activity() {
     private fun startSystemInstaller(file: File) {
         runCatching {
             val uri = FileProvider.getUriForFile(this, "$packageName.update_file_provider", file)
-            startActivity(
-                Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(uri, MIME_APK)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
+            @Suppress("DEPRECATION")
+            val view = Intent(Intent.ACTION_INSTALL_PACKAGE)
+                .setDataAndType(uri, MIME_APK)
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(view)
         }.onFailure {
+            Log.w(TAG, "system installer failed", it)
             toast(getString(R.string.apk1_install_failed, it.message ?: it.javaClass.simpleName))
         }
         finish()
@@ -348,6 +314,5 @@ class ApkInstallActivity : Activity() {
         private const val CACHE_DIR = "updates"
         private const val CACHE_TTL_MS = 24L * 60 * 60 * 1000
         private const val MIME_APK = "application/vnd.android.package-archive"
-        private const val REQUEST_CONFIRM = 1001
     }
 }

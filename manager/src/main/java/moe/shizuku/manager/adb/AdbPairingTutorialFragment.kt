@@ -52,6 +52,7 @@ class AdbPairingTutorialFragment : Fragment() {
     private val listState = LazyListState()
 
     private var notificationEnabled: Boolean = false
+    private var waitingForAccessibility = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -77,6 +78,7 @@ class AdbPairingTutorialFragment : Fragment() {
                 palette = pal,
                 listState = listState,
                 onCollapsedChange = { expanded -> shell.appBar.setExpanded(expanded, true) },
+                onEnableAutomaticPairing = ::enableAutomaticPairing,
                 onOpenNotificationSettings = ::openNotificationSettings,
                 onOpenDeveloperOptions = ::openDeveloperOptions,
             )
@@ -95,9 +97,10 @@ class AdbPairingTutorialFragment : Fragment() {
         uiState = PairingTutorialState(
             notificationEnabled = notificationEnabled,
             isMiui = DeviceCompatibility.isMiui(),
+            automaticPairingEnabled = AdbPairingAccessibilityService.isEnabled(requireContext()),
         )
 
-        if (notificationEnabled) {
+        if (notificationEnabled && !uiState.automaticPairingEnabled) {
             startPairingService()
         }
     }
@@ -108,12 +111,23 @@ class AdbPairingTutorialFragment : Fragment() {
 
         // 从系统通知设置返回后，若已开启通知则自动开始配对
         val newNotificationEnabled = isNotificationEnabled()
-        if (newNotificationEnabled != notificationEnabled) {
+        val automaticPairingEnabled = AdbPairingAccessibilityService.isEnabled(requireContext())
+        if (newNotificationEnabled != notificationEnabled ||
+            automaticPairingEnabled != uiState.automaticPairingEnabled
+        ) {
             notificationEnabled = newNotificationEnabled
-            uiState = uiState.copy(notificationEnabled = newNotificationEnabled)
-            if (newNotificationEnabled) {
+            uiState = uiState.copy(
+                notificationEnabled = newNotificationEnabled,
+                automaticPairingEnabled = automaticPairingEnabled,
+            )
+            if (newNotificationEnabled && !automaticPairingEnabled) {
                 startPairingService()
             }
+        }
+        if (waitingForAccessibility && automaticPairingEnabled) {
+            waitingForAccessibility = false
+            stopPairingService()
+            openDeveloperOptions()
         }
     }
 
@@ -157,6 +171,30 @@ class AdbPairingTutorialFragment : Fragment() {
                 context.startService(intent)
             }
         }
+    }
+
+    private fun stopPairingService() {
+        runCatching {
+            requireContext().stopService(Intent(requireContext(), AdbPairingService::class.java))
+        }
+    }
+
+    private fun enableAutomaticPairing() {
+        val context = requireContext()
+        if (AdbPairingAccessibilityService.isEnabled(context)) {
+            openDeveloperOptions()
+            return
+        }
+        if (AdbPairingAccessibilityService.tryEnable(context)) {
+            uiState = uiState.copy(automaticPairingEnabled = true)
+            stopPairingService()
+            openDeveloperOptions()
+            return
+        }
+
+        waitingForAccessibility = true
+        Toast.makeText(context, R.string.adb_pairing_auto_enable_hint, Toast.LENGTH_LONG).show()
+        AdbPairingAccessibilityService.openEnableSettings(context)
     }
 
     private fun openDeveloperOptions() {

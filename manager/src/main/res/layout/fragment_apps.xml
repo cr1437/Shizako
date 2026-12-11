@@ -119,7 +119,7 @@
                         android:id="@+id/activation_prompt"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="?android:attr/colorBackground"
+                        android:background="?attr/ksuPageBackground"
                         android:gravity="center"
                         android:orientation="vertical"
                         android:padding="32dp"
@@ -127,6 +127,7 @@
                         tools:visibility="visible">
 
                         <ImageView
+                            android:id="@+id/activation_prompt_icon"
                             android:layout_width="56dp"
                             android:layout_height="56dp"
                             android:importantForAccessibility="no"

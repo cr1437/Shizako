@@ -12,7 +12,7 @@
     <string name="settings_install">安裝</string>
     <string name="settings_install_summary">信任來源 · 批次 · 歷史</string>
     <string name="installer_settings_section">安裝</string>
-    <string name="installer_settings_note">不在信任清單裡的應用必須經你確認才能靜默安裝；每次請求與結果都會寫進 API 呼叫日誌。</string>
+    <string name="installer_settings_note">只有受信來源可以靜默安裝。其他應用呼叫一般 APK 時交給系統安裝器，APKS / XAPK 或批次檔案則開啟 Shizako 佇列，必須由你手動開始。</string>
     <string name="installer_settings_trusted">%1$d 個受信任來源</string>
     <string name="installer_settings_unfinished">%1$d 項未完成</string>
     <string name="installer_settings_history">%1$d 筆記錄</string>
@@ -27,7 +27,7 @@
     <string name="installer_trust_need_service">Shizako 服務沒在運行；啟動後才能列出已授權應用。</string>
     <string name="installer_trust_add_manual">手動新增套件名稱</string>
     <string name="installer_trust_count">%1$d 個受信任</string>
-    <string name="installer_trust_empty">還沒有信任來源。任何外部安裝請求都會先問你。</string>
+    <string name="installer_trust_empty">還沒有受信來源。未列出的應用不能靜默安裝。</string>
     <string name="installer_trust_remove">移除</string>
     <string name="installer_trust_remove_message">把 %1$s 移出信任清單？</string>
     <string name="installer_trust_detail">uid %1$d · 簽名 %2$s</string>
@@ -42,18 +42,6 @@
     <string name="installer_trust_uid_changed">這個套件的 UID 變了，請重新新增。</string>
     <string name="installer_close">關閉</string>
 
-    <!-- 安裝確認框（F2） -->
-    <string name="installer_confirm_title">安裝請求</string>
-    <string name="installer_confirm_message">%1$s 請求安裝 %2$s。</string>
-    <string name="installer_confirm_caller">請求方</string>
-    <string name="installer_confirm_format">格式</string>
-    <string name="installer_confirm_size">大小</string>
-    <string name="installer_confirm_hint">「允許本次」只裝這一個檔案；加入信任後，這個應用以後可以直接靜默安裝。</string>
-    <string name="installer_confirm_allow_once">允許本次</string>
-    <string name="installer_confirm_trust">加入信任</string>
-    <string name="installer_confirm_deny">拒絕</string>
-    <string name="installer_denied_by_user">已拒絕安裝請求。</string>
-    <string name="installer_trust_failed">加入信任清單失敗。</string>
     <string name="installer_denied_no_caller">已拒絕：拿不到呼叫方。</string>
     <string name="installer_denied_pkg_mismatch">已拒絕：套件名稱與信任記錄不一致。</string>
     <string name="installer_denied_uid_mismatch">已拒絕：UID 不一致（應用可能被重新安裝過）。</string>

@@ -13,6 +13,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import moe.shizuku.manager.Helps
 import moe.shizuku.manager.R
+import moe.shizuku.manager.app.AdaptiveTextHelper
 import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AppListItemBinding
 import moe.shizuku.manager.ktx.toHtml
@@ -115,6 +116,14 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
             ai.loadLabel(pm)
         }
         pkg.text = ai.packageName
+        if (moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) {
+            val boundPackageName = packageName
+            itemView.post {
+                if (itemView.isAttachedToWindow && data.packageName == boundPackageName) {
+                    AdaptiveTextHelper.applyToCard(itemView, name, pkg)
+                }
+            }
+        }
         switchWidget.isChecked = AuthorizationManager.granted(packageName, uid)
         // F1：多选态下左侧出勾选框、右侧开关收起（避免"这一下到底点的是哪个"）
         val appsAdapter = adapter as? AppsAdapter

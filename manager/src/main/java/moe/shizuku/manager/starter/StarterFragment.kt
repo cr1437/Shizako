@@ -1,6 +1,8 @@
 package moe.shizuku.manager.starter
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -57,11 +59,13 @@ class StarterFragment : Fragment() {
     private var binderReceivedListener: Shizuku.OnBinderReceivedListener? = null
 
     private var autoCloseArmed = false
+    private var systemTimeout: Runnable? = null
 
     private val viewModel by viewModels {
         ViewModel(
             requireContext().applicationContext,
             arguments?.getBoolean(EXTRA_IS_ROOT, true) ?: true,
+            arguments?.getBoolean(EXTRA_IS_SYSTEM, false) ?: false,
             arguments?.getString(EXTRA_HOST),
             arguments?.getInt(EXTRA_PORT, 0) ?: 0
         )
@@ -110,6 +114,9 @@ class StarterFragment : Fragment() {
                     is SSLProtocolException -> {
                         message = R.string.adb_pair_required
                     }
+                    is FotaAgent.UnavailableException -> {
+                        message = R.string.start_failed_system_no_agent
+                    }
                 }
 
                 if (message != 0) {
@@ -131,12 +138,41 @@ class StarterFragment : Fragment() {
         shell.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
+
+        if (arguments?.getBoolean(EXTRA_IS_SYSTEM, false) == true) {
+            val handler = Handler(Looper.getMainLooper())
+            val listener = object : Shizuku.OnBinderReceivedListener {
+                override fun onBinderReceived() {
+                    Shizuku.removeBinderReceivedListener(this)
+                    binderReceivedListener = null
+                    systemTimeout?.let(handler::removeCallbacks)
+                    systemTimeout = null
+                    ShizukuSettings.setLastLaunchMode(ShizukuSettings.LaunchMethod.SYSTEM)
+                    viewModel.appendOutput("Service started through Samsung system UID")
+                    view?.removeCallbacks(navigateUpRunnable)
+                    view?.postDelayed(navigateUpRunnable, 3000)
+                }
+            }
+            binderReceivedListener = listener
+            Shizuku.addBinderReceivedListener(listener)
+
+            systemTimeout = Runnable {
+                if (!isAdded || Shizuku.pingBinder()) return@Runnable
+                viewModel.appendOutput("System-UID start timed out")
+                MaterialAlertDialogBuilder(requireContext())
+                    .setMessage(R.string.start_failed_system_timeout)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }.also { handler.postDelayed(it, SYSTEM_START_TIMEOUT_MS) }
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         binderReceivedListener?.let { Shizuku.removeBinderReceivedListener(it) }
         binderReceivedListener = null
+        systemTimeout?.let { Handler(Looper.getMainLooper()).removeCallbacks(it) }
+        systemTimeout = null
         autoCloseArmed = false
         shell?.root?.removeCallbacks(navigateUpRunnable)
         shell = null
@@ -145,14 +181,17 @@ class StarterFragment : Fragment() {
     companion object {
 
         const val EXTRA_IS_ROOT = "$EXTRA.IS_ROOT"
+        const val EXTRA_IS_SYSTEM = "$EXTRA.IS_SYSTEM"
         const val EXTRA_HOST = "$EXTRA.HOST"
         const val EXTRA_PORT = "$EXTRA.PORT"
+        private const val SYSTEM_START_TIMEOUT_MS = 90_000L
     }
 }
 
-private class ViewModel(context: Context, root: Boolean, host: String?, port: Int) :
+private class ViewModel(context: Context, root: Boolean, system: Boolean, host: String?, port: Int) :
     androidx.lifecycle.ViewModel() {
 
+    private val appContext = context.applicationContext
     private val sb = StringBuilder()
     private val _output = MutableLiveData<Resource<StringBuilder>>()
 
@@ -162,6 +201,8 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
         try {
             if (root) {
                 startRoot()
+            } else if (system) {
+                startSystem()
             } else {
                 startAdb(host!!, port)
             }
@@ -238,6 +279,20 @@ private class ViewModel(context: Context, root: Boolean, host: String?, port: In
             }.onFailure {
                 it.printStackTrace()
 
+                sb.append('\n').append(Log.getStackTraceString(it))
+                postResult(it)
+            }
+        }
+    }
+
+    private fun startSystem() {
+        sb.append("Starting through Samsung FOTA system UID...").append('\n').append('\n')
+        postResult()
+
+        GlobalScope.launch(Dispatchers.IO) {
+            runCatching {
+                FotaAgent.start(appContext)
+            }.onFailure {
                 sb.append('\n').append(Log.getStackTraceString(it))
                 postResult(it)
             }

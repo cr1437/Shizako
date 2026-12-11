@@ -73,6 +73,13 @@ data class TrustDecision(
 
 object InstallPolicy {
 
+    enum class EntryRoute {
+        PRIVILEGED,
+        SYSTEM_INSTALLER,
+        MANUAL_QUEUE,
+        DENY,
+    }
+
     /**
      * @param caller 调用方（拿不到传 null）
      * @param trusted 信任列表里按「包名 + uid」命中的条目（没有传 null）
@@ -126,6 +133,25 @@ object InstallPolicy {
         TrustCodes.SYSTEM -> InstallSource.SYSTEM
         TrustCodes.TRUSTED -> InstallSource.TRUSTED_APP
         else -> InstallSource.USER_APPROVED
+    }
+
+    /**
+     * Routes an untrusted third-party request without opening a Shizako
+     * permission dialog:
+     * - normal APK/APK1 goes to the system installer;
+     * - split packages and batches open the manual Shizako queue;
+     * - callers that fail identity/signature checks remain denied.
+     */
+    fun route(
+        decision: TrustDecision,
+        format: PackageFormat,
+        batchSize: Int,
+    ): EntryRoute = when {
+        decision.allow -> EntryRoute.PRIVILEGED
+        decision.denied -> EntryRoute.DENY
+        batchSize > 1 || format == PackageFormat.XAPK || format == PackageFormat.APKS ->
+            EntryRoute.MANUAL_QUEUE
+        else -> EntryRoute.SYSTEM_INSTALLER
     }
 
     private fun short(hash: String): String =

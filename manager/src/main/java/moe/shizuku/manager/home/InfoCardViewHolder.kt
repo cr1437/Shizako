@@ -13,6 +13,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.databinding.HomeInfoCardBinding
 import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.model.ServiceStatus
+import moe.shizuku.manager.model.ServerIdentity
 import rikka.recyclerview.BaseViewHolder
 import rikka.recyclerview.BaseViewHolder.Creator
 
@@ -45,7 +46,7 @@ class InfoCardViewHolder(private val binding: HomeInfoCardBinding, root: View) :
         binding.valueAbi.text = Build.SUPPORTED_ABIS?.firstOrNull() ?: "-"
 
         val running = status.isRunning
-        val user = if (status.uid == 0) "root" else "adb"
+        val user = ServerIdentity.fromUid(status.uid).label
         binding.valueService.text =
             if (running) context.getString(R.string.home_info_service_running, user)
             else context.getString(R.string.home_info_service_not_running)

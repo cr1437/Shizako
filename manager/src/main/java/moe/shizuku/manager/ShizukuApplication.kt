@@ -34,6 +34,8 @@ class ShizukuApplication : Application() {
 
     private fun init(context: Context?) {
         ShizukuSettings.initialize(context)
+        ShizukuSettings.migrateStartOnBoot(requireNotNull(context))
+        ShizukuSettings.updateBootReceiver(requireNotNull(context))
         DhizukuSettings.initialize(requireNotNull(context))
         LocaleDelegate.defaultLocale = ShizukuSettings.getLocale()
         AppCompatDelegate.setDefaultNightMode(ShizukuSettings.getNightMode())

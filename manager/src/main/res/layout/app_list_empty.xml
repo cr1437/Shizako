@@ -9,6 +9,7 @@
     tools:ignore="UseCompoundDrawables">
 
     <ImageView
+        android:id="@+id/empty_icon"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:importantForAccessibility="no"
@@ -17,6 +18,7 @@
         android:tintMode="src_in" />
 
     <TextView
+        android:id="@+id/empty_text"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"

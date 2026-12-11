@@ -26,7 +26,6 @@ Shizako 是使用 Shizuku API 的 Android 特权管理器，Apache-2.0。
 - EXEC_SHELL 自动化广播。
 - APK / APK1 / XAPK / APKS 安装器和队列。
 - `IStorageProxy` 特权存储代理。
-- 应用数据、OBB、APK 备份恢复。
 - 工具箱、终端/rish、更新检查、看门狗和无障碍保活。
 
 合规限制：
@@ -126,7 +125,8 @@ com.churan.shizako
   管理器 UI、授权页、Provider、Dhizuku 转发、更新、看门狗等。
 
 shizako_server
-  uid=shell 或 root。运行 ShizukuService，持有特权 Binder。
+  uid=shell、root，或受支持三星设备上的 system。运行 ShizukuService，
+  持有特权 Binder。
 
 com.churan.shizako:<suffix>
   第三方 user service。
@@ -137,7 +137,7 @@ com.churan.shizako:<suffix>
 ```text
 libshizuku.so --apk=<APK>
   -> 解析 APK 路径
-  -> 选择 root 或 shell
+  -> 校验调用身份为 root、system 或 shell
   -> 设置 cgroup / SELinux context
   -> 清理旧 server
   -> app_process --nice-name=shizako_server
@@ -150,8 +150,32 @@ libshizuku.so --apk=<APK>
 - 电脑 adb。
 - 无线调试配对。
 - root/libsu。
+- 受支持三星设备的 FOTA agent system UID 前台启动。
 - 开机广播和快捷 Tile。
 - `WatchdogService` / `KeepAliveDaemon`。
+
+电脑 ADB 命令由 `Starter.adbCommand` 按当前「持久 TCP 模式」生成：开启时依次执行
+`adb tcpip 5555`、`adb wait-for-device`，再运行 starter；关闭时保留单条
+`adb shell`。这样拔线会重启 `adbd` 的 ROM 可在 5555 恢复连接。若系统在拔线时主动
+关闭 USB 调试或停止 `adbd`，无 Root 的 shell 服务仍无法凭空保持。
+
+开机启动与看门狗是两个独立开关。`BootCompleteReceiver` 始终注册；开机偏好只决定
+是否启动一次 `BootStartService`，看门狗偏好只决定 `BOOT_COMPLETED` 后是否拉起
+`WatchdogService`。`BootStartService` 可等待 Wi-Fi 或持久 ADB 端口，执行一次 root/ADB
+尝试后移除前台通知并退出，不参与常驻轮询。
+
+ADB 无 Wi‑Fi恢复依赖 `persist.adb.tcp.port=5555`。该属性通常只允许 root 或 system UID
+写入；设置必须通过运行中的 server 执行，并在 `getprop` 回读一致后才保存开关状态。
+Android 11+ 的开机 ADB 路径不能在接收器入口按 `WRITE_SECURE_SETTINGS` 一刀切拒绝，
+因为已存在的持久端口和已开启的无线调试不需要该权限。
+
+三星 FOTA system UID 启动必须同时满足：精确包名 `com.sdet.fotaagent`、uid 1000、
+可导出的 `Main` Activity。启动命令通过 setPackage 定向广播；该路径依赖前台激活页，
+不在后台开机或看门狗中伪造自动启动。native starter 对 uid 0/1000/2000 做显式白名单，
+并为 system UID 迁移出 FOTA agent 的 cgroup。
+
+自动配对由包范围受限的 `AdbPairingAccessibilityService` 完成。配置只允许已知 Settings
+包，读取配对窗口中的六位码和可选端口，配对成功后立即关闭自身；配对码不写日志、不持久化。
 
 ## 6. Binder 分发与授权
 
@@ -238,11 +262,12 @@ dhizuku/          Device Owner、白名单、scopes、转发
 home/             首页状态和激活卡
 installer/        安装策略、格式解析、队列、历史
 management/       应用管理
+model/            运行身份等纯数据模型
 module/           ADB 模块和 WebUI
 settings/         设置、日志、备份入口
 setup/            首次引导、权限准备和更新欢迎页
 starter/          Starter/ServiceStartHelper
-storage/          IStorageProxy 客户端和备份恢复
+storage/          IStorageProxy 客户端与第三方授权
 update/           更新检查、JobScheduler、下载
 utils/            状态、文件安全、图标、备份工具
 watchdog/         保活
@@ -290,10 +315,17 @@ tool_page_fragment
 - Android 12+ 系统动态取色；关闭后可选择内置色板。
 - 自定义背景图片、裁切、模糊与明暗。
 - 玻璃风格下顶栏 / 底栏的可选实时磨砂。
+- 玻璃风格底栏和 `GlassOptionSlider` 使用 Haze `1.7.0` 的
+  `hazeSource` / `hazeEffect` 做背景采样模糊；自绘折射描边与滑块泛光继续保留。
+- 玻璃风格的页面、卡片、分段控件与按钮只使用透明 / 半透明材质；按钮不再回落到
+  实心强调色。`AdaptiveTextHelper.resolveBehind()` 按控件背后实际区域计算明暗，
+  为文字、图标和底栏内容选择黑 / 白高对比色。
 - 底部栏入口显示与顺序；API 日志入口也只由 `NavTabs` 管理。
 
 系统主题色、明暗和界面风格依赖 Activity 主题解析，切换时必须重建 Activity。
-已停用的 Haze 材质选择、Miuix 主题和旧 Preference 设置页不再属于架构组成。
+Haze 必须固定在 `1.7.0`：`2.x` / `haze-glass` 会把编译门槛提升到 Android 37 与
+AGP 9.1，不属于当前工具链。已停用的 Haze 材质选择、Miuix 主题和旧 Preference
+设置页不再属于架构组成。
 
 ## 9. Dhizuku / Device Owner
 
@@ -390,11 +422,13 @@ ExecShellReceiver
   -> 本应用 UI
   -> 系统 Resolver
   -> 信任列表“包名 + uid + 当前签名”三项匹配
-  -> 未受信确认框
+  -> 未受信普通 APK 交给系统安装器
+  -> 未受信 APKS / XAPK / 批量文件打开 Shizako 手动队列
   -> 未知调用方或任一不匹配则拒绝
 ```
 
 必须在复制、解包或执行 pm 之前完成调用方判定，否则重新打开提权链。
+未受信调用方不得进入 Shizako 特权静默安装；手动队列必须由用户点“开始”。
 
 支持：
 
@@ -425,7 +459,7 @@ pm install-commit
 
 批量队列顺序执行，单项失败继续。进程被杀后不自动续跑，只保留未完成列表。
 
-## 13. IStorageProxy 与备份
+## 13. IStorageProxy
 
 接口挂在 `IShizukuService`：
 
@@ -497,17 +531,9 @@ tar：
 - 单文件超过 8 GiB 直接失败。
 - 恢复 mtime；权限 best-effort。
 
-备份输出：
-
-```text
-<package>_<version>_<time>.tar.gz
-<package>_<version>_<time>.obb.tar.gz
-<package>_<version>_<time>.apk
-<package>.meta.json
-```
-
-恢复默认是替换语义：先解到同文件系统的 staging，成功后替换顶层目录；失败只清 staging，
-旧数据保持不变。
+`restoreTarDirectory` 使用替换语义：先解到同文件系统的 staging，成功后替换顶层目录；
+失败只清 staging，旧数据保持不变。管理器不再提供应用数据备份/恢复页面，当前入口只
+管理第三方应用的存储代理能力位与运行状态。
 
 ## 14. 模块、更新、保活和终端
 
@@ -529,6 +555,14 @@ ADB 模块：
 - `WatchdogService` + `KeepAliveDaemon`。
 - shell 心跳；新鲜心跳存在时不重启。
 - 无障碍服务按前台、息屏、省电状态改变心跳间隔。
+- `BootStartService` 是独立的一次性开机启动，不是保活服务；完成后必须 stopSelf。
+
+启动恢复与配对：
+
+- `AdbPortPersistence` 负责 `persist.adb.tcp.port` 的写入、回读和用户开关。
+- `FotaAgent` 负责三星 system UID 路径的可用性校验与前台触发。
+- `AdbPairingRunner` 是通知配对和自动配对共用的配对事务；密钥只在成功后提交。
+- 自动配对的无障碍配置必须继续限制 packageNames，不能在运行时扩大为全屏读取。
 
 终端：
 
@@ -576,6 +610,11 @@ API 日志轮转大小
 - tar、APK、XAPK、APKS 只接受预期的普通条目。
 - shell 命令参数使用固定参数形式，不拼接未验证字符串。
 - 自动化广播必须显式组件、令牌、签名，并尽可能校验发送方。
+- FOTA 命令广播必须 setPackage，并在发送前校验目标包精确 uid 1000。
+- starter 发现其他 UID 的旧 server 无法终止时，只有 system UID 路径可继续；
+  shell/root 必须退出，不能留下两个 server 竞争同一 Binder。
+- 持久 ADB 端口只能在写入并回读成功后显示为开启。
+- 自动配对服务只读取声明的 Settings 包，不得记录或保存配对码。
 - 服务端改动必须重启 server 后验证。
 - 不放宽系统检查来“让功能可用”。
 
@@ -588,9 +627,8 @@ API 日志轮转大小
 3. 模板套用可能漏掉“已有全部 scopes，但没有 Dhizuku 白名单”的应用。
 4. 批量快照缺失时若按“原本无权限”处理，会误撤销非本批新增授权。
 5. API 34+ 自动化的发送方校验和真机 Tasker 调用缺少完整验证。
-6. Android 13+ 存储代理降级、真实 content URI、ENOSPC、OBB 单独失败缺少设备验证。
+6. Android 13+ 存储代理降级和真实 content URI 缺少完整设备验证。
 7. release/R8 包没有完成与 debug 等价的设备回归。
-8. split 应用备份只保存 base APK，恢复提示不能等同于完整拆分安装包。
 
 ## 18. 构建
 
@@ -646,9 +684,8 @@ AutomationPolicyTest
 InstallPolicyTest
 InstallQueueModelTest
 ArchivePlanTest
-StorageModelsTest
+StorageErrorTest
 StoragePathsTest
-TarRoundTripTest
 ```
 
 验证优先级：
@@ -685,7 +722,7 @@ Dhizuku         DhizukuProvider, DhizukuSettings, DhizukuAdminState, DhizukuScop
 批量/模板       batch/*
 自动化          automation/*
 安装            installer/*
-存储/备份       server/storage/*, manager/storage/*
+存储代理        server/storage/*, manager/storage/*
 模块            AdbModuleManager, ModuleJsBridge, ModuleWebViewActivity
 更新            UpdateChecker, AutoUpdateScheduler, UpdateCheckJobService
 保活            WatchdogService, KeepAliveDaemon

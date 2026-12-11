@@ -18,17 +18,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 
 import androidx.core.os.bundleOf
+import androidx.core.view.doOnLayout
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
+import moe.shizuku.manager.app.AdaptiveTextHelper
 import moe.shizuku.manager.adb.AdbPairingState
 import moe.shizuku.manager.adb.PreferenceAdbKeyStore
 import moe.shizuku.manager.databinding.FragmentSubPageBinding
 import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.dhizuku.DhizukuAdminState
 import moe.shizuku.manager.starter.ServiceStartHelper
+import moe.shizuku.manager.starter.FotaAgent
 import moe.shizuku.manager.starter.Starter
 import moe.shizuku.manager.starter.StarterFragment
 import moe.shizuku.manager.ui.hint.HintPalette
@@ -94,6 +97,7 @@ class ActivationFragment : Fragment() {
                 palette = pal,
                 listState = listState,
                 onStartRoot = ::startWithRoot,
+                onStartSystem = ::startWithSystem,
                 onStartPairing = ::startWirelessPairing,
                 onStartAdbPaired = ::startAdbWithPairing,
                 onManualConnect = ::connectManualPort,
@@ -119,6 +123,7 @@ class ActivationFragment : Fragment() {
         shell.toolbar.setNavigationOnClickListener {
             findNavController().navigateUp()
         }
+        shell.appBar.doOnLayout { applyActivationToolbarColors() }
 
         uiState = uiState.copy(
             supportsWirelessAdb = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
@@ -129,6 +134,14 @@ class ActivationFragment : Fragment() {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
+    }
+
+    private fun applyActivationToolbarColors() {
+        val shell = shell ?: return
+        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        val color = AdaptiveTextHelper.resolveBehind(shell.appBar)?.colors?.title ?: return
+        shell.toolbar.setTitleTextColor(color)
+        shell.toolbar.navigationIcon?.setTint(color)
     }
 
     override fun onResume() {
@@ -150,16 +163,19 @@ class ActivationFragment : Fragment() {
             serviceMode = when {
                 !running -> ServiceMode.NOT_RUNNING
                 Shizuku.getUid() == 0 -> ServiceMode.ROOT
+                Shizuku.getUid() == android.os.Process.SYSTEM_UID -> ServiceMode.SYSTEM
                 else -> ServiceMode.ADB
             },
             dhizukuActive = DhizukuSettings.isActive(context),
             dhizukuAdminState = DhizukuSettings.adminState(context),
             dhizukuModeEnabled = DhizukuSettings.isModeEnabled(),
             rooted = EnvironmentUtils.isRooted(),
+            fotaStartSupported = FotaAgent.availability(context).supported,
             paired = hasKey,
             pairingConfirmed = AdbPairingState.isPaired(preferences),
             canAutoAdbStart = ServiceStartHelper.canAdbAutoStart(context),
             adbStarting = adbStarting,
+            adbCommand = Starter.adbCommand,
         )
     }
 
@@ -228,6 +244,25 @@ class ActivationFragment : Fragment() {
         findNavController().navigate(
             R.id.starter_fragment,
             bundleOf(StarterFragment.EXTRA_IS_ROOT to true),
+            moe.shizuku.manager.app.NavMotion.pageOptions(),
+        )
+    }
+
+    private fun startWithSystem() {
+        if (!FotaAgent.availability(requireContext()).supported) {
+            Toast.makeText(
+                requireContext(),
+                R.string.activation_system_unavailable,
+                Toast.LENGTH_LONG,
+            ).show()
+            return
+        }
+        findNavController().navigate(
+            R.id.starter_fragment,
+            bundleOf(
+                StarterFragment.EXTRA_IS_ROOT to false,
+                StarterFragment.EXTRA_IS_SYSTEM to true,
+            ),
             moe.shizuku.manager.app.NavMotion.pageOptions(),
         )
     }

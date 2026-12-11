@@ -18,6 +18,17 @@ import java.net.NetworkInterface
  */
 object NetworkUtils {
 
+    /** Whether a Wi-Fi network is present, even when it has no Internet validation. */
+    fun hasWifiNetwork(context: Context): Boolean {
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE)
+            as? ConnectivityManager ?: return false
+        return runCatching {
+            val network = manager.activeNetwork ?: return@runCatching false
+            manager.getNetworkCapabilities(network)
+                ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        }.getOrDefault(false)
+    }
+
     fun isOnline(context: Context): Boolean {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE)
             as? ConnectivityManager ?: return true

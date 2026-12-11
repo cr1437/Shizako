@@ -178,31 +178,44 @@ static int check_selinux(const char *s, const char *t, const char *c, const char
     return res;
 }
 
-static int switch_cgroup() {
+static int move_into_cgroup(const char *path, int pid) {
+    if (!cgroup::switch_cgroup(path, pid)) {
+        printf("info: switch cgroup, could not move this process into %s\n", path);
+        return 0;
+    }
+    printf("info: switch cgroup, moved this process into %s\n", path);
+    return 1;
+}
+
+/**
+ * Move the future server out of the cgroup inherited from the app that launched
+ * the starter. The system-UID path is launched by Samsung's FOTA agent, which is
+ * force-stopped immediately afterwards; leaving the child in that app's cgroup
+ * would make the platform tear the server down with the agent.
+ */
+static int switch_cgroup(bool system_uid) {
     int pid = getpid();
-    if (cgroup::switch_cgroup("/acct", pid)) {
-        printf("info: switch cgroup succeeded, cgroup in /acct\n");
-        return 0;
-    }
-    if (cgroup::switch_cgroup("/dev/cg2_bpf", pid)) {
-        printf("info: switch cgroup succeeded, cgroup in /dev/cg2_bpf\n");
-        return 0;
-    }
-    if (cgroup::switch_cgroup("/sys/fs/cgroup", pid)) {
-        printf("info: switch cgroup succeeded, cgroup in /sys/fs/cgroup\n");
-        return 0;
+    int moved = 0;
+    moved += move_into_cgroup("/acct", pid);
+    moved += move_into_cgroup("/sys/fs/cgroup", pid);
+    moved += move_into_cgroup("/dev/cg2_bpf", pid);
+    if (system_uid) {
+        moved += move_into_cgroup("/acct/uid_0", pid);
+        moved += move_into_cgroup("/sys/fs/cgroup/uid_0", pid);
     }
     char buf[PROP_VALUE_MAX + 1];
     if (__system_property_get("ro.config.per_app_memcg", buf) > 0 &&
         strncmp(buf, "false", 5) != 0) {
-        if (cgroup::switch_cgroup("/dev/memcg/apps", pid)) {
-            printf("info: switch cgroup succeeded, cgroup in /dev/memcg/apps\n");
-            return 0;
-        }
+        moved += move_into_cgroup("/dev/memcg/apps", pid);
+        if (system_uid) moved += move_into_cgroup("/dev/memcg/apps/uid_0", pid);
     }
-    printf("warn: can't switch cgroup\n");
-    fflush(stdout);
-    return -1;
+    if (moved == 0) {
+        printf("warn: can't switch cgroup: every path refused\n");
+        fflush(stdout);
+        return -1;
+    }
+    printf("info: switch cgroup, moved this process in %d hierarchies\n", moved);
+    return 0;
 }
 
 /**
@@ -267,6 +280,10 @@ static bool is_our_server(pid_t pid) {
     return false;
 }
 
+static int s_killed_count = 0;
+static bool s_kill_denied = false;
+static uid_t s_starter_uid = 0;
+
 int main(int argc, char *argv[]) {
     std::string apk_path;
     for (int i = 0; i < argc; ++i) {
@@ -276,15 +293,16 @@ int main(int argc, char *argv[]) {
     }
 
     uid_t uid = getuid();
-    if (uid != 0 && uid != 2000) {
-        perrorf("fatal: run Shizuku from non root nor adb user (uid=%d).\n", uid);
+    s_starter_uid = uid;
+    if (uid != 0 && uid != 1000 && uid != 2000) {
+        perrorf("fatal: run Shizuku from non root/system/adb user (uid=%d).\n", uid);
         exit(EXIT_FATAL_UID);
     }
 
     se::init();
 
-    if (uid == 0) {
-        switch_cgroup();
+    if (uid == 0 || uid == 1000) {
+        switch_cgroup(uid == 1000);
 
         if (android_get_device_api_level() >= 29) {
             printf("info: switching mount namespace to init...\n");
@@ -328,20 +346,38 @@ int main(int argc, char *argv[]) {
     printf("info: killing old process...\n");
     fflush(stdout);
 
+    s_killed_count = 0;
+    s_kill_denied = false;
     foreach_proc([](pid_t pid) {
         if (pid == getpid()) return;
 
         if (!is_our_server(pid)) return;
 
-        if (kill(pid, SIGKILL) == 0)
+        if (kill(pid, SIGKILL) == 0) {
             printf("info: killed %d (our server)\n", pid);
-        else if (errno == EPERM) {
-            perrorf("fatal: can't kill %d, please stop the running Shizako service from the app first.\n", pid);
-            exit(EXIT_FATAL_KILL);
+            s_killed_count++;
+        } else if (errno == EPERM) {
+            // The Samsung system-UID path may need to replace a shell/root
+            // server it cannot signal. For shell/root starts, however, silently
+            // starting beside the old server leaves two privileged processes
+            // racing for the same binder; keep those paths fail closed.
+            if (s_starter_uid == 1000) {
+                perrorf("warn: can't kill %d (owned by another uid), starting anyway for system uid\n", pid);
+            } else {
+                perrorf("fatal: can't kill %d, please stop the running Shizako service from the app first.\n", pid);
+                s_kill_denied = true;
+            }
         } else {
             printf("warn: failed to kill %d\n", pid);
         }
     });
+    if (s_kill_denied) {
+        exit(EXIT_FATAL_KILL);
+    }
+    if (s_killed_count > 0) {
+        printf("info: cleanly terminated %d existing server process(es)\n", s_killed_count);
+        usleep(100000);
+    }
 
     if (access(apk_path.c_str(), R_OK) == 0) {
         printf("info: use apk path from argv\n");

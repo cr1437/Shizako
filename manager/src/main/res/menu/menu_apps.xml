@@ -26,9 +26,9 @@
         android:title="@string/template_title"
         app:showAsAction="never" />
 
-    <!-- 应用数据备份/恢复（F3/F4/F5）：单个或多个应用都在这个页面里勾选 -->
+    <!-- 第三方应用的独立存储代理授权 -->
     <item
-        android:id="@+id/menu_data_backup"
-        android:title="@string/storage_title"
+        android:id="@+id/menu_storage_proxy"
+        android:title="@string/storage_proxy_title"
         app:showAsAction="never" />
 </menu>

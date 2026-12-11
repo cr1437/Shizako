@@ -41,6 +41,7 @@ import moe.shizuku.manager.ui.hint.HintStyle
 data class PairingTutorialState(
     val notificationEnabled: Boolean = true,
     val isMiui: Boolean = false,
+    val automaticPairingEnabled: Boolean = false,
 )
 
 /**
@@ -57,6 +58,7 @@ fun AdbPairingTutorialScreen(
     palette: HintPalette,
     listState: LazyListState,
     onCollapsedChange: (Boolean) -> Unit,
+    onEnableAutomaticPairing: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
     modifier: Modifier = Modifier,
@@ -67,7 +69,17 @@ fun AdbPairingTutorialScreen(
         modifier = modifier,
         // 页面本身有横向推入动画，卡片阶梯晚 120ms 再开始，避免两层动画打架
     ) {
-        item { Box(modifier = Modifier.itemEntrance(0)) { HeroCard(state, palette, onOpenNotificationSettings, onOpenDeveloperOptions) } }
+        item {
+            Box(modifier = Modifier.itemEntrance(0)) {
+                HeroCard(
+                    state,
+                    palette,
+                    onEnableAutomaticPairing,
+                    onOpenNotificationSettings,
+                    onOpenDeveloperOptions,
+                )
+            }
+        }
         item { Box(modifier = Modifier.itemEntrance(1)) { StepsCard(palette) } }
         item { Box(modifier = Modifier.itemEntrance(2)) { NotesCard(state, palette, onOpenNotificationSettings) } }
     }
@@ -78,6 +90,7 @@ fun AdbPairingTutorialScreen(
 private fun HeroCard(
     state: PairingTutorialState,
     palette: HintPalette,
+    onEnableAutomaticPairing: () -> Unit,
     onOpenNotificationSettings: () -> Unit,
     onOpenDeveloperOptions: () -> Unit,
 ) {
@@ -119,9 +132,22 @@ private fun HeroCard(
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             HintPrimaryButton(
                 palette = palette,
-                text = stringResource(R.string.development_settings),
-                onClick = onOpenDeveloperOptions,
+                text = stringResource(
+                    if (state.automaticPairingEnabled) {
+                        R.string.adb_pairing_auto_open_settings
+                    } else {
+                        R.string.adb_pairing_auto_enable
+                    }
+                ),
+                onClick = onEnableAutomaticPairing,
             )
+            if (!state.automaticPairingEnabled) {
+                HintSecondaryButton(
+                    palette = palette,
+                    text = stringResource(R.string.development_settings),
+                    onClick = onOpenDeveloperOptions,
+                )
+            }
             if (!state.notificationEnabled) {
                 HintSecondaryButton(
                     palette = palette,
@@ -130,6 +156,17 @@ private fun HeroCard(
                 )
             }
         }
+        Text(
+            text = stringResource(
+                if (state.automaticPairingEnabled) {
+                    R.string.adb_pairing_auto_ready
+                } else {
+                    R.string.adb_pairing_auto_unavailable
+                }
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (state.automaticPairingEnabled) palette.accent else palette.variant,
+        )
     }
 }
 

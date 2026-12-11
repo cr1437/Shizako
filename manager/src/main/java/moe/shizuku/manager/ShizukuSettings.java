@@ -1,9 +1,11 @@
 package moe.shizuku.manager;
 
 import android.app.ActivityThread;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.text.TextUtils;
 
@@ -16,6 +18,7 @@ import java.util.Locale;
 
 import moe.shizuku.manager.utils.EmptySharedPreferencesImpl;
 import moe.shizuku.manager.utils.EnvironmentUtils;
+import moe.shizuku.manager.receiver.BootCompleteReceiver;
 
 import static java.lang.annotation.RetentionPolicy.SOURCE;
 
@@ -30,6 +33,9 @@ public class ShizukuSettings {
     public static final String HIGH_REFRESH_RATE = "high_refresh_rate";
     public static final String WATCHDOG_ENABLED = "watchdog_enabled";
     public static final String AUTO_UPDATE = "auto_update";
+
+    /** Keep adbd's classic TCP port in persist.adb.tcp.port so it survives a reboot. */
+    public static final String PERSIST_ADB_PORT = "persist_adb_port";
 
     /** 开机后自动关掉 USB 调试（照搬 Shevery：ADB 启动过 Shizuku 之后把口子关上更安全） */
     public static final String AUTO_DISABLE_USB_DEBUGGING = "auto_disable_usb_debugging";
@@ -87,12 +93,14 @@ public class ShizukuSettings {
             LaunchMethod.UNKNOWN,
             LaunchMethod.ROOT,
             LaunchMethod.ADB,
+            LaunchMethod.SYSTEM,
     })
     @Retention(SOURCE)
     public @interface LaunchMethod {
         int UNKNOWN = -1;
         int ROOT = 0;
         int ADB = 1;
+        int SYSTEM = 2;
     }
 
     @LaunchMethod
@@ -102,6 +110,56 @@ public class ShizukuSettings {
 
     public static void setLastLaunchMode(@LaunchMethod int method) {
         getPreferences().edit().putInt("mode", method).apply();
+    }
+
+    /**
+     * Whether the user asked for a one-shot service start after boot.
+     *
+     * This is deliberately independent of the watchdog. The preference is the source
+     * of truth; the receiver enabled state is only its manifest-level projection.
+     */
+    public static boolean isStartOnBootEnabled() {
+        return getPreferences().getBoolean(KEEP_START_ON_BOOT, true);
+    }
+
+    /**
+     * Older builds stored this toggle only in the manifest component state. Carry
+     * that choice into the preference once, so upgrading does not silently turn a
+     * receiver the user disabled back on.
+     */
+    public static void migrateStartOnBoot(@NonNull Context context) {
+        if (getPreferences().contains(KEEP_START_ON_BOOT)) return;
+        ComponentName receiver = new ComponentName(context.getPackageName(), BootCompleteReceiver.class.getName());
+        boolean enabled = context.getPackageManager().getComponentEnabledSetting(receiver)
+                != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        getPreferences().edit().putBoolean(KEEP_START_ON_BOOT, enabled).apply();
+    }
+
+    public static void setStartOnBootEnabled(boolean enabled) {
+        getPreferences().edit().putBoolean(KEEP_START_ON_BOOT, enabled).apply();
+    }
+
+    /**
+     * Keep the boot receiver registered regardless of the one-shot start preference.
+     *
+     * The same broadcast is how an independently enabled watchdog returns after a
+     * reboot; disabling the component with the start-on-boot switch coupled the two
+     * features and left the watchdog unable to start.
+     */
+    public static void updateBootReceiver(@NonNull Context context) {
+        ComponentName receiver = new ComponentName(context.getPackageName(), BootCompleteReceiver.class.getName());
+        context.getPackageManager().setComponentEnabledSetting(
+                receiver,
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP);
+    }
+
+    public static boolean isPersistAdbPortEnabled() {
+        return getPreferences().getBoolean(PERSIST_ADB_PORT, false);
+    }
+
+    public static void setPersistAdbPortEnabled(boolean enabled) {
+        getPreferences().edit().putBoolean(PERSIST_ADB_PORT, enabled).apply();
     }
 
     /** 默认开启（2026-09-14 起）：激活完自动把 ADB 切到本机 TCP 5555，免网络也能直连回来。 */

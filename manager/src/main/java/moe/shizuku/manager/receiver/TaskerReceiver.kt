@@ -64,12 +64,8 @@ class TaskerReceiver : BroadcastReceiver() {
                             }
                         }
                         ShizukuSettings.LaunchMethod.ADB -> {
-                            if (ServiceStartHelper.canAdbAutoStart(context)) {
-                                ServiceStartHelper.startAdb(context)
-                                showToast(context, R.string.tasker_started_adb)
-                            } else {
-                                showToast(context, R.string.tasker_adb_unavailable)
-                            }
+                            ServiceStartHelper.startAdb(context)
+                            showToast(context, R.string.tasker_started_adb)
                         }
                         else -> showToast(context, R.string.tasker_no_launch_mode)
                     }
@@ -103,12 +99,8 @@ class TaskerReceiver : BroadcastReceiver() {
                         showToast(context, R.string.tasker_already_running)
                         return
                     }
-                    if (ServiceStartHelper.canAdbAutoStart(context)) {
-                        ServiceStartHelper.startAdb(context)
-                        showToast(context, R.string.tasker_started_adb)
-                    } else {
-                        showToast(context, R.string.tasker_adb_unavailable)
-                    }
+                    ServiceStartHelper.startAdb(context)
+                    showToast(context, R.string.tasker_started_adb)
                 }
                 ACTION_ACTIVATE_DHIZUKU -> {
                     // 模式开关关掉后不允许再由外部自动化激活，否则「关闭」只是 UI 假象

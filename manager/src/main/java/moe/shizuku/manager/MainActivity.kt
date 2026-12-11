@@ -29,12 +29,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
+import moe.shizuku.manager.app.AdaptiveTextHelper
 import moe.shizuku.manager.app.AppActivity
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.databinding.ActivityMainBinding
@@ -115,7 +117,6 @@ class MainActivity : AppActivity() {
     /** 从主题解析出来的底栏配色（切主题 / 切风格都会 recreate 本 Activity） */
     private var navAccent = 0
     private var navOnAccent = 0
-    private var navOnSurface = 0
     private var navOnSurfaceVariant = 0
     private var navSurfaceContainer = 0
     private var navSecondaryContainer = 0
@@ -368,6 +369,16 @@ class MainActivity : AppActivity() {
 
             // 风格状态：设置里切换后立即重组 → 宿主尺寸对齐 + 底栏形变过渡
             val glass = moe.shizuku.manager.ui.style.UiStyle.isGlass
+            var adaptiveNav by androidx.compose.runtime.remember(glass) {
+                mutableStateOf<AdaptiveTextHelper.RegionSample?>(null)
+            }
+            val adaptiveNavValue = adaptiveNav
+            val adaptiveOnSurfaceVariant = when {
+                adaptiveNavValue == null -> Color(navOnSurfaceVariant)
+                adaptiveNavValue.luminance <= AdaptiveTextHelper.DEFAULT_LUMINANCE_THRESHOLD ->
+                    Color.White.copy(alpha = 0.78f)
+                else -> Color.Black.copy(alpha = 0.72f)
+            }
             // 实时磨砂也作为依赖读进来（isLiveBlurEnabled 内部订阅了 version 状态）：
             // 以前只在 AppActivity.onCreate 里读一次，所以开关拨完必须退出重进才生效。
             val liveBlur = moe.shizuku.manager.ui.glass.GlassMaterials.isLiveBlurEnabled()
@@ -380,6 +391,14 @@ class MainActivity : AppActivity() {
                 applyNavBarStyle()
                 // 已经接好线的情况下，这里即时开 / 关，不需要重建 Activity
                 binding.navBlur.setBlurEnabled(active)
+                // onCreate 首次组合时底栏尚未完成测量，延后一帧再按实际区域取色。
+                binding.navCapsule.doOnLayout {
+                    adaptiveNav = if (glass) {
+                        AdaptiveTextHelper.resolveBehind(binding.navCapsule)
+                    } else {
+                        null
+                    }
+                }
             }
 
             // 入口与顺序来自用户自定义（设置 → 底部栏），改完立即重组，不重建 Activity
@@ -416,9 +435,8 @@ class MainActivity : AppActivity() {
                     bottomMargin = 0.dp,
                     accent = Color(navAccent),
                     selectedContentColor = Color(navOnAccent),
-                    unselectedContentColor = Color(navOnSurface),
-                    // 磨砂底由 View 侧 BlurView 提供
-                    frosted = false,
+                    unselectedContentColor = adaptiveOnSurfaceVariant,
+                    // Haze 负责玻璃材质；View 侧 BlurView 仍是可选的“实时磨砂”增强。
                     glowOverflow = glowOverflow,
                 )
             } else {
@@ -431,8 +449,8 @@ class MainActivity : AppActivity() {
                         indicator = Color(navSecondaryContainer),
                         selectedIcon = Color(navOnSecondaryContainer),
                         selectedText = Color(navOnSecondaryContainer),
-                        unselectedIcon = Color(navOnSurfaceVariant),
-                        unselectedText = Color(navOnSurfaceVariant),
+                        unselectedIcon = adaptiveOnSurfaceVariant,
+                        unselectedText = adaptiveOnSurfaceVariant,
                         badgeContainer = Color(navAccent),
                         badgeText = Color(navOnAccent),
                     ),
@@ -450,7 +468,6 @@ class MainActivity : AppActivity() {
     private fun resolveNavColors() {
         navAccent = ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorPrimary)
         navOnAccent = ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorOnPrimary)
-        navOnSurface = ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorOnSurface)
         navOnSurfaceVariant =
             ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorOnSurfaceVariant)
         navSurfaceContainer =

@@ -52,9 +52,8 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 | Dhizuku mode | One tap makes her the Device Owner — persistent privilege, no root, no wireless debugging; revocable in-app |
 | Onboarding wizard | Step-by-step first-run guide (language / look / start method) that completes activation right inside; 10-second forced disclaimer |
 | Four activation methods | Root / wireless debugging / PC ADB / Dhizuku on one page; one-tap start once paired |
-| App data backup / restore | External data (`/sdcard/Android/data`, `obb`) packed into the SAF folder you pick, replace-style restore, batch queue, optional OBB / APK |
 | Privileged storage proxy | The server exposes a restricted file API as shell/root: four-tier access fallback + path allowlist + full audit; third-party apps need a separate grant |
-| Install trust list + batch queue | Trusted apps install without confirmation, external requests get a confirm dialog, XAPK / APKS / apk.1 supported, one failure doesn't stop the batch |
+| Install trust list + batch queue | Only trusted apps install silently; other callers use the system installer for APKs or Shizako's manual queue for XAPK / APKS |
 | EXEC_SHELL automation | Broadcast entry with token + signature verification for Tasker / MacroDroid to run privileged commands and get results by package name |
 | Batch grants / templates | Multi-select grant and revoke with impact confirmation, built-in + custom templates, SAF export / import |
 | One-click injection | Hand out permissions to common tools (Brevent, Island, Ice Box, Hail); download them in-app if missing |
@@ -66,30 +65,14 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 
 ---
 
-## <img src="docs/assets/icons/readme/download.svg" width="20" height="20" alt="" /> App data backup / restore
-
-Entry: **App management → top-right "App data backup / restore"**.
-
-- **Backup**: pick one or more apps → choose a SAF folder → go. By default it only packs external data
-  (`/sdcard/Android/data/<package>`, `/sdcard/Android/obb/<package>`); you can opt to include OBB / APK.
-  Data streams straight into the folder you chose — **no temporary archive on the device** — along with
-  a `<package>.meta.json` (package, version, time, Android version, whether OBB/APK is included).
-- **Restore**: pick the backup folder → it recognises `<package>.meta.json` → **confirm overwrite** → restore.
-  Restore is **replace-style**: it extracts to staging first and swaps at the end, so a failed extraction
-  never touches your existing data; an OBB failure is reported separately; if the target app isn't
-  installed it asks you to install it first (a backup containing the APK can go straight to the installer).
-- **Batch**: backups run through a queue — sequential, one failure doesn't stop the rest, cancellable.
-- **Scope**: a full `/data/data` backup is out of scope (external data only).
-
----
-
 ## <img src="docs/assets/icons/readme/package.svg" width="20" height="20" alt="" /> Installer: trust list + batch queue
 
 - **Trusted-app direct install**: requests from apps that pass the signature + uid checks install without
   a confirmation dialog; the decision order is fixed (caller first, then policy, installation last) and the
   trust list is maintained in "Settings → Installer".
-- **External requests**: anything not on the trust list gets a confirmation dialog (deny by default) and is
-  written to history and the audit log.
+- **External requests**: apps outside the trust list cannot use Shizako's privileged silent install. Normal
+  APKs go to the system installer; XAPK / APKS or batches open Shizako's manual queue and require the user
+  to press Start.
 - **Batch queue**: submit several packages at once — sequential, one failure doesn't stop the batch,
   pausable / cancellable / retryable; supports plain APK, WeChat-style `.apk.1`, XAPK (with splits and OBB),
   and APKS (bundletool output).
@@ -247,7 +230,7 @@ The server exposes an `IStorageProxy` interface (list / open / tar pack / safe e
 mkdir / exists). A third-party app needs **both**:
 
 1. a normal Shizuku grant in Shizako;
-2. its "Storage proxy" switch turned on separately in "Data backup / restore → Third-party calls".
+2. its "Storage proxy" switch turned on separately in "App management → Storage proxy".
 
 Every call writes an audit line (caller uid, operation, path digest, result, duration). Paths pass an
 allowlist and injection checks first — escalation, `../` and shell metacharacters are rejected.
@@ -296,7 +279,7 @@ cd Shizako
 ```
 Shizako/
 ├── manager/          Android app itself (Kotlin, ~50k lines, ~85% of the repo)
-│   └── storage/      App data backup / restore
+│   └── storage/      Storage-proxy client and third-party grants
 ├── server/           Privileged service process (Java, runs as shell / root)
 │   └── storage/      Privileged storage proxy implementation
 ├── starter/          Service starter (spawns the server process)
@@ -333,23 +316,15 @@ A: No. Wireless debugging / USB is enough; root also works and gives more option
 A: It's Shizuku-API ecosystem compatible — apps built with the official SDK connect with zero changes.
 Per upstream licensing it uses its own package and permission names and takes no upstream authority, so it
 coexists with official Shizuku on the same device; on top of that it adds Dhizuku compatibility,
-one-click injection, data backup and other features of its own.
+one-click injection, storage proxy and other features of its own.
 
 </details>
 
 <details>
-<summary><b>Q: Does backup touch `/data/data`?</b></summary>
-
-A: No. It handles external data only (`/sdcard/Android/data`, `/sdcard/Android/obb`); full `/data/data`
-backups are out of scope.
-
-</details>
-
-<details>
-<summary><b>Q: How does a third-party backup tool use the storage proxy?</b></summary>
+<summary><b>Q: How does a third-party tool use the storage proxy?</b></summary>
 
 A: Give it a normal Shizuku grant first, then turn on its "Storage proxy" switch separately in
-"Data backup / restore → Third-party calls". With a Shizuku grant but without the switch, the API refuses
+"App management → Storage proxy". With a Shizuku grant but without the switch, the API refuses
 explicitly and records the audit line.
 
 </details>

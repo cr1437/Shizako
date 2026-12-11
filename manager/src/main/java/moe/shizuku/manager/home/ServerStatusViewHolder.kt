@@ -11,6 +11,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.databinding.HomeServerStatusBinding
 import moe.shizuku.manager.model.ServiceStatus
+import moe.shizuku.manager.model.ServerIdentity
 import rikka.html.text.HtmlCompat
 import rikka.html.text.toHtml
 import rikka.recyclerview.BaseViewHolder
@@ -40,7 +41,7 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
         val context = itemView.context
         val status = data
         val ok = status.isRunning
-        val isRoot = status.uid == 0
+        val identity = ServerIdentity.fromUid(status.uid)
         val apiVersion = status.apiVersion
         val patchVersion = status.patchVersion
         if (ok) {
@@ -72,7 +73,7 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
             // activity 只是用来确认当前在前台，避免后台存活时误触
             @Suppress("UNUSED_EXPRESSION") activity
         }
-        val user = if (isRoot) "root" else "adb"
+        val user = identity.label
         val title = if (ok) {
             context.getString(R.string.home_status_service_is_running, context.getString(R.string.app_name))
         } else {
