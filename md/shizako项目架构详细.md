@@ -669,6 +669,8 @@ MR 合并并完成 F-Droid 构建后，`https://f-droid.org/api/v1/packages/com.
 返回目标 `versionCode` 和对应 `-f` 版本名，才能标记发布完成。GitHub Release
 默认只承载普通版 APK，两个发布通道分别验收。
 
+每次正式发布必须同时创建并推送版本 tag 和 GitHub Release；只推送源码不算发布。
+
 日志和 JSON 摘要位于 `build/agent-gate/`。
 
 不要同时运行模拟器和 Gradle 构建。本机内存压力曾导致宿主崩溃。
