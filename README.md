@@ -108,6 +108,8 @@
 
 图文并茂的完整教程在[官网激活指南](https://cr1437.github.io/Shizako/act/)；流程与上游 Shizuku 一致，也可参考[上游配置指南](https://shizuku.rikka.app/zh-hans/guide/setup/)，把 Shizuku 换成 Shizako 即可。
 
+**小米 / Redmi（MIUI）设置 Device Owner 提示：** 如果组件名与上面的命令一致，却报 `SecurityException: Calling identity is not authorized`，这是系统在授权检查阶段拒绝了 ADB shell，还没有检查到 Shizako 的管理员组件，不是 Shizako 的应用内开关能绕过的限制。可先按 [Tasker 的 MIUI 说明](https://tasker.joaoapps.com/userguide/en/help/ah_device_owner.html)在开发者选项开启「USB 调试（安全设置）」及「通过 USB 安装应用」（名称随 MIUI 版本变化）；若开启这些选项需要登录小米账号，按系统流程开启后退出账号，并清除设备上的所有账户，再重试原命令。其他报错（例如 `already some accounts on the device` 或 `Unknown admin`）对应不同原因，不能套用此处理。
+
 ### 第三步：发通行证
 
 打开想授权的应用，Shizako 会弹出授权框 —— 点同意，权限到手；点拒绝，礼貌再见。每一张「通行证」都记在小本本上，随时可以在设置里收回。

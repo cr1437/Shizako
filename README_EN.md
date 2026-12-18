@@ -120,6 +120,8 @@ A step-by-step illustrated guide lives on the [website activation page](https://
 the flow matches upstream Shizuku, so the [upstream setup guide](https://shizuku.rikka.app/guide/setup/)
 also applies with Shizuku swapped for Shizako.
 
+**Xiaomi / Redmi (MIUI) Device Owner note:** If the component matches the command above but `dpm` reports `SecurityException: Calling identity is not authorized`, Android is rejecting the ADB shell at its caller-authorization check, before it examines Shizako's admin receiver. This is a vendor restriction that no in-app Shizako toggle can bypass. First try enabling “USB debugging (Security settings)” and “Install via USB” in Developer options (names vary by MIUI version), following the [Tasker MIUI guidance](https://tasker.joaoapps.com/userguide/en/help/ah_device_owner.html). If those toggles require a Xiaomi account, sign in as required to enable them, then sign out and remove every account on the device before retrying the original command. Other errors such as `already some accounts on the device` or `Unknown admin` have different causes and need different fixes.
+
 ### Step 3: Hand out passes
 
 Open the app you want to authorise and Shizako shows the permission dialog — agree, and the power is theirs;
