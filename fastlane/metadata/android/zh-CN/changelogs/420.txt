@@ -1,0 +1,3 @@
+• 加固存储代理删除/恢复保护、XAPK OBB 处理、应用列表查询与 Dhizuku 授权校验。
+• Android 16 上旧版 Dhizuku 客户端在系统隐藏身份时仅弹窗确认，不再静默回传既有授权或自动放行。
+• Tasker/MacroDroid 广播现仅允许 adb shell 或 root 发送；更新下载只接受 HTTPS。

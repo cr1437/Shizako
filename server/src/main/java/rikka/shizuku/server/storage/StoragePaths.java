@@ -177,21 +177,122 @@ public final class StoragePaths {
 
     /**
      * 删除保护（比 {@link #isRootOrAncestor} 更严）：
-     * 除了根目录与它们的祖先，还保护「所有人的外部数据总目录」——
-     * `/sdcard/Android`、`/sdcard/Android/data`、`/sdcard/Android/obb`。
-     * 删掉它们等于把设备上所有应用的外部数据一起清空，接口层面直接堵死。
+     * 除了根目录与它们的祖先，还保护各用户的外部存储根目录、Android 容器
+     * （`Android`、`Android/data|obb|media`）与应用数据用户目录。
+     * 删掉它们等于把设备上某个用户或所有应用的数据一起清空，接口层面直接堵死。
+     *
+     * 入参是 {@link #check} 返回的 canonical 路径：Android 上 /sdcard 是指向
+     * /storage/emulated/&lt;n&gt; 的软链接，只按 /sdcard 前缀匹配会被 canonical 路径绕过。
+     * 这里同样按任意用户编号保护，并容忍尾斜杠；null、空字符串 fail closed。
      */
     public static boolean isDeleteForbidden(String canonicalPath) {
-        if (isRootOrAncestor(canonicalPath)) {
+        if (canonicalPath == null || canonicalPath.isEmpty()) {
+            return true;
+        }
+        String path = normalizeTrailingSlash(canonicalPath);
+        if ("/".equals(path) || isRootOrAncestor(path)) {
             return true;
         }
         for (String protectedPath : PROTECTED_CONTAINERS) {
-            if (protectedPath.equals(canonicalPath)
-                    || protectedPath.startsWith(canonicalPath + "/")) {
+            if (isSameOrAncestor(path, protectedPath)) {
                 return true;
             }
         }
+        String[] parts = path.split("/"); // parts[0] 是 ""
+        // /data/user/<n>、/data/user_de/<n>
+        if (isUserRoot(parts, "data", "user") || isUserRoot(parts, "data", "user_de")) {
+            return true;
+        }
+        // /data/media/<n>[/Android[/data|obb|media]]
+        if (isPerUserExternalProtected(parts, 1, "data", "media")) {
+            return true;
+        }
+        // /storage/emulated/<n>[/Android[/data|obb|media]]
+        if (isPerUserExternalProtected(parts, 1, "storage", "emulated")) {
+            return true;
+        }
+        // /mnt/user/<n>[/emulated[/<m>[/Android[/data|obb|media]]]]
+        return isMntUserProtected(parts);
+    }
+
+    private static String normalizeTrailingSlash(String path) {
+        int end = path.length();
+        while (end > 1 && path.charAt(end - 1) == '/') {
+            end--;
+        }
+        return end == path.length() ? path : path.substring(0, end);
+    }
+
+    private static boolean isSameOrAncestor(String candidate, String protectedPath) {
+        return protectedPath.equals(candidate) || protectedPath.startsWith(candidate + "/");
+    }
+
+    private static boolean isUserRoot(String[] parts, String seg1, String seg2) {
+        return parts.length == 4
+                && seg1.equals(parts[1])
+                && seg2.equals(parts[2])
+                && isDigits(parts[3]);
+    }
+
+    private static boolean isPerUserExternalProtected(String[] parts, int start, String seg1, String seg2) {
+        // parts: ["", seg1, seg2, "<n>", ...]
+        if (parts.length < start + 3
+                || !seg1.equals(parts[start])
+                || !seg2.equals(parts[start + 1])
+                || !isDigits(parts[start + 2])) {
+            return false;
+        }
+        return isProtectedExternalSuffix(parts, start + 3);
+    }
+
+    private static boolean isMntUserProtected(String[] parts) {
+        if (parts.length < 4
+                || !"mnt".equals(parts[1])
+                || !"user".equals(parts[2])
+                || !isDigits(parts[3])) {
+            return false;
+        }
+        if (parts.length == 4) {
+            return true; // /mnt/user/<n>
+        }
+        if (!"emulated".equals(parts[4])) {
+            return false;
+        }
+        if (parts.length == 5) {
+            return true; // /mnt/user/<n>/emulated
+        }
+        if (!isDigits(parts[5])) {
+            return false;
+        }
+        return isProtectedExternalSuffix(parts, 6);
+    }
+
+    private static boolean isProtectedExternalSuffix(String[] parts, int idx) {
+        if (parts.length == idx) {
+            return true; // 用户存储根目录本身，如 /storage/emulated/0
+        }
+        if (parts.length == idx + 1 && "Android".equals(parts[idx])) {
+            return true;
+        }
+        if (parts.length == idx + 2 && "Android".equals(parts[idx])) {
+            return "data".equals(parts[idx + 1])
+                    || "obb".equals(parts[idx + 1])
+                    || "media".equals(parts[idx + 1]);
+        }
         return false;
+    }
+
+    private static boolean isDigits(String s) {
+        if (s == null || s.isEmpty()) {
+            return false;
+        }
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static final String[] PROTECTED_CONTAINERS = {

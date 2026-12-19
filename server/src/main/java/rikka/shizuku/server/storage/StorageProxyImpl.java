@@ -140,6 +140,11 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
         long started = SystemClock.elapsedRealtime();
         try {
             String checked = StoragePaths.check(path);
+            // 恢复会按顶层条目替换/删除目标下的现有内容，绝不能落在受保护的用户存储根
+            // 或 Android 容器上（具体 App 子目录如 .../Android/data/<pkg> 仍允许）。
+            if (StoragePaths.isDeleteForbidden(checked)) {
+                throw new SecurityException("safePath rejected: refusing to restore over protected root");
+            }
             if (tar == null) {
                 throw new IOException("no tar stream");
             }

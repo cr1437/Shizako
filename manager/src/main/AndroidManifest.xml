@@ -372,10 +372,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- 旧版 Tasker/MacroDroid 广播入口：保留 action 兼容 shell/root 自动化，但用
+             INTERACT_ACROSS_USERS_FULL 收口（shell 与 root 有、普通第三方应用没有）。
+             不要再移除权限或直接 export=true 裸奔，否则任意应用都能触发下载/激活/启停。 -->
         <receiver
             android:name=".receiver.TaskerReceiver"
             android:enabled="true"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL"
+            tools:ignore="ExportedReceiver">
             <intent-filter>
                 <action android:name="com.churan.shizako.action.START" />
             </intent-filter>

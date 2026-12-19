@@ -284,6 +284,27 @@
   `sdk_full=37.2`、`PAGE_SIZE=16384`，debug APK 可安装并启动。
 - 遗留：任务快照仍可能触发同一上游断言；镜像或 emulator 更新后需要重新验证。
 
+### Android 16 默认隐藏 launchedFromUid，必须单独做 API 36 回归
+
+- 触发：API 31 上 `Activity.getLaunchedFromUid()` 能返回调用方 UID；同样代码在 API 36、
+  targetSdk 36 上，第三方 `startActivity`、`am start`，甚至带 `FLAG_ACTIVITY_NEW_TASK`
+  的 `startActivityForResult` 都返回 `-1`（或拿不到 `getCallingPackage()`），
+  依赖它鉴权的入口会把合法调用当作未知启动方拒绝。
+- 根因：Android 16 的 `ACCESS_SHARED_IDENTITY` 兼容变更默认隐藏身份。调用方只有通过
+  `ActivityOptions.setShareIdentityEnabled(true)` 显式共享，或与目标同 UID/平台签名，
+  才能读到 `launchedFromUid`/`launchedFromPackage`。`getCallingPackage()` 也不是
+  跨新任务启动时的可靠兜底。
+- 处理：调用方鉴权按 `SDK_INT >= 36` 分流：有系统身份时严格比对；API 36 上身份不可得时，
+  只能在“仅弹窗确认、不静默回传既有授权”的兼容路径与拒绝旧客户端之间取舍；不要用
+  `extra uid` 当作已验证身份。测试必须同时在 API 31 与 API 36 覆盖合法、伪造、已授权分支。
+- 验证：2026-12-19 在 API 36 release 上发现 `DhizukuPermissionActivity` 把合法客户端拒绝为
+  `unknown launcher uid`；按上述分流后恢复旧客户端弹窗流程；另在 API 31 确认
+  `launchedFromUid` 可见时仍严格拒绝 uid 不匹配。`dumpsys activity broadcasts` 可查到
+  `TaskerReceiver` 的权限拒绝记录。
+- 遗留：同类依赖 `launchedFromUid` 的 `InstallCaller` 仍需后续按同一规则处理；旧版
+  Dhizuku 客户端在 Android 16 无法仅靠平台恢复强身份验证，需客户端升级共享身份或
+  用户显式确认。
+
 ### 官方 Google APIs AVD 不能直接验证 App 的 root 启动
 
 - 触发：在 stock Google APIs 模拟器选择 ROOT 启动，期望 libsu 通过 `su` 获得 root。
@@ -295,6 +316,26 @@
 - 验证：BootReceiver 日志可确认 `mode=ROOT`、`binder=false`，随后
   `startRoot shell ... root=false`。
 - 遗留：需要提供真正的 rooted AVD 才能闭环 root 开机自启。
+
+### 无界面读取 Shizuku Binder 需要安装探针 APK，不能裸用 app_process
+
+- 触发：在 adb shell 用 app_process 调 `ActivityThread.systemMain()` 后通过
+  ContentResolver 读管理器 Provider 取 Binder，报
+  `Given calling package android does not match caller's uid`；修好 package 与
+  AttributionSource 后又报 `Unable to find app for caller ... IApplicationThread ...
+  when getting content provider`。
+- 根因：手工启动的 ActivityThread 未向 ActivityManager 注册应用线程，不能走正常
+  Provider 获取流程；不是 `INTERACT_ACROSS_USERS_FULL` 授权问题。
+- 处理：在 `build/` 下建一次性探针 APK（依赖 `:api`/`:provider`，保留
+  `rikka.shizuku.ShizukuProvider` 和普通 Activity），安装并重启 `shizako_server`
+  后由服务端正常推送 Binder；探针结果写 logcat。需要存储代理时先在管理器 UI 给
+  探针包打开普通授权和“存储代理”开关。`getStorageProxy` 在 AIDL 声明为 `=107`，
+  实际 Binder 事务码是 `FIRST_CALL_TRANSACTION + 107`，应调用生成的
+  `IShizukuService.Stub` 接口而非手写 107。
+- 验证：2026-12-19 API 31 `shizako33` 上用探针取得 Binder，完成未授权
+  `getApplications`、StorageProxy 删除/恢复与 `DhizukuPermissionActivity` 伪造 UID 测试。
+- 遗留：`build/` 临时探针默认不进仓库；构建临时模块时要临时提供 settings include，
+  并在构建前关闭模拟器，构建完成后恢复设置。
 
 ## 手机 / 测试数据
 

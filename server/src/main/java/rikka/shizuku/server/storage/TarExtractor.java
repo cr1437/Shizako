@@ -31,13 +31,14 @@ import java.util.zip.GZIPInputStream;
  * 两种语义：
  * - {@link #extract}：解到目标目录，同名覆盖、其它保留（merge）；
  * - {@link #extractReplacing}：**先解到 staging，成功后再按顶层条目替换**——
- *   删旧的同名目录/文件，再把 staging 里的条目 rename 过去。这是管理器恢复的默认语义
- *   （规格 F4「覆盖」），失败时旧数据保持原样（staging 会被清掉）。
+ *   先把旧同名条目 rename 到 staging 内的回滚区，再把新条目 rename 过去；全部成功才清掉
+ *   备份。这是管理器恢复的默认语义（规格 F4「覆盖」），失败时逆序回滚旧数据。
  */
 public final class TarExtractor {
 
     private static final int BLOCK = 512;
     private static final int MAX_ENTRIES = 200_000;
+    private static final long MAX_FILE_BYTES = 8L * 1024L * 1024L * 1024L;
     private static final long MIN_FREE_BYTES = 1024L * 1024L;
     private static final String STAGING_PREFIX = ".shizako-restore-";
 
@@ -57,11 +58,13 @@ public final class TarExtractor {
 
     /**
      * 替换式解压（管理器恢复默认用它）：
-     * 1. 解到 `destRoot/.shizako-restore-<ts>`；任何失败只清 staging，目标目录不动；
-     * 2. 按 staging 的**顶层条目**（如 `<包名>/`）替换：删目标里同名旧目录 → rename 过去；
-     * 3. 删 staging。
+     * 1. 解到 `destRoot` 下新建的 `.shizako-restore-<ts>-<id>` staging；解压失败只清 staging；
+     * 2. 按 staging 的**顶层条目**（如 `<包名>/`）替换：先把目标里同名旧条目 rename 到
+     *    staging 内的回滚区，再把新条目 rename 过去；
+     * 3. 全部成功后才删 staging（含旧数据备份）；任一步失败则逆序回滚已替换条目，
+     *    旧数据保持原样。若回滚本身失败，保留 staging 并在异常里给出路径，绝不静默丢旧数据。
      *
-     * 这样既满足「覆盖」语义（旧文件不会残留），又不会在解压中途失败时把用户数据删一半。
+     * 这样既满足「覆盖」语义（旧文件不会残留），又不会在失败时把用户数据删一半。
      *
      * @return 解出的条目数
      */
@@ -70,12 +73,7 @@ public final class TarExtractor {
             throw new IOException("cannot create destination: " + destRoot.getAbsolutePath());
         }
 
-        File staging = new File(destRoot, STAGING_PREFIX
-                + System.currentTimeMillis() + "-"
-                + Integer.toHexString(System.identityHashCode(Thread.currentThread())));
-        if (!staging.mkdirs() && !staging.isDirectory()) {
-            throw new IOException("cannot create staging directory in " + destRoot.getAbsolutePath());
-        }
+        File staging = createStagingDirectory(destRoot);
 
         int entries;
         try {
@@ -94,24 +92,104 @@ public final class TarExtractor {
             throw new IOException("cannot list staging directory");
         }
 
+        List<Replacement> applied = new ArrayList<>();
+        boolean cleanupStaging = false;
         try {
+            File backupRoot = createRollbackDirectory(staging);
             for (File item : staged) {
                 String name = item.getName();
                 if (name.startsWith(STAGING_PREFIX)) {
                     continue; // 防御：嵌套 staging 不参与替换
                 }
                 File target = new File(destRoot, name);
-                if (target.exists() && !deleteRecursively(target)) {
-                    throw new IOException("cannot replace existing " + name);
+                // 旧数据要先移走再移入新条目；但绝不能把受保护的用户存储根/Android 容器
+                // 当作 target 移走或删除（即使绕过 StorageProxyImpl 的入口守卫直接调用）。
+                if (StoragePaths.isDeleteForbidden(target.getCanonicalPath())) {
+                    throw new SecurityException("safePath rejected: refusing to replace protected container");
                 }
+                Replacement replacement = new Replacement(target);
+                if (target.exists()) {
+                    // 备份名用短序号，避免原文件名接近 255 字节上限时 backup rename 失败。
+                    replacement.backup = new File(backupRoot, Integer.toString(applied.size()));
+                    if (!target.renameTo(replacement.backup)) {
+                        throw new IOException("cannot move existing " + name + " aside");
+                    }
+                }
+                applied.add(replacement);
                 if (!item.renameTo(target)) {
                     throw new IOException("cannot move " + name + " into place");
                 }
+                replacement.placed = true;
             }
+            cleanupStaging = true;
+        } catch (IOException | RuntimeException e) {
+            cleanupStaging = rollback(applied);
+            if (!cleanupStaging) {
+                throw new IOException(
+                        "restore failed and rollback incomplete; old data kept in "
+                                + staging.getAbsolutePath(), e);
+            }
+            throw e;
         } finally {
-            deleteRecursively(staging);
+            if (cleanupStaging) {
+                deleteRecursively(staging);
+            }
         }
         return entries;
+    }
+
+    /**
+     * 创建本次恢复独占的 staging 目录。只接受 mkdir() 新建成功的目录，绝不复用
+     * 之前崩溃遗留或并发恢复的同名 staging（避免旧内容或旧符号链接混进本次恢复）。
+     */
+    private static File createStagingDirectory(File destRoot) throws IOException {
+        String base = STAGING_PREFIX
+                + System.currentTimeMillis() + "-"
+                + Integer.toHexString(System.identityHashCode(Thread.currentThread()));
+        for (int attempt = 0; attempt < 100; attempt++) {
+            File candidate = new File(destRoot, attempt == 0 ? base : base + "-" + attempt);
+            if (candidate.mkdir()) {
+                return candidate;
+            }
+            if (!candidate.exists()) {
+                throw new IOException("cannot create staging directory in " + destRoot.getAbsolutePath());
+            }
+        }
+        throw new IOException("cannot create unique staging directory in " + destRoot.getAbsolutePath());
+    }
+
+    /** 回滚备份放在 staging 内的独立目录，名字以 STAGING_PREFIX 开头，不参与顶层替换。 */
+    private static File createRollbackDirectory(File staging) throws IOException {
+        for (int attempt = 0; attempt < 100; attempt++) {
+            File candidate = new File(staging,
+                    STAGING_PREFIX + "old-" + System.nanoTime() + "-" + attempt);
+            if (candidate.mkdir()) {
+                return candidate;
+            }
+            if (!candidate.exists()) {
+                break;
+            }
+        }
+        throw new IOException("cannot create rollback directory in staging");
+    }
+
+    /**
+     * 逆序回滚已处理条目：先移掉本次放进去的新条目，再把旧数据备份 rename 回原位。
+     * 返回 false 表示有备份未能复位，调用方必须保留 staging 供恢复。
+     */
+    private static boolean rollback(List<Replacement> applied) {
+        boolean complete = true;
+        for (int i = applied.size() - 1; i >= 0; i--) {
+            Replacement replacement = applied.get(i);
+            if (replacement.placed && !deleteRecursively(replacement.target)) {
+                complete = false;
+                continue;
+            }
+            if (replacement.backup != null && !replacement.backup.renameTo(replacement.target)) {
+                complete = false;
+            }
+        }
+        return complete;
     }
 
     private static int extractInto(File destRoot, InputStream raw, Progress progress) throws IOException {
@@ -157,6 +235,9 @@ public final class TarExtractor {
                 long size = parseOctal(header, 124, 12);
                 if (size < 0) {
                     throw new IOException("bad tar entry size");
+                }
+                if (size > MAX_FILE_BYTES) {
+                    throw new IOException("tar entry too large");
                 }
                 long mtime = parseOctal(header, 136, 12);
                 int mode = (int) (parseOctal(header, 100, 8) & 07777);
@@ -421,6 +502,17 @@ public final class TarExtractor {
             this.dir = dir;
             this.mtime = mtime;
             this.mode = mode;
+        }
+    }
+
+    /** extractReplacing 中一个顶层条目的替换记录，用于失败时逆序回滚。 */
+    private static final class Replacement {
+        final File target;
+        File backup;
+        boolean placed;
+
+        Replacement(File target) {
+            this.target = target;
         }
     }
 }

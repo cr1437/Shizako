@@ -272,6 +272,23 @@ object ArchivePlanner {
         return name.ifBlank { "split.apk" }
     }
 
+    private val SAFE_OBB_NAME = Regex("""^(?!\.)[A-Za-z0-9._-]+\.obb$""", RegexOption.IGNORE_CASE)
+
+    /**
+     * 从 ZIP 条目路径提取可安全写进 shell 的 OBB 文件名；不合法返回 null 让调用方跳过。
+     *
+     * 这里**不做 trim / 改名**：返回的 basename 必须与条目原名逐字符一致，否则
+     * `ObbSpec.fileName` 与 `PackageArchive` 解压后的 `PreparedObb.fileName`、
+     * 执行层白名单校验看到的值就可能不一致。
+     */
+    private fun safeObbFileName(entryPath: String): String? {
+        val normalized = entryPath.replace('\\', '/')
+        if (normalized.split('/').any { it == ".." }) return null
+        val base = normalized.substringAfterLast('/')
+        if (base.contains("..")) return null
+        return if (SAFE_OBB_NAME.matches(base)) base else null
+    }
+
     private fun obbsOf(root: Map<String, Any?>?, entries: List<String>): List<ObbSpec> {
         val out = LinkedHashMap<String, ObbSpec>()
         val existing = entries.toHashSet()
@@ -281,14 +298,15 @@ object ArchivePlanner {
             val map = MiniJson.asObject(item)
             val file = MiniJson.string(map, "file")?.trimStart('/')
                 ?: (item as? String)?.trimStart('/')
-            if (!file.isNullOrBlank() && file.endsWith(".obb", ignoreCase = true) && existing.contains(file)) {
-                out[file] = ObbSpec(file, file.substringAfterLast('/'))
-            }
+            if (file.isNullOrBlank() || !existing.contains(file)) return@forEach
+            val safeName = safeObbFileName(file) ?: return@forEach
+            out[file] = ObbSpec(file, safeName)
         }
         // ZIP 里实际有的（有些 XAPK 不写 obb 字段，但文件就在里面）
         entries.forEach { entry ->
             if (entry.endsWith(".obb", ignoreCase = true) && !entry.endsWith("/")) {
-                out.putIfAbsent(entry, ObbSpec(entry, entry.substringAfterLast('/')))
+                val safeName = safeObbFileName(entry) ?: return@forEach
+                out.putIfAbsent(entry, ObbSpec(entry, safeName))
             }
         }
         return out.values.toList()
@@ -325,7 +343,7 @@ internal object TocPb {
         return out.toList()
     }
 
-    private fun walk(bytes: ByteArray, depth: Int, out: MutableSet<String>) {
+    internal fun walk(bytes: ByteArray, depth: Int, out: MutableSet<String>) {
         var pos = 0
         while (pos < bytes.size) {
             val (key, next) = readVarint(bytes, pos) ?: return
@@ -335,7 +353,7 @@ internal object TocPb {
             when (wire) {
                 2 -> {
                     val (len, afterLen) = readVarint(bytes, pos) ?: return
-                    if (len < 0 || afterLen + len > bytes.size) return
+                    if (len < 0 || len > bytes.size - afterLen) return
                     val payload = bytes.copyOfRange(afterLen, afterLen + len.toInt())
                     pos = afterLen + len.toInt()
                     when (depth) {

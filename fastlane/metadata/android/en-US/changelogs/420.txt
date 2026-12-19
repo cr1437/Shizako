@@ -1,0 +1,3 @@
+• Hardened storage-proxy delete/restore protection, XAPK OBB handling, application-list authorization, and Dhizuku permission checks.
+• Android 16: legacy Dhizuku clients get a confirmation dialog when the system hides caller identity; existing grants are never silently returned.
+• Tasker/MacroDroid broadcasts now require adb shell or root; update downloads are HTTPS-only.

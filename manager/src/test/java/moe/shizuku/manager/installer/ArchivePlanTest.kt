@@ -1,11 +1,13 @@
 package moe.shizuku.manager.installer
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.File
 
 /**
  * XAPK / APKS 的归档解析（规格 F6/F7）。
@@ -104,6 +106,152 @@ class ArchivePlanTest {
     }
 
     @Test
+    fun `xapk drops unsafe obb names from manifest and zip scan`() {
+        val legalMain = "Android/obb/com.foo/main.1.com.foo.obb"
+        val legalPatch = "Android/obb/com.foo/patch.120.com.foo.obb"
+        val unsafe = listOf(
+            "Android/obb/com.foo/main';id;#.obb",
+            "Android/obb/com.foo/a..b.obb",
+            "Android/obb/com.foo/.hidden.obb",
+            "Android/obb/com.foo/ main.2.com.foo.obb",
+            "Android/obb/com.foo/\$(id).obb",
+        )
+        val zipOnlyUnsafe = listOf(
+            "Android/obb/com.foo/..\\evil.obb",
+            "Android/obb/com.foo/main\\';id;#.obb",
+        )
+        val entries = listOf("manifest.json", "base.apk", legalMain, legalPatch) + unsafe + zipOnlyUnsafe
+        val obbJson = (listOf(legalMain) + unsafe).joinToString(",") { """{"file": "$it"}""" }
+        val manifest = """
+            {
+              "package_name": "com.foo",
+              "split_apks": [{"file": "base.apk", "id": "base"}],
+              "obb": [$obbJson]
+            }
+        """.trimIndent()
+
+        val plan = ArchivePlanner.planXapk(entries, manifest)
+
+        assertEquals(listOf(legalMain, legalPatch), plan.obbs.map { it.entryPath })
+        assertEquals(listOf("main.1.com.foo.obb", "patch.120.com.foo.obb"), plan.obbs.map { it.fileName })
+    }
+
+    @Test
+    fun `windows separated obb entry keeps its safe basename`() {
+        val entry = "Android\\obb\\com.foo\\main.2.com.foo.obb"
+        val manifest = """{"package_name":"com.foo","split_apks":[{"file":"base.apk","id":"base"}]}"""
+        val plan = ArchivePlanner.planXapk(listOf("manifest.json", "base.apk", entry), manifest)
+        assertEquals(1, plan.obbs.size)
+        assertEquals(entry, plan.obbs[0].entryPath)
+        assertEquals("main.2.com.foo.obb", plan.obbs[0].fileName)
+    }
+
+    @Test
+    fun `planner and installer agree on obb file name policy`() {
+        val names = listOf(
+            "main.1.com.foo.obb",
+            "patch.120.com.foo.obb",
+            "Main.1.Com.Foo.OBB",
+            "com.foo-1_main.obb",
+            "a..b.obb",
+            ".hidden.obb",
+            "..obb",
+            "main';id;#.obb",
+            "\$(id).obb",
+            " main.1.com.foo.obb",
+            "main.1.com.foo.obb .obb",
+            "main.1.com.foo.obb;id.obb",
+            "main.1.com.foo.obb\\';id.obb",
+        )
+        names.forEach { name ->
+            val plan = ArchivePlanner.planZipScan(
+                listOf("base.apk", "Android/obb/com.foo/$name"),
+                PlanSource.XAPK_ZIP_SCAN,
+            )
+            val planned = plan.obbs.any { it.fileName == name }
+            assertEquals(
+                "planner/installer disagree on '$name'",
+                SessionInstaller.isSafeObbFileName(name),
+                planned,
+            )
+        }
+    }
+
+    @Test
+    fun `installer whitelist accepts only safe package names`() {
+        assertTrue(SessionInstaller.isSafePackageName("com.foo"))
+        assertTrue(SessionInstaller.isSafePackageName("com.foo.bar_1"))
+        assertTrue(SessionInstaller.isSafePackageName("Com.Foo2"))
+        assertFalse(SessionInstaller.isSafePackageName("foo"))
+        assertFalse(SessionInstaller.isSafePackageName("com..foo"))
+        assertFalse(SessionInstaller.isSafePackageName("com.foo-1"))
+        assertFalse(SessionInstaller.isSafePackageName("com.foo'; id; #"))
+        assertFalse(SessionInstaller.isSafePackageName("com.foo "))
+        assertFalse(SessionInstaller.isSafePackageName(" com.foo"))
+        assertFalse(SessionInstaller.isSafePackageName("com.foo/../bar"))
+        assertFalse(SessionInstaller.isSafePackageName(""))
+        assertFalse(SessionInstaller.isSafePackageName("1com.foo"))
+    }
+
+    @Test
+    fun `installer whitelist accepts only safe obb names`() {
+        assertTrue(SessionInstaller.isSafeObbFileName("main.1.com.foo.obb"))
+        assertTrue(SessionInstaller.isSafeObbFileName("patch.120.com.foo.obb"))
+        assertTrue(SessionInstaller.isSafeObbFileName("Main_1-foo.OBB"))
+        assertFalse(SessionInstaller.isSafeObbFileName("a..b.obb"))
+        assertFalse(SessionInstaller.isSafeObbFileName(".hidden.obb"))
+        assertFalse(SessionInstaller.isSafeObbFileName("main';id;#.obb"))
+        assertFalse(SessionInstaller.isSafeObbFileName("main.1.com.foo.obb "))
+        assertFalse(SessionInstaller.isSafeObbFileName(" main.1.com.foo.obb"))
+        assertFalse(SessionInstaller.isSafeObbFileName("dir/main.1.com.foo.obb"))
+        assertFalse(SessionInstaller.isSafeObbFileName("main.1.com.foo.obb\\"))
+        assertFalse(SessionInstaller.isSafeObbFileName("main.1.com.foo.ob"))
+        assertFalse(SessionInstaller.isSafeObbFileName("main.1.com.foo.obb\n"))
+    }
+
+    @Test
+    fun `shell quote keeps one argument and escapes embedded quotes`() {
+        assertEquals("'main.1.com.foo.obb'", SessionInstaller.shellQuote("main.1.com.foo.obb"))
+        assertEquals("'a'\\''b'", SessionInstaller.shellQuote("a'b"))
+        assertEquals("''\\''; id; #'", SessionInstaller.shellQuote("'; id; #"))
+        assertEquals(
+            "'/sdcard/Android/obb/com.foo/main.1.com.foo.obb'",
+            SessionInstaller.shellQuote("/sdcard/Android/obb/com.foo/main.1.com.foo.obb"),
+        )
+        assertEquals("'a b'", SessionInstaller.shellQuote("a b"))
+        assertEquals("'a\\b'", SessionInstaller.shellQuote("a\\b"))
+        assertEquals("''", SessionInstaller.shellQuote(""))
+    }
+
+    @Test
+    fun `installObbs rejects unsafe package name before shell runs`() {
+        val prepared = preparedObb("main.1.com.foo.obb")
+        assertEquals("invalid package name", SessionInstaller.installObbs(prepared, "com.foo';id;#"))
+        assertEquals("invalid package name", SessionInstaller.installObbs(prepared, "com.foo "))
+        assertEquals("invalid package name", SessionInstaller.installObbs(prepared, ""))
+    }
+
+    @Test
+    fun `installObbs rejects unsafe obb name before shell runs`() {
+        assertEquals(
+            "main';id;#.obb: invalid obb name",
+            SessionInstaller.installObbs(preparedObb("main.1.com.foo.obb", "main';id;#.obb"), "com.foo"),
+        )
+        assertEquals(
+            "a..b.obb: invalid obb name",
+            SessionInstaller.installObbs(preparedObb("a..b.obb"), "com.foo"),
+        )
+        assertEquals(
+            "main.1.com.foo.obb : invalid obb name",
+            SessionInstaller.installObbs(preparedObb("main.1.com.foo.obb "), "com.foo"),
+        )
+        assertEquals(
+            " main.1.com.foo.obb: invalid obb name",
+            SessionInstaller.installObbs(preparedObb(" main.1.com.foo.obb"), "com.foo"),
+        )
+    }
+
+    @Test
     fun `apks toc paths are used and base is detected`() {
         val toc = buildApksResult(
             variant(
@@ -136,6 +284,15 @@ class ArchivePlanTest {
         val toc = byteArrayOf(0x0A, raw.size.toByte(), 0x1A.toByte()) + raw + byteArrayOf(0x00)
         val paths = TocPb.parsePaths(toc)
         assertTrue(paths.any { it == "splits/base-master.apk" })
+    }
+
+    @Test
+    fun `toc pb length beyond remaining bytes is ignored without overflow`() {
+        // 字段 2 的 length varint 取 Long.MAX_VALUE：afterLen + len 会溢出成负数，沿用旧判断会越界 copyOfRange。
+        val bytes = byteArrayOf(0x12) + varint(Long.MAX_VALUE) + "x.apk".toByteArray(Charsets.UTF_8)
+        val out = linkedSetOf<String>()
+        TocPb.walk(bytes, 0, out)
+        assertTrue(out.isEmpty())
     }
 
     @Test
@@ -197,4 +354,15 @@ class ArchivePlanTest {
 
     private fun buildApksResult(vararg variants: ByteArray): ByteArray =
         concat(variants.map { lenField(2, it) }.toTypedArray())
+
+    private fun preparedObb(vararg names: String): PreparedPackage = PreparedPackage(
+        workDir = File("unused"),
+        format = PackageFormat.XAPK,
+        packageName = "com.foo",
+        versionName = "1.2.0",
+        versionCode = 120L,
+        splits = emptyList(),
+        obbs = names.map { PreparedObb(it, File("unused/$it"), "Android/obb/com.foo/$it") },
+        planSource = PlanSource.XAPK_MANIFEST,
+    )
 }

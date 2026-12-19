@@ -259,7 +259,9 @@ cd Shizako
 - Without `signing.properties` it falls back to the debug key (fine for personal use; **releases must use the project key** or users can't update over it)
 - Deeper build / test notes in [docs/BUILD.md](docs/BUILD.md)
 
-### Tasker / MacroDroid broadcasts
+### Tasker / MacroDroid broadcasts (adb shell / root only)
+
+These legacy broadcasts remain available for privileged automation, but the receiver is protected by `INTERACT_ACROSS_USERS_FULL`: only adb shell (uid 2000) or root can send them, and ordinary third-party apps (including Tasker / MacroDroid not running as root/shell) are rejected by the system. Send them from an adb shell or root environment with `am broadcast -n com.churan.shizako/moe.shizuku.manager.receiver.TaskerReceiver`; `DOWNLOAD_UPDATE` accepts HTTPS URLs only.
 
 | Action | Effect |
 |--------|------|
@@ -269,7 +271,7 @@ cd Shizako
 | `com.churan.shizako.action.START_ADB` | Start with wireless debugging |
 | `com.churan.shizako.action.ACTIVATE_DHIZUKU` | Activate Device Owner mode in one tap (requires a running Shizuku mode) |
 | `com.churan.shizako.action.QUERY_STATUS` | Query status (ordered broadcast returns `running`, `dhizuku`) |
-| `com.churan.shizako.action.DOWNLOAD_UPDATE` | Download the APK pointed to by the `url` extra with the built-in downloader |
+| `com.churan.shizako.action.DOWNLOAD_UPDATE` | Download the HTTPS APK pointed to by the `url` extra with the built-in downloader (disabled in F-Droid builds) |
 | `com.churan.shizako.action.NOTIFY_INSTALL` | Show a tappable notification to install the latest APK in Download |
 | `com.churan.shizako.action.EXEC_SHELL` | Privileged command execution (token + signature verification, see the automation section) |
 

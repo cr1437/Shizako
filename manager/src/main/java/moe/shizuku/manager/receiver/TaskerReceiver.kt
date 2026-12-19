@@ -14,6 +14,7 @@ import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.activation.ActivationRunner
 import moe.shizuku.manager.dhizuku.DhizukuSettings
+import moe.shizuku.manager.fdroid.FdroidBuild
 import moe.shizuku.manager.starter.ServiceStartHelper
 import rikka.shizuku.Shizuku
 
@@ -31,7 +32,9 @@ import rikka.shizuku.Shizuku
  *                                                the latest APK in Download/ when
  *                                                tapped (one tap → installer)
  *
- * All actions are exported so Tasker can send intents to them directly.
+ * The receiver stays exported for shell/root automation, but is protected by
+ * INTERACT_ACROSS_USERS_FULL in the manifest: ordinary third-party apps (including
+ * unprivileged Tasker/MacroDroid) are rejected by the system before onReceive.
  */
 class TaskerReceiver : BroadcastReceiver() {
 
@@ -117,16 +120,30 @@ class TaskerReceiver : BroadcastReceiver() {
                         showToast(context, R.string.tasker_dhizuku_not_running)
                         return
                     }
-                    Thread {
-                        val result = ActivationRunner.run(DhizukuSettings.setDeviceOwnerCommand)
-                        mainHandler.post {
-                            if (result.success || DhizukuSettings.isActive(context)) {
-                                showToast(context, R.string.tasker_dhizuku_success)
-                            } else {
-                                showToast(context, R.string.tasker_dhizuku_failed)
+                    val appContext = context.applicationContext
+                    val pending = goAsync()
+                    try {
+                        Thread {
+                            val activated = runCatching {
+                                ActivationRunner.run(DhizukuSettings.setDeviceOwnerCommand).success ||
+                                    DhizukuSettings.isActive(appContext)
+                            }.onFailure {
+                                Log.w(AppConstants.TAG, "TaskerReceiver: activate failed: ${it.message}", it)
+                            }.getOrDefault(false)
+                            val posted = mainHandler.post {
+                                showToastNow(
+                                    appContext,
+                                    if (activated) R.string.tasker_dhizuku_success
+                                    else R.string.tasker_dhizuku_failed
+                                )
+                                pending.finish()
                             }
-                        }
-                    }.start()
+                            if (!posted) pending.finish()
+                        }.start()
+                    } catch (t: Throwable) {
+                        pending.finish()
+                        throw t
+                    }
                 }
                 ACTION_QUERY_STATUS -> {
                     val result = Bundle().apply {
@@ -140,8 +157,13 @@ class TaskerReceiver : BroadcastReceiver() {
                     notifyInstall(context)
                 }
                 ACTION_DOWNLOAD_UPDATE -> {
-                    val url = intent.getStringExtra("url")
-                    if (url.isNullOrBlank() || !url.startsWith("http")) {
+                    val url = intent.getStringExtra("url")?.trim().orEmpty()
+                    if (!TaskerAutomationPolicy.isHttpsDownloadUrl(url)) {
+                        showToast(context, R.string.tasker_download_bad_url)
+                        return
+                    }
+                    if (!FdroidBuild.allowOneClickInject) {
+                        Log.w(AppConstants.TAG, "TaskerReceiver: DOWNLOAD_UPDATE unavailable in this build")
                         showToast(context, R.string.tasker_download_bad_url)
                         return
                     }
@@ -169,12 +191,17 @@ class TaskerReceiver : BroadcastReceiver() {
      * 用户看到的是「点了启动，App 没了」。
      */
     private fun showToast(context: Context, resId: Int) {
-        mainHandler.post {
-            try {
-                Toast.makeText(context, resId, Toast.LENGTH_SHORT).show()
-            } catch (t: Throwable) {
-                Log.w(AppConstants.TAG, "showToast: ${t.message}", t)
-            }
+        if (!mainHandler.post { showToastNow(context, resId) }) {
+            Log.w(AppConstants.TAG, "showToast: main looper unavailable")
+        }
+    }
+
+    /** 已在主线程时直接调用，避免异步收尾再次 post 导致 PendingResult 迟迟不 finish。 */
+    private fun showToastNow(context: Context, resId: Int) {
+        try {
+            Toast.makeText(context, resId, Toast.LENGTH_SHORT).show()
+        } catch (t: Throwable) {
+            Log.w(AppConstants.TAG, "showToast: ${t.message}", t)
         }
     }
 
@@ -208,11 +235,6 @@ class TaskerReceiver : BroadcastReceiver() {
             nm.createNotificationChannel(channel)
         }
 
-        val uri = androidx.core.content.FileProvider.getUriForFile(
-            context,
-            context.packageName + ".update_file_provider",
-            apk
-        )
         // 通知点击 → 中转 Activity（前台拉起安装器，授权更可靠）
         val installIntent = android.content.Intent(context, moe.shizuku.manager.update.InstallApkActivity::class.java)
             .putExtra("apk_path", apk.absolutePath)

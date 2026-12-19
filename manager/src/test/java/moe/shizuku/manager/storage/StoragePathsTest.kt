@@ -118,6 +118,76 @@ class StoragePathsTest {
     }
 
     @Test
+    fun `canonical per-user storage roots and android containers are protected from deletion`() {
+        // /sdcard 在 Android 上是指向 /storage/emulated/<n> 的软链接，check() 返回的是
+        // canonical 路径；删除保护必须在 canonical 形态下也生效，否则 delete("/sdcard")
+        // 会绕过 /sdcard/Android* 的保护。
+        for (path in listOf(
+            "/storage/emulated/0",
+            "/storage/emulated/10",
+            "/storage/emulated/0/",
+            "/storage/emulated/0/Android",
+            "/storage/emulated/0/Android/",
+            "/storage/emulated/0/Android/data",
+            "/storage/emulated/0/Android/obb",
+            "/storage/emulated/0/Android/media",
+            "/storage/emulated/0/Android/data/",
+            "/data/user/0",
+            "/data/user/10",
+            "/data/user/0/",
+            "/data/user_de/0",
+            "/data/media/0",
+            "/data/media/10",
+            "/data/media/0/Android",
+            "/data/media/0/Android/data",
+            "/data/media/0/Android/obb/",
+            "/data/media/0/Android/media",
+            "/mnt/user/0",
+            "/mnt/user/0/emulated",
+            "/mnt/user/0/emulated/0",
+            "/mnt/user/0/emulated/0/Android",
+            "/mnt/user/0/emulated/0/Android/data",
+            "/mnt/user/10/emulated/10/Android/obb/",
+        )) {
+            assertTrue("should refuse: $path", StoragePaths.isDeleteForbidden(path))
+        }
+    }
+
+    @Test
+    fun `delete protection fails closed for null empty and root paths`() {
+        assertTrue(StoragePaths.isDeleteForbidden(null))
+        assertTrue(StoragePaths.isDeleteForbidden(""))
+        assertTrue(StoragePaths.isDeleteForbidden("/"))
+        assertTrue(StoragePaths.isDeleteForbidden("//"))
+    }
+
+    @Test
+    fun `specific app directories and ordinary files remain deletable on canonical paths`() {
+        for (path in listOf(
+            "/sdcard/Android/data/com.example",
+            "/sdcard/Android/obb/com.example",
+            "/storage/emulated/0/Android/data/com.example",
+            "/storage/emulated/0/Android/data/com.example/",
+            "/storage/emulated/0/Android/data/com.example/files",
+            "/storage/emulated/10/Android/obb/com.example",
+            "/storage/emulated/0/Android/media/com.example",
+            "/storage/emulated/0/Download/foo.txt",
+            "/storage/emulated/0/DCIM",
+            "/data/user/0/com.example",
+            "/data/user/10/com.example/files",
+            "/data/media/0/Android/data/com.example",
+            "/data/media/0/Download/foo.txt",
+            "/mnt/user/0/emulated/0/Android/data/com.example",
+            "/mnt/user/0/emulated/0/Android/data/com.example/",
+            "/mnt/user/0/emulated/0/Download/foo.txt",
+            "/data/data/com.example",
+            "/data/local/tmp/foo.txt",
+        )) {
+            assertFalse("should allow: $path", StoragePaths.isDeleteForbidden(path))
+        }
+    }
+
+    @Test
     fun `content uris are validated separately`() {
         assertEquals(
             "content://com.example.provider/document/1",

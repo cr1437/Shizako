@@ -30,6 +30,13 @@ object SessionInstaller {
     private const val MAX_TIMEOUT = 900
     private const val BYTES_PER_SECOND = 2L * 1024 * 1024
 
+    /**
+     * packageName / OBB 文件名会拼进 shell 命令，只放行白名单字符。
+     * OBB 名允许包名与版本数字（如 `main.1.com.foo.obb`），但禁止 `..`、路径分隔符、空白与引号。
+     */
+    private val SAFE_PACKAGE_NAME = Regex("""^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$""")
+    private val SAFE_OBB_FILE = Regex("""^(?!\.)[A-Za-z0-9._-]+\.obb$""", RegexOption.IGNORE_CASE)
+
     /** 取消令牌：只在阶段之间检查（push 完一个 split、create 后、commit 前）。 */
     class CancelToken {
         @Volatile
@@ -57,7 +64,7 @@ object SessionInstaller {
         val totalBytes = prepared.splits.sumOf { it.file.length() }
         var sessionId: Long? = null
         try {
-            val mkdir = ActivationRunner.run("mkdir -p '$sessionDir'", timeoutSeconds = 20)
+            val mkdir = ActivationRunner.run("mkdir -p -- ${shellQuote(sessionDir)}", timeoutSeconds = 20)
             if (!mkdir.success) {
                 return Outcome(false, InstallError.IO, mkdir.output.ifBlank { "mkdir failed" })
             }
@@ -65,8 +72,9 @@ object SessionInstaller {
             // 1) 把每一份 split 推进 /data/local/tmp（stdin 流式，不经 /sdcard）
             prepared.splits.forEachIndexed { index, split ->
                 if (cancel?.cancelled == true) return Outcome(false, InstallError.CANCELLED, "cancelled")
+                val remotePath = shellQuote("$sessionDir/${split.sessionName}")
                 val push = ActivationRunner.streamToServer(
-                    "cat > '$sessionDir/${split.sessionName}' && chmod 644 '$sessionDir/${split.sessionName}'",
+                    "cat > $remotePath && chmod 644 $remotePath",
                     split.file.inputStream(),
                     timeoutSeconds = timeoutFor(split.file.length()),
                 )
@@ -78,7 +86,7 @@ object SessionInstaller {
 
             // 2) 建会话：-r 覆盖安装、-t 允许 testOnly、-S 设置总大小（spec 的 setSize）
             val create = ActivationRunner.run(
-                "pm install-create -r -t -S $totalBytes",
+                "pm install-create -r -t -S ${shellQuote(totalBytes.toString())}",
                 timeoutSeconds = 120,
             )
             val parsed = parseSessionId(create.output)
@@ -98,8 +106,9 @@ object SessionInstaller {
                     return Outcome(false, InstallError.CANCELLED, "cancelled")
                 }
                 val write = ActivationRunner.run(
-                    "pm install-write -S ${split.file.length()} $parsed '${split.sessionName}' " +
-                        "'$sessionDir/${split.sessionName}'",
+                    "pm install-write -S ${shellQuote(split.file.length().toString())} " +
+                        "${shellQuote(parsed.toString())} ${shellQuote(split.sessionName)} " +
+                        shellQuote("$sessionDir/${split.sessionName}"),
                     timeoutSeconds = timeoutFor(split.file.length()),
                 )
                 if (!write.success) {
@@ -114,7 +123,10 @@ object SessionInstaller {
             }
 
             // 4) 提交：这一步开始系统在真正装，取消不再生效
-            val commit = ActivationRunner.run("pm install-commit $parsed", timeoutSeconds = MAX_TIMEOUT)
+            val commit = ActivationRunner.run(
+                "pm install-commit ${shellQuote(parsed.toString())}",
+                timeoutSeconds = MAX_TIMEOUT,
+            )
             if (!commit.success || !looksSuccessful(commit.output)) {
                 return Outcome(
                     false,
@@ -129,7 +141,7 @@ object SessionInstaller {
             sessionId?.let { abandon(it) }
             return Outcome(false, InstallError.UNKNOWN, t.message ?: t.javaClass.simpleName)
         } finally {
-            runCatching { ActivationRunner.run("rm -rf '$sessionDir'", timeoutSeconds = 30) }
+            runCatching { ActivationRunner.run("rm -rf ${shellQuote(sessionDir)}", timeoutSeconds = 30) }
         }
     }
 
@@ -139,16 +151,21 @@ object SessionInstaller {
      */
     fun installObbs(prepared: PreparedPackage, packageName: String): String? {
         if (prepared.obbs.isEmpty()) return null
+        // 先全部校验、再执行任何 shell：不合法的包名/OBB 名直接返回，不建目录、不写文件。
+        if (!isSafePackageName(packageName)) return "invalid package name"
+        val badObb = prepared.obbs.firstOrNull { !isSafeObbFileName(it.fileName) }
+        if (badObb != null) return "${badObb.fileName}: invalid obb name"
         if (!ShizukuState.safePing()) return "service not running"
         val target = "/sdcard/Android/obb/$packageName"
-        val mkdir = ActivationRunner.run("mkdir -p '$target'", timeoutSeconds = 20)
+        val mkdir = ActivationRunner.run("mkdir -p -- ${shellQuote(target)}", timeoutSeconds = 20)
         if (!mkdir.success) return mkdir.message()
         prepared.obbs.forEach { obb ->
             // 不 chmod：/sdcard 是 FUSE，chmod 会被内核/FUSE 拒（实测
             // `chmod ... to 0644: Operation not permitted`），而 OBB 目录的属主/权限
             // 由 FUSE 自己按包名托管 —— 应用读自己 obb 目录本来也不需要这个权限位。
+            val dest = shellQuote("$target/${obb.fileName}")
             val push = ActivationRunner.streamToServer(
-                "cat > '$target/${obb.fileName}'",
+                "cat > $dest",
                 obb.file.inputStream(),
                 timeoutSeconds = timeoutFor(obb.file.length()),
             )
@@ -156,6 +173,18 @@ object SessionInstaller {
         }
         return null
     }
+
+    // ---------------- 校验 / 转义 ----------------
+
+    /** POSIX 单引号转义：任意字符串都变成 shell 里一个字面量参数，不会触发命令替换/分词。 */
+    internal fun shellQuote(value: String): String =
+        "'" + value.replace("'", "'\\''") + "'"
+
+    internal fun isSafePackageName(value: String): Boolean = SAFE_PACKAGE_NAME.matches(value)
+
+    /** 与 ArchivePlanner 的 OBB 名称策略保持一致：`..` 即使藏在 `a..b.obb` 里也拒绝。 */
+    internal fun isSafeObbFileName(value: String): Boolean =
+        !value.contains("..") && SAFE_OBB_FILE.matches(value)
 
     // ---------------- 解析 ----------------
 
@@ -189,7 +218,9 @@ object SessionInstaller {
 
     private fun abandon(sessionId: Long?) {
         if (sessionId == null) return
-        runCatching { ActivationRunner.run("pm install-abandon $sessionId", timeoutSeconds = 60) }
+        runCatching {
+            ActivationRunner.run("pm install-abandon ${shellQuote(sessionId.toString())}", timeoutSeconds = 60)
+        }
     }
 
     private fun timeoutFor(bytes: Long): Int =

@@ -238,7 +238,9 @@ cd Shizako
 - 未提供 `signing.properties` 时会自动回退到 debug 签名（仅自用够；**发布版必须使用项目签名**，否则用户无法覆盖升级）
 - 更细的构建/测试说明见 [docs/BUILD.md](docs/BUILD.md)
 
-### Tasker / MacroDroid 广播指令
+### Tasker / MacroDroid 广播指令（仅 adb shell / root）
+
+这些旧版广播保留给特权自动化，接收器受 `INTERACT_ACROSS_USERS_FULL` 保护：只有 adb shell（uid 2000）或 root 可以发送，普通第三方应用（包括未以 root/shell 运行的 Tasker / MacroDroid）会被系统拒绝。可在 adb shell 或 root 环境中用 `am broadcast -n com.churan.shizako/moe.shizuku.manager.receiver.TaskerReceiver` 发送；`DOWNLOAD_UPDATE` 只接受 HTTPS 地址。
 
 | Action | 作用 |
 |--------|------|
@@ -248,7 +250,7 @@ cd Shizako
 | `com.churan.shizako.action.START_ADB` | 无线调试启动 |
 | `com.churan.shizako.action.ACTIVATE_DHIZUKU` | 一键激活设备所有者模式（需 Shizuku 模式运行中） |
 | `com.churan.shizako.action.QUERY_STATUS` | 查询状态（有序广播返回 `running`、`dhizuku`） |
-| `com.churan.shizako.action.DOWNLOAD_UPDATE` | 用内部下载器拉取 `url` extra 指向的 APK |
+| `com.churan.shizako.action.DOWNLOAD_UPDATE` | 用内部下载器拉取 `url` extra 指向的 HTTPS APK（F-Droid 版禁用） |
 | `com.churan.shizako.action.NOTIFY_INSTALL` | 发可点击通知：点一下安装 Download 里最新的 APK |
 | `com.churan.shizako.action.EXEC_SHELL` | 特权命令执行（需令牌 + 签名校验，见「自动化」一节） |
 

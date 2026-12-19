@@ -74,7 +74,7 @@ NDK 29.0.14206865
 Build Tools 36.0.0
 ```
 
-当前发布基线：`versionCode=404`，`versionName=zako4.03hp`。
+当前发布基线：`versionCode=420`，`versionName=zako4.20`。
 
 UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
 `fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
@@ -218,6 +218,9 @@ server 的 `checkCallerPermission()`：
 - 已 attach 的客户端读取 `ClientRecord.allowed`。
 - 其他调用方检查 Android 运行时权限。
 - 每次调用写审计。
+
+应用列表枚举（`BINDER_TRANSACTION_getApplications`，事务 10001）在读取参数前调用
+`enforceManagerPermission`，只允许管理器 UID 调用；未授权第三方即使持有 Binder 也会被拒绝。
 
 ## 7. 客户端 API
 
@@ -375,6 +378,9 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。
 用户解锁前，`DhizukuProvider` 的全部 Device Owner 能力必须 fail closed；
 CE prefs 延迟到解锁后初始化，解锁后的同一进程可直接恢复读取，无需重启。
+`DhizukuPermissionActivity` 用真实启动方 UID 校验 extras 中的 uid。Android 16 起系统默认
+隐藏未共享身份的 `launchedFromUid`（调用方需使用 `ActivityOptions.setShareIdentityEnabled(true)`）；
+旧版客户端既无 launched UID 也无 callingPackage 时只允许弹窗确认，不得静默回传既有授权或自动放行。
 
 ## 10. 批量授权与模板
 
@@ -416,6 +422,10 @@ extras: request_id, command, token, optional timeout_ms
 5. API 24–33 没有可靠的广播发送方身份，静态签名验证的强度取决于令牌保密。
 6. 命令首词必须在白名单。
 7. shell 元字符默认拒绝，用户可逐项放行。
+
+旧版 `TaskerReceiver` 广播仍保留给特权自动化，但接收器受
+`INTERACT_ACROSS_USERS_FULL` 保护：仅 adb shell（uid 2000）或 root 可发送，普通第三方
+应用会被系统拒绝。`DOWNLOAD_UPDATE` 只接受带 host 的 HTTPS 地址，F-Droid 版禁用。
 
 执行：
 
@@ -469,6 +479,9 @@ pm install-commit
 
 取消或失败时 `pm install-abandon`。base 的 split 名必须是 `base.apk`。
 
+OBB 文件名只接受不含 `..`、不以 `.` 开头的 `[A-Za-z0-9._-]+.obb`；规划阶段跳过非法
+条目，执行层再次校验包名与 OBB 名，并对所有动态 shell 参数做 POSIX 单引号转义。
+
 安装前校验：
 
 - 恰好一个 base。
@@ -514,7 +527,9 @@ IStorageProxy:
 2. 拒绝 `..` 段、控制字符和 shell 元字符。
 3. canonicalize。
 4. canonical 路径必须位于白名单根。
-5. 删除时额外保护白名单根、祖先和关键 Android 目录。
+5. 删除时额外保护白名单根、祖先、按任意用户编号的用户存储根（`/storage/emulated/<n>`、
+   `/data/media/<n>`、`/data/user/<n>`、`/data/user_de/<n>`、`/mnt/user/<n>` 系列）以及
+   `Android`、`Android/data`、`Android/obb`、`Android/media` 容器；具体应用子目录和普通文件仍可删除。
 
 白名单根：
 
@@ -552,10 +567,13 @@ tar：
 - 条目数上限 20 万。
 - 单文件超过 8 GiB 直接失败。
 - 恢复 mtime；权限 best-effort。
+- 替换恢复先把旧顶层条目移入 staging 回滚区再换入新条目；失败逆序回滚，回滚不完整时
+  保留 staging，不删除旧备份。
 
-`restoreTarDirectory` 使用替换语义：先解到同文件系统的 staging，成功后替换顶层目录；
-失败只清 staging，旧数据保持不变。管理器不再提供应用数据备份/恢复页面，当前入口只
-管理第三方应用的存储代理能力位与运行状态。
+`restoreTarDirectory` 使用替换语义：先解到同文件系统的 staging，成功后替换顶层条目；
+失败只清 staging，旧数据保持不变。目标本身是受保护的用户存储根或 Android 容器时直接
+拒绝，具体应用目录（如 `Android/data/<pkg>`）才可恢复。管理器不再提供应用数据备份/恢复
+页面，当前入口只管理第三方应用的存储代理能力位与运行状态。
 
 ## 14. 模块、更新、保活和终端
 
@@ -625,12 +643,17 @@ API 日志轮转大小
 ## 16. 必须保持的安全不变量
 
 - 所有导出的高权限入口 fail closed。
-- 外部 Activity 必须先确认真实启动方，未知即拒绝。
+- 外部 Activity 必须先确认真实启动方，未知即拒绝；Dhizuku 授权弹窗在 Android 16 身份不可得时
+  只允许弹窗确认，不得静默回传已授权状态。
 - 每个 Binder 方法重新校验调用方，不能只校验获取代理。
+- 应用列表枚举只允许管理器 UID，普通 Shizuku 授权不附带该能力。
 - 存储代理权限位与普通 Shizuku 授权分离。
 - 路径 canonical 前后都必须检查。
+- 存储恢复不得覆盖受保护根/容器，替换失败必须保留或恢复旧数据。
 - tar、APK、XAPK、APKS 只接受预期的普通条目。
 - shell 命令参数使用固定参数形式，不拼接未验证字符串。
+- 旧版 `TaskerReceiver` 广播受 `INTERACT_ACROSS_USERS_FULL` 保护，仅 adb shell/root 可用；
+  更新下载只接受 HTTPS。
 - 自动化广播必须显式组件、令牌、签名，并尽可能校验发送方。
 - FOTA 命令广播必须 setPackage，并在发送前校验目标包精确 uid 1000。
 - starter 发现其他 UID 的旧 server 无法终止时，只有 system UID 路径可继续；
@@ -644,13 +667,16 @@ API 日志轮转大小
 
 以下属于软件架构风险，不是开发环境经验。改相关模块前必须重新查证代码和测试：
 
-1. `DhizukuProvider.isCallerAuthorized()` 可能把普通 Shizuku 授权也算作 Dhizuku 授权。
+1. `DhizukuProvider.isCallerAuthorized()` 已通过 `DhizukuAuthorizationPolicy` 只认
+   `dhizukuGranted`，不要退回混入普通 Shizuku 授权（保留现有测试）。
 2. `DhizukuScopes.writeInternal()` 可能过滤系统上未知委派 scope，批量写回有数据丢失风险。
 3. 模板套用可能漏掉“已有全部 scopes，但没有 Dhizuku 白名单”的应用。
 4. 批量快照缺失时若按“原本无权限”处理，会误撤销非本批新增授权。
 5. API 34+ 自动化的发送方校验和真机 Tasker 调用缺少完整验证。
 6. Android 13+ 存储代理降级和真实 content URI 缺少完整设备验证。
 7. release/R8 包没有完成与 debug 等价的设备回归。
+8. Android 16 默认隐藏未共享身份的 `launchedFromUid`；依赖它的调用方鉴权需兼容处理
+   （`DhizukuPermissionActivity` 已有旧客户端弹窗路径，`InstallCaller` 等仍需后续核查）。
 
 ## 18. 构建
 
@@ -710,6 +736,20 @@ InstallQueueModelTest
 ArchivePlanTest
 StorageErrorTest
 StoragePathsTest
+TarExtractorTest
+TaskerAutomationPolicyTest
+DhizukuAuthorizationPolicyTest
+DhizukuBootPolicyTest
+DhizukuAdminStateTest
+DhizukuTransferPolicyTest
+DhizukuPermissionPolicyTest
+SetupPermissionPolicyTest
+VendorBackgroundSettingsTest
+StartupAdbPolicyTest
+ServerIdentityTest
+BootLaunchPolicyTest
+FotaAgentTest
+PcAdbCommandTest
 ```
 
 验证优先级：
