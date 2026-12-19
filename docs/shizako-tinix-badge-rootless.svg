@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="78" viewBox="0 0 336 78" role="img" aria-label="TiniX Repo Trending: #1 Repository of the Week — #1 in topic rootless">
+  <title>TiniX Repo Trending — #1 Repository of the Week (#1 in topic: rootless)</title>
+  <rect x="0.5" y="0.5" width="335" height="77" rx="10" fill="#ffffff" stroke="#0066cc" stroke-width="1"/>
+  <circle cx="30" cy="39" r="16" fill="#000000"/>
+  <path d="M30.13 30.9 L22.29 44.58 L37.97 44.58 Z" fill="#ffffff"/>
+  <text x="56" y="24" font-family="Arial, Helvetica, sans-serif" font-size="10.5" font-weight="400" letter-spacing="0.9" fill="#0066cc">TINIX REPO TRENDING</text>
+  <text x="56" y="45" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#1e293b">#1 Repository of the Week</text>
+  <text x="56" y="62" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="400" fill="#475569">#rootless</text>
+</svg>

@@ -12,8 +12,11 @@
 
 使用 [Shizuku API](https://github.com/RikkaApps/Shizuku-API) 的 Android 特权管理器，兼容 Shizuku-API 生态 · 作者 [初然](https://github.com/cr1437)
 
-<!-- 徽章全部自托管在 docs/ 下，用相对路径引用：这类图片由 github.com 自己提供，
-     在国内网络也能稳定显示（以前用 shields.io 图床会整排裂图）。
+<a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-shizuku-api.svg" alt="TiniX Repo Trending：#1 Repository of the Week（#shizuku-api 话题周榜第一）" width="336" height="78" /></a> <a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-rootless.svg" alt="TiniX Repo Trending：#1 Repository of the Week（#rootless 话题周榜第一）" width="336" height="78" /></a><br /><br />
+<a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-mascot.svg" alt="TiniX Repo Trending：#1 Repository of the Week（#mascot 话题周榜第一）" width="336" height="78" /></a>
+
+<!-- 除 F-Droid 官方下载徽章外，徽章都自托管在 docs/ 下，用相对路径引用：这类图片由
+     github.com 自己提供，在国内网络也能稳定显示（以前用 shields.io 图床会整排裂图）。
      version / downloads / star 三个会变的指标由 .github/workflows/badges.yml
      定时（以及每次发版后）自动重新生成。 -->
 [![版本](docs/badge-version.svg)](https://github.com/cr1437/Shizako/releases)
@@ -23,7 +26,7 @@
 [![使用](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku-API)
 [![许可](docs/badge-license.svg)](LICENSE)
 
-[<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> 官网](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> 下载最新版](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> 反馈问题](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star 支持她
+[<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> 官网](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> 下载最新版](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> F-Droid 下载](https://f-droid.org/packages/com.churan.shizako/) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> 反馈问题](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star 支持她
 
 </div>
 
@@ -38,6 +41,12 @@
 > 所以我走了另一条路：先替你跑一个特权小进程（无线调试 / USB / Root 随便哪种姿势唤醒我），
 > 然后把这个特权**借给你信得过的应用**。注意是『借』不是『送』—— 每个应用都要你亲自点头
 > 才发通行证，想收回随时收。」
+
+---
+
+## <img src="docs/assets/icons/readme/star.svg" width="20" height="20" alt="" /> 荣誉
+
+- **TiniX Repo Trending 周榜**：2026-11-04 周榜中，`shizuku-api`、`rootless`、`mascot`、`catgirl` 四个主题均获 **#1 Repository of the week**，累计收录 10 项周榜成就。[查看荣誉页](https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1)
 
 ---
 
@@ -95,7 +104,13 @@
 
 ### 第一步：领养
 
-去 [Releases](https://github.com/cr1437/Shizako/releases) 下载最新版 APK，安装。
+[<img src="https://f-droid.org/badge/get-it-on.png"
+    alt="Get it on F-Droid"
+    height="80">](https://f-droid.org/packages/com.churan.shizako)
+
+去 [Releases](https://github.com/cr1437/Shizako/releases) 下载最新版 APK，或从 [F-Droid](https://f-droid.org/packages/com.churan.shizako/) 安装。
+
+F-Droid 版由 F-Droid 构建并签名，与 GitHub 版签名不同，两个渠道的安装包不能互相覆盖升级；请在同一个渠道内更新。
 
 ### 第二步：选一种姿势唤醒她
 
@@ -339,7 +354,7 @@ A：自动发现配对端口靠 mDNS 组播。GrapheneOS 开启 VPN 时组播不
 <details>
 <summary><b>Q：安装/更新时 Play Protect 提示「应用可能有害」，是病毒吗？</b></summary>
 
-A：不是。Shizako 是侧载应用，又具备「下载安装」「用 app_process 起特权进程」「设备所有者」这类能力，Play Protect 的启发式模型很容易把 Shizuku 生态工具判成风险项 —— 判定发生在 Google 侧，开发者无法在代码里关掉它。建议按顺序自查：① 只从 [Releases](https://github.com/cr1437/Shizako/releases) 下载，并用 `apksigner verify --print-certs <apk>` 核对证书 SHA-256 为 `515baf0c…9f9c8a`；② 如果你装的是 Actions 产物（debug 签名）或来源不明的包，请换正式签名包；③ 确认无误后，可在 Play Protect 提示里点「更多详情 → 仍然保留」，或在「设置 → Google → 安全 → Play Protect」关闭「扫描应用」（这会降低整机防护，不建议长期关闭）。判定权在 Google，可以按[官方指引](https://developers.google.com/android/play-protect/warning-dev-guidance)提交误报申诉，但申诉是单向流程、不承诺结果与时限。
+A：不是。Shizako 是侧载应用，又具备「下载安装」「用 app_process 起特权进程」「设备所有者」这类能力，Play Protect 的启发式模型很容易把 Shizuku 生态工具判成风险项 —— 判定发生在 Google 侧，开发者无法在代码里关掉它。建议按顺序自查：① 只从 [Releases](https://github.com/cr1437/Shizako/releases) 或 [F-Droid](https://f-droid.org/packages/com.churan.shizako/) 下载；GitHub 版用 `apksigner verify --print-certs <apk>` 核对证书 SHA-256 为 `515baf0c…9f9c8a`，F-Droid 版由 F-Droid 构建并签名；② 如果你装的是 Actions 产物（debug 签名）或来源不明的包，请换正式签名包；③ 确认无误后，可在 Play Protect 提示里点「更多详情 → 仍然保留」，或在「设置 → Google → 安全 → Play Protect」关闭「扫描应用」（这会降低整机防护，不建议长期关闭）。判定权在 Google，可以按[官方指引](https://developers.google.com/android/play-protect/warning-dev-guidance)提交误报申诉，但申诉是单向流程、不承诺结果与时限。
 
 </details>
 

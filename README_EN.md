@@ -12,8 +12,12 @@
 
 Android privileged manager built on the Shizuku API · by [Churan](https://github.com/cr1437)
 
-<!-- All badges are self-hosted under docs/ and referenced with relative paths so they load
-     reliably even where shields.io is blocked. The three changing metrics
+<a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-shizuku-api.svg" alt="TiniX Repo Trending: #1 Repository of the Week (#shizuku-api weekly topic winner)" width="336" height="78" /></a> <a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-rootless.svg" alt="TiniX Repo Trending: #1 Repository of the Week (#rootless weekly topic winner)" width="336" height="78" /></a><br /><br />
+<a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-mascot.svg" alt="TiniX Repo Trending: #1 Repository of the Week (#mascot weekly topic winner)" width="336" height="78" /></a>
+
+<!-- Except for the official F-Droid download badge, all badges are self-hosted under docs/
+     and referenced with relative paths so they load reliably even where shields.io is blocked.
+     The three changing metrics
      (version / downloads / star) are regenerated automatically by
      .github/workflows/badges.yml on a schedule and after every release. -->
 [![Version](docs/badge-version.svg)](https://github.com/cr1437/Shizako/releases)
@@ -23,7 +27,7 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 [![Uses](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku-API)
 [![License](docs/badge-license.svg)](LICENSE)
 
-[<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> Website](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> Download latest](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> Report an issue](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star her
+[<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> Website](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> Download latest](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> Get it on F-Droid](https://f-droid.org/packages/com.churan.shizako/) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> Report an issue](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star her
 
 </div>
 
@@ -39,6 +43,12 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 > So I took another road: I run a small privileged process for you (wake me up over wireless
 > debugging, USB or root), then **lend** that privilege to the apps you trust. Lend, not give —
 > every app needs your explicit nod for a pass, and you can revoke it any time."
+
+---
+
+## <img src="docs/assets/icons/readme/star.svg" width="20" height="20" alt="" /> Honors
+
+- **TiniX Repo Trending weekly leaderboard**: on the November 4, 2026 weekly chart, Shizako took **#1 Repository of the week** in four topics — `shizuku-api`, `rootless`, `mascot` and `catgirl` — with 10 weekly achievements recorded in total. [View the honors page](https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1)
 
 ---
 
@@ -105,7 +115,13 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 
 ### Step 1: Adopt
 
-Download the latest APK from [Releases](https://github.com/cr1437/Shizako/releases) and install it.
+[<img src="https://f-droid.org/badge/get-it-on.png"
+    alt="Get it on F-Droid"
+    height="80">](https://f-droid.org/packages/com.churan.shizako)
+
+Download the latest APK from [Releases](https://github.com/cr1437/Shizako/releases), or install it from [F-Droid](https://f-droid.org/packages/com.churan.shizako/).
+
+F-Droid builds are built and signed by F-Droid, so their signature differs from the GitHub release builds. The two channels cannot install over each other — update through the same channel you installed from.
 
 ### Step 2: Wake her up
 
@@ -376,8 +392,10 @@ code. If adbd is already listening on a fixed port (say 5555), you can also skip
 A: No. Shizako is sideloaded and has abilities like "download and install", "spawn a privileged process via
 app_process" and "Device Owner", so Play Protect's heuristics easily flag Shizuku-ecosystem tools — the
 decision happens on Google's side and cannot be disabled from code. Check in this order: ① download only
-from [Releases](https://github.com/cr1437/Shizako/releases) and verify the certificate SHA-256
-`515baf0c…9f9c8a` with `apksigner verify --print-certs <apk>`; ② if you have an Actions artifact (debug
+from [Releases](https://github.com/cr1437/Shizako/releases) or
+[F-Droid](https://f-droid.org/packages/com.churan.shizako/); for GitHub builds, verify the certificate SHA-256
+`515baf0c…9f9c8a` with `apksigner verify --print-certs <apk>` (F-Droid builds are built and signed by F-Droid);
+② if you have an Actions artifact (debug
 key) or a package from an unknown source, switch to a properly signed build; ③ once verified, tap
 "More details → Install anyway" in the Play Protect prompt, or turn off "Scan apps" in
 "Settings → Google → Security → Play Protect" (this weakens device protection and isn't recommended long
