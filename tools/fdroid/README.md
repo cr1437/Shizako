@@ -31,7 +31,9 @@
 >   `3f4a8f01a68b753a2a0ee46b9fae20e25b1bbbe9`。
 > - 本机已完成 `-Pfdroid -Pkotlin.incremental=false` release/R8 构建，
 >   `shizako-zako4.21-f-release.apk` 的包名、版本、签名和 SHA-256 校验通过。
-> - 本机没有可用的 GitLab 凭据，**fdroiddata MR 尚未推送到 421**。
+> - 已从官方最新 `master` 建立 fork 分支 `cr1459/fdroiddata:com.churan.shizako-zako4.21`，
+>   并提交 [MR !64179](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64179)；
+>   当前 `mergeable`、无冲突，待维护者合并与 F-Droid 构建。
 > - F-Droid 流水线仍需在 fdroiddata MR 侧触发并合并；GitHub Release
 >   成功不代表 F-Droid 已发布。
 >
