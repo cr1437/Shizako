@@ -71,7 +71,7 @@ object AuthorizationManager {
      * `IllegalStateException: binder haven't been received` —— 界面在绑定列表项时
      * 必须能安全地问「授权了吗」，所以这里先探一下 binder。
      */
-    private fun isServiceAvailable(): Boolean = try {
+    fun isServiceAvailable(): Boolean = try {
         Shizuku.pingBinder()
     } catch (e: Throwable) {
         false

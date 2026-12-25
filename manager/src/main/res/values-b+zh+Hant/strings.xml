@@ -184,6 +184,12 @@
     <string name="activation_method_action_start">啟動</string>
     <string name="activation_hub_details">詳細指南</string>
     <string name="activation_hub_action_open">開始啟用</string>
+    <string name="activation_hub_desc_all_active">Shizako醬 正在運行，裝置擁有者（Dhizuku）也已啟用，全部就緒，不需要再做任何操作～</string>
+    <string name="activation_hub_desc_service_only">Shizako醬 正在運行，裝置擁有者（Dhizuku）尚未啟用。它是可選的，需要的話可以在啟用頁開啟。</string>
+    <string name="activation_hub_desc_dhizuku_only">裝置擁有者（Dhizuku）已經啟用，但 Shizako醬 的服務沒有在運行。需要使用服務時，可以在啟用頁啟動服務。</string>
+    <string name="activation_hub_action_manage">管理啟用</string>
+    <string name="activation_hub_action_options">啟用選項</string>
+    <string name="activation_hub_action_start_service">啟動服務</string>
     <string name="home_dhizuku_activate_success">裝置擁有者模式啟用成功啦～</string>
     <string name="home_dhizuku_activate_failed">啟用失敗：%1$s</string>
 
@@ -596,6 +602,7 @@
 <string name="download_action_open">打開</string>
 <string name="settings_nav_move_down">下移</string>
 <string name="home_info_apps_count">%1$d 個</string>
+<string name="home_info_apps_last_known">上次記錄：%1$d 個</string>
 <string name="toolbox_summary_activation">Root / 無線調試 / 電腦 ADB / Dhizuku</string>
 <string name="settings_group_system">系統</string>
 <string name="catalog_empty">沒找到 —— 換個關鍵詞試試</string>

@@ -417,6 +417,12 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="activation_method_action_start">Start</string>
     <string name="activation_hub_details">Detailed guide</string>
     <string name="activation_hub_action_open">Start activation</string>
+    <string name="activation_hub_desc_all_active">Shizako is running and Device Owner (Dhizuku) is activated. Everything is ready — no further activation is needed.</string>
+    <string name="activation_hub_desc_service_only">Shizako is running. Device Owner (Dhizuku) is not activated — it is optional; open the Activation page if you want to set it up.</string>
+    <string name="activation_hub_desc_dhizuku_only">Device Owner (Dhizuku) is activated, but the Shizako service is not running. Start the service from the Activation page when you need it.</string>
+    <string name="activation_hub_action_manage">Manage activation</string>
+    <string name="activation_hub_action_options">Activation options</string>
+    <string name="activation_hub_action_start_service">Start service</string>
 
     <!-- One-stop activation detail page -->
     <string name="activation_page_title">Activation</string>
@@ -649,6 +655,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="home_info_dhizuku_inactive">Not activated</string>
     <string name="home_info_apps">Authorized apps</string>
     <string name="home_info_apps_count">%1$d</string>
+    <string name="home_info_apps_last_known">%1$d · last known</string>
     <string name="home_info_copy">Copy</string>
     <string name="home_info_copied">Copied to clipboard</string>
 

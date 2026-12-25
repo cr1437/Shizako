@@ -158,6 +158,12 @@
     <string name="activation_method_action_start">启动</string>
     <string name="activation_hub_details">详细指南</string>
     <string name="activation_hub_action_open">开始激活</string>
+    <string name="activation_hub_desc_all_active">Shizako酱 正在运行，设备所有者（Dhizuku）也已激活，全部就绪，不需要再做任何操作～</string>
+    <string name="activation_hub_desc_service_only">Shizako酱 正在运行，设备所有者（Dhizuku）尚未激活。它是可选的，需要的话可以在激活页开启。</string>
+    <string name="activation_hub_desc_dhizuku_only">设备所有者（Dhizuku）已经激活，但 Shizako酱 的服务没有在运行。需要使用服务时，可以在激活页启动服务。</string>
+    <string name="activation_hub_action_manage">管理激活</string>
+    <string name="activation_hub_action_options">激活选项</string>
+    <string name="activation_hub_action_start_service">启动服务</string>
 
     <!-- 一站式激活详细页 -->
     <string name="activation_page_title">一站式激活</string>
@@ -612,6 +618,7 @@
     <string name="home_info_dhizuku_inactive">未激活</string>
     <string name="home_info_apps">授权应用</string>
     <string name="home_info_apps_count">%1$d 个</string>
+    <string name="home_info_apps_last_known">上次记录：%1$d 个</string>
     <string name="home_info_copy">复制</string>
     <string name="home_info_copied">已复制到剪贴板</string>
 

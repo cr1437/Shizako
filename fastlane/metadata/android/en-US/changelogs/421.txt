@@ -1,0 +1,3 @@
+• Android 17: if mDNS discovery fails or returns a stale port, Shizako now falls back to verified local ADB ports instead of reporting no usable port.
+• The home screen keeps showing the last known authorized-app count while the service is offline and refreshes it when the service is running again.
+• The home Activation card now reflects the real Shizako service and Dhizuku states, showing “Manage activation” when everything is already active.

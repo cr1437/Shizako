@@ -64,6 +64,7 @@ ext {
     // Device Admin、Device Owner 与 Shizuku 兼容主服务的边界。
     // zako4.20：加固存储代理、XAPK/OBB 安装、应用列表查询与 Dhizuku 授权安全，
     // 兼容 Android 16 启动方身份隐藏，并收紧旧版 Tasker 广播。
-    versionCode = 420
-    versionName = "zako4.20"
+    // zako4.21：修复 Android 17 无线调试发现、首页激活卡状态与离线授权应用数显示。
+    versionCode = 421
+    versionName = "zako4.21"
 }

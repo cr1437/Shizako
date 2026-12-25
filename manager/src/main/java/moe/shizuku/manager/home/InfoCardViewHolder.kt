@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.R
+import moe.shizuku.manager.authorization.AuthorizedAppsCount
 import moe.shizuku.manager.databinding.HomeInfoCardBinding
 import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.model.ServiceStatus
@@ -21,13 +22,13 @@ import rikka.recyclerview.BaseViewHolder.Creator
  * KernelSU 风格信息卡（参照 KernelSU Home.kt InfoCard）：
  * 单张卡片内纵向展示 Shizako 版本 / Android / ABI / 服务状态 / Dhizuku / 已授权应用数，
  * 右下角「复制」按钮把全部信息写入剪贴板。
- * data = ServiceStatus to grantedCount。
+ * data = ServiceStatus to AuthorizedAppsCount（离线快照会在数字后标注「上次记录」）。
  */
 class InfoCardViewHolder(private val binding: HomeInfoCardBinding, root: View) :
-    BaseViewHolder<Pair<ServiceStatus, Int>>(root) {
+    BaseViewHolder<Pair<ServiceStatus, AuthorizedAppsCount>>(root) {
 
     companion object {
-        val CREATOR = Creator<Pair<ServiceStatus, Int>> { inflater: LayoutInflater, parent: ViewGroup? ->
+        val CREATOR = Creator<Pair<ServiceStatus, AuthorizedAppsCount>> { inflater: LayoutInflater, parent: ViewGroup? ->
             val binding = HomeInfoCardBinding.inflate(inflater, parent, false)
             InfoCardViewHolder(binding, binding.root)
         }
@@ -56,7 +57,12 @@ class InfoCardViewHolder(private val binding: HomeInfoCardBinding, root: View) :
             else R.string.home_info_dhizuku_inactive
         )
 
-        binding.valueApps.text = context.getString(R.string.home_info_apps_count, grantedCount)
+        // 服务在线：binder 实算的真实数量；服务离线：上次在线快照，明确标注「上次记录」。
+        binding.valueApps.text = if (grantedCount.fromCache) {
+            context.getString(R.string.home_info_apps_last_known, grantedCount.count)
+        } else {
+            context.getString(R.string.home_info_apps_count, grantedCount.count)
+        }
     }
 
     /** KernelSU InfoCard 同款：把 "label: value" 逐行复制到剪贴板 */

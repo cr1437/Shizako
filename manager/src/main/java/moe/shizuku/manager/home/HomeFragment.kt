@@ -41,6 +41,8 @@ class HomeFragment : Fragment() {
 
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         checkServerStatus()
+        // 服务掉线后列表读不到，数量要切回上次在线快照（首页会标注「上次记录」）。
+        appsModel.load(true)
     }
 
     private val homeModel by viewModels { HomeViewModel() }
@@ -115,6 +117,9 @@ class HomeFragment : Fragment() {
         // 缓存落后一拍会出现「服务在跑但首页显示睡懒觉」。
         moe.shizuku.manager.utils.ShizukuState.refresh()
         checkServerStatus()
+        // 授权可能在应用管理 / 授权弹窗里变化，也可能服务已经掉线：
+        // 在线时重新向 binder 要真实数量并刷新缓存，离线时读取上次快照。
+        appsModel.load(true)
     }
 
     private fun checkServerStatus() {

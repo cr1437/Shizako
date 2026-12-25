@@ -32,6 +32,30 @@ JOBS = [
     ("更新日志.md", "changelog.html", "更新日志", "各版本的对外更新内容（与 GitHub Releases 同步）"),
 ]
 
+# 更新日志的主题分区用项目自带的 Lucide 图标（docs/assets/icons，ISC）标记，
+# 不使用 emoji：Markdown 源与 GitHub Release 正文保持纯文字，网页版由生成器补图标。
+CHANGELOG_HEADING_ICONS = {
+    "新功能": "sparkles",
+    "新增": "sparkles",
+    "修复": "wrench",
+    "修复与优化": "wrench",
+    "性能与功耗": "zap",
+    "性能与耗电（本版重点）": "zap",
+    "兼容性与稳定性": "shield-check",
+    "其他用户可见变化": "palette",
+    "English": "languages",
+    "相关 issue / Related issues": "link",
+    "相关讨论 / Related discussion": "link",
+    "说明": "book-open",
+    "稳定性：保活与断线重连三级策略": "refresh-cw",
+    "移除": "trash-2",
+    "Removed": "trash-2",
+    "仿冒治理三件套": "shield-check",
+}
+
+# 历史更新日志标题用 emoji 分区；网页版统一换成 Lucide 图标，Markdown/Release 源不再新增 emoji。
+LEADING_EMOJI_RE = re.compile(r"^[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D\s]+")
+
 PAGE = """<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -273,8 +297,9 @@ def resolve_links(body, src):
     return re.sub(r'(<a) href="([^"]+)"', repl, body)
 
 
-def render(md):
+def render(md, heading_icons=None):
     """Markdown → (正文 HTML, 目录项列表)。"""
+    heading_icons = heading_icons or {}
     lines = md.split("\n")
     body, toc = [], []
     i, n = 0, len(lines)
@@ -303,13 +328,29 @@ def render(md):
         if m:
             level = len(m.group(1))
             text = m.group(2).strip()
+            if heading_icons:
+                # 去掉历史标题前缀里的 emoji，再统一用 Lucide 图标标记。
+                text = LEADING_EMOJI_RE.sub("", text).strip()
             aid = slug(text)
             plain = re.sub(r"<[^>]+>", "", inline(text))
             if level == 1:
                 body.append('<h1 id="%s">%s</h1>' % (aid, inline(text)))
             else:
-                body.append('<h%d id="%s">%s<a class="doc-anchor" href="#%s" aria-label="链接到此节">#</a></h%d>'
-                            % (level, aid, inline(text), aid, level))
+                icon_name = heading_icons.get(text)
+                if icon_name is None and level == 2 and re.match(r"^zako\S+ 更新日志$", text):
+                    icon_name = "tag"
+                prefix = ""
+                if icon_name:
+                    svg = icon(icon_name, "doc-heading-icon")
+                    if svg:
+                        prefix = svg.replace(
+                            '<svg class="doc-heading-icon" ',
+                            '<svg class="doc-heading-icon" width="18" height="18" '
+                            'style="vertical-align:-3px;margin-right:7px;color:var(--fg-faint)" ',
+                            1,
+                        )
+                body.append('<h%d id="%s">%s%s<a class="doc-anchor" href="#%s" aria-label="链接到此节">#</a></h%d>'
+                            % (level, aid, prefix, inline(text), aid, level))
                 if level in (2, 3):
                     toc.append((level, aid, plain))
             i += 1
@@ -426,7 +467,7 @@ def convert(src, out_name, title, desc, jobs=None):
 
     # 首行的一级标题已用作页面标题，正文里去掉，避免重复
     md = re.sub(r"^#\s+.*\n", "", md, count=1)
-    body, toc = render(md)
+    body, toc = render(md, CHANGELOG_HEADING_ICONS if src == "更新日志.md" else None)
     body = resolve_links(body, src)
 
     # 源文件链接：docs/ 下的文件站点会直接提供（相对路径）；仓库其它位置的

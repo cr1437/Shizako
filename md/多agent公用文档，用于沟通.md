@@ -200,6 +200,30 @@
 - 验证：不重启时会出现大量假 `NO_SERVICE`。
 - 遗留：无。
 
+### API 37 真 App 域读不到 `/proc/net/tcp6`，不能用 `run-as` 代替
+
+- 触发：在 API 37.2 AVD 验证无线调试端口发现，用 `run-as com.churan.shizako cat /proc/net/tcp6`
+  能看到端口，但真实 App 进程（`u:r:untrusted_app_34:...`）读同一文件被 SELinux 拒绝；
+  `LocalAdbPortScanner` 日志会显示 `/proc/net/tcp{,6} is not readable`。
+- 根因：`run-as` 进入的是 `runas_app` 域，权限比实际 App 的 `untrusted_app_34` 宽；另外
+  `run-as ... app_process` / `dalvikvm` 在本机 AVD 上直接 `Aborted`，不能拿来做 App 基准。
+- 处理：验证依赖对应能力的兜底时，以真实 App 的 logcat / UI 证据为准；不要因为 run-as 可读
+  就假设 App 能读。API 37 的 App 域可能必须走不依赖 `/proc/net` 的端口发现路径。
+- 验证：本机 `su 0 runcon ... cat` 也因 exec 权限无法模拟；只有真实 App 的日志能确认。
+- 遗留：不同 ROM 的 SELinux 策略可能不同，仍需真机复核。
+
+### 模拟无线调试发现失败/经典端口兜底
+
+- 触发：在 API 37 AVD 验证 mDNS 失败的兜底，但模拟器默认 mDNS 正常、5555 也可连。
+- 处理：用 `su 0 iptables` / `ip6tables` 临时插入 `OUTPUT -p udp --dport 5353 -j DROP`
+  阻断 mDNS、`OUTPUT -p tcp --dport 5555 -j REJECT` 阻断经典回退；测完删除规则。先把
+  `settings.xml` 的 `last_adb_port` 改成 -1，避免旧端口让“已知端口”路径先命中。
+- 验证：日志应先出现 `mDNS discovery ... timed out`，再出现 `LocalAdbPortScanner` 的候选探测/
+  bind 扫描并启动成功。本机 API 37 实测 32 线程 bind 扫描可在约 1.7 秒命中随机端口；
+  128 线程 TCP connect 扫描 3 秒只到 1783 个端口，不适合做兜底。
+- 遗留：AVD 的 `dumpsys adb tls_port` 在 system_server 重启后可能显示 0，但端口仍监听；
+  以重启无线调试后的实际状态为准。
+
 ## 模拟器
 
 ### 无头 AVD 验证双授权切换

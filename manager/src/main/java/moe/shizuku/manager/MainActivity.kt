@@ -205,7 +205,9 @@ class MainActivity : AppActivity() {
 
         appsModel.grantedCount.observe(this) {
             if (it.status == Status.SUCCESS) {
-                appsBadgeCount = it.data ?: 0
+                // 服务离线时 data.count 是上次在线快照（首页数字后会标注「上次记录」），
+                // 底栏徽标沿用同一个数字，避免首页显示 N、底栏却显示 0。
+                appsBadgeCount = it.data?.count ?: 0
             }
         }
 

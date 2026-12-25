@@ -74,7 +74,7 @@ NDK 29.0.14206865
 Build Tools 36.0.0
 ```
 
-当前发布基线：`versionCode=420`，`versionName=zako4.20`。
+当前发布基线：`versionCode=421`，`versionName=zako4.21`。
 
 UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
 `fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
@@ -176,6 +176,17 @@ Android 11+ 的开机 ADB 路径不能在接收器入口按 `WRITE_SECURE_SETTIN
 
 自动配对由包范围受限的 `AdbPairingAccessibilityService` 完成。配置只允许已知 Settings
 包，读取配对窗口中的六位码和可选端口，配对成功后立即关闭自身；配对码不写日志、不持久化。
+
+Android 11+ 无线调试启动时，`ServiceStartHelper` 并行等待三路结果：NsdManager mDNS
+（`_adb-tls-connect._tcp`，6 秒）、已知经典端口（系统属性 > 上次端口 > 5555）和
+`LocalAdbPortScanner` 本机兜底，先拿到经过验证的端口者获胜；mDNS 成功时会立刻 cancel
+本机扫描（扫描延后 300ms 启动，正常路径不会创建扫描线程）。本机兜底优先解析
+`/proc/net/tcp{,6}` 的 LISTEN socket 元数据，只保留 shell / root / system UID 且可从回环
+到达的候选；若真实 App 域读不到 `/proc/net`（API37 实测会被 SELinux 拒绝），则对 32768..65535
+做 32 线程有界 bind 占用扫描，再对少量被占用端口做 ADB 验证（整体等待上限约 11.5 秒）。
+两种来源都必须通过 `AdbHandshakeProbe` 的 ADB 握手头验证（只连 `127.0.0.1`，只发 CNXN
+握手头，不读写密钥、不发签名、不触发授权弹窗），随后仍交给原有的 `AdbStarter` 做 TLS
+握手、配对密钥与授权检查。mDNS 成功或 TCP 5555 已存活时不进入本机扫描，不增加正常路径延迟。
 
 ## 6. Binder 分发与授权
 
@@ -296,6 +307,18 @@ tool_page_fragment
 
 简单/进阶模式由 `FeatureMode` 控制，默认简单模式。底栏显隐由 `NavTabs` 和
 `NavUiState` 决定。
+
+首页「一站式激活」卡的说明与按钮由 `ActivationHubState` 按「服务是否运行 × Dhizuku 是否
+激活（`DhizukuSettings.isActive`）」四态映射：两者都激活显示「管理激活」，仅服务运行显示
+「激活选项」，仅 Dhizuku 激活显示「启动服务」，都未激活显示「开始激活」；所有状态仍进入
+`activation_fragment`，保留切换与撤销入口。首页 `HomeFragment.onResume` 会重新查询服务状态、
+Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重绑。
+
+首页和底栏的授权应用数由 `AppsViewModel.grantedCount`（`Resource<AuthorizedAppsCount>`）驱动：
+服务在线时以 binder 遍历 `AuthorizationManager.getPackages/granted` 实算，并在确认服务仍可用后
+把数量写入 DE `settings.xml` 的 `authorized_apps_count`；服务离线或重启后读取该快照并显示
+`last known`，区分「上次记录为 0」与「从未缓存」。`HomeFragment.onResume` 与 binder 死亡会触发
+只数刷新；离线状态仅展示，不提供延迟生效的授权编辑。
 
 首次引导由 `SetupActivity` 和 Compose 界面 `SetupScreen` 驱动，内容步骤顺序为
 免责声明、语言、外观、权限准备、激活方式、实际激活。权限准备包含通知和电池优化
@@ -617,6 +640,7 @@ server 授权配置
 
 管理器 DE 设置
   /data/user_de/0/com.churan.shizako/shared_prefs/settings.xml
+    authorized_apps_count（最近一次在线实算的已授权应用数；离线时首页标注 last known）
 
 管理器 CE prefs
   /data/data/com.churan.shizako/shared_prefs/
@@ -659,6 +683,8 @@ API 日志轮转大小
 - starter 发现其他 UID 的旧 server 无法终止时，只有 system UID 路径可继续；
   shell/root 必须退出，不能留下两个 server 竞争同一 Binder。
 - 持久 ADB 端口只能在写入并回读成功后显示为开启。
+- 无线调试端口本机兜底的 ADB 探测只连 `127.0.0.1`、只发握手头；bind 占用扫描和探测都只在
+  本机 ephemeral 范围内且有界；不得读取密钥、发签名或放宽配对/授权检查。
 - 自动配对服务只读取声明的 Settings 包，不得记录或保存配对码。
 - 服务端改动必须重启 server 后验证。
 - 不放宽系统检查来“让功能可用”。
@@ -750,6 +776,8 @@ ServerIdentityTest
 BootLaunchPolicyTest
 FotaAgentTest
 PcAdbCommandTest
+LocalAdbPortScannerTest
+ActivationHubStateTest
 ```
 
 验证优先级：
@@ -790,6 +818,8 @@ Dhizuku         DhizukuProvider, DhizukuSettings, DhizukuAdminState, DhizukuScop
 模块            AdbModuleManager, ModuleJsBridge, ModuleWebViewActivity
 更新            UpdateChecker, AutoUpdateScheduler, UpdateCheckJobService
 保活            WatchdogService, KeepAliveDaemon
+本机 ADB 兜底   LocalAdbPortScanner, ProcNetTcp, AdbHandshakeProbe
+首页状态计数    ActivationHubState, AuthorizedAppsSnapshot, AuthorizedAppsCount
 ```
 
 ## 21. 代码约定

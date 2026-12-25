@@ -1,6 +1,9 @@
 package moe.shizuku.manager.home
 
 import moe.shizuku.manager.R
+import moe.shizuku.manager.authorization.AuthorizedAppsCount
+import moe.shizuku.manager.authorization.AuthorizedAppsSnapshot
+import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.management.AppsViewModel
 import moe.shizuku.manager.utils.UserHandleCompat
 import rikka.recyclerview.IdBasedRecyclerViewAdapter
@@ -37,9 +40,13 @@ class HomeAdapter(
 
     fun updateData() {
         val status = homeModel.serviceStatus.value?.data ?: return
-        val grantedCount = appsModel.grantedCount.value?.data ?: 0
+        val grantedCount = appsModel.grantedCount.value?.data
+            ?: initialGrantedCount()
         val adbPermission = status.permission
         val running = status.isRunning
+        // 统一判定：Dhizuku 模式开关打开且确实是 Device Owner（与信息卡一致）。
+        // 从激活页/设置返回首页时，即使 serviceStatus 没变，也要靠指纹里的这一位触发重绑。
+        val dhizukuActive = DhizukuSettings.isActive(context)
         val isPrimaryUser = UserHandleCompat.myUserId() == 0
 
         // 【性能】首页会收到很多次状态更新（服务状态、授权数量……），
@@ -47,7 +54,8 @@ class HomeAdapter(
         // （含应用图标异步加载）。先比一下指纹：内容没变就直接返回。
         val signature = buildString {
             append(running).append('|').append(adbPermission).append('|')
-            append(grantedCount).append('|').append(isPrimaryUser).append('|')
+            append(grantedCount.count).append('|').append(grantedCount.fromCache).append('|')
+            append(dhizukuActive).append('|').append(isPrimaryUser).append('|')
             append(status.uid).append('|').append(status.apiVersion).append('|').append(status.seContext)
         }
         if (signature == lastSignature) return
@@ -68,7 +76,11 @@ class HomeAdapter(
 
         // 一站式激活卡片：状态总览 + 四种激活方式（Root / 无线调试 / 电脑 ADB / Dhizuku）
         if (isPrimaryUser) {
-            addItem(ActivationViewHolder.CREATOR, status, ID_ACTIVATION)
+            addItem(
+                ActivationViewHolder.CREATOR,
+                ActivationHubState(serviceRunning = running, dhizukuActive = dhizukuActive),
+                ID_ACTIVATION,
+            )
         }
 
         if (running && !adbPermission) {
@@ -81,5 +93,19 @@ class HomeAdapter(
         // addItem(LearnMoreViewHolder.CREATOR, null, ID_LEARN_MORE)
 
         notifyDataSetChanged()
+    }
+
+    /**
+     * 首帧可能早于 AppsViewModel 的 IO 结果：先用上次在线快照占位，
+     * 等 ViewModel 发布实算 / 离线快照结果后再按指纹覆盖，避免冷启动离线首帧先闪 0。
+     * 从未缓存过时仍按 0 兜底（不崩溃）。
+     */
+    private fun initialGrantedCount(): AuthorizedAppsCount {
+        val cached = AuthorizedAppsSnapshot.getCount()
+        return if (cached != null) {
+            AuthorizedAppsCount(cached, fromCache = true)
+        } else {
+            AuthorizedAppsCount(count = 0, fromCache = false)
+        }
     }
 }

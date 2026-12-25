@@ -231,8 +231,8 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 `
 ```text
 applicationId  com.churan.shizako
 namespace      moe.shizuku.manager
-versionCode    420
-versionName    zako4.20
+versionCode    421
+versionName    zako4.21
 minSdk         24
 compileSdk     36
 targetSdk      36

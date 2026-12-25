@@ -40,15 +40,22 @@ object EnvironmentUtils {
     }
 
     /**
-     * 找一个“已经活着”的 ADB TCP 端口：系统属性 > 上次启动用的端口 > 默认 5555。
-     * TCP 模式下它就是“免网络直连”的入口。
+     * 「已知」经典 ADB 端口候选，按优先级：系统属性 > 上次启动用的端口 > 默认 5555。
+     * 只生成候选，不做连接探测；回退流程用它去重，避免对同一个端口再扫一遍。
      */
-    fun getLiveAdbTcpPort(): Int {
-        val configuredPort = getAdbTcpPort()
-        val lastPort = ShizukuSettings.getLastAdbPort()
-        val candidates = sequenceOf(configuredPort, lastPort, 5555)
-            .filter { it > 0 }
+    internal fun getClassicAdbPortCandidates(): List<Int> =
+        sequenceOf(getAdbTcpPort(), ShizukuSettings.getLastAdbPort(), 5555)
+            .filter { it in 1..65535 }
             .distinct()
-        return candidates.firstOrNull { isAdbPortLive(it) } ?: -1
-    }
+            .toList()
+
+    /**
+     * 找一个“已经活着”的经典 ADB TCP 端口：系统属性 > 上次启动用的端口 > 默认 5555。
+     * TCP 模式下它就是“免网络直连”的入口。
+     *
+     * 这里只覆盖「已知」经典端口；`/proc/net/tcp{,6}` 的本机监听表兜底见
+     * [moe.shizuku.manager.adb.LocalAdbPortScanner]，由 mDNS 无结果后的回退流程调用。
+     */
+    fun getLiveAdbTcpPort(): Int =
+        getClassicAdbPortCandidates().firstOrNull { isAdbPortLive(it) } ?: -1
 }
