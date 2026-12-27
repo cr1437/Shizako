@@ -260,6 +260,19 @@ object BackgroundHelper {
         return null
     }
 
+    /** 只读内存缓存里的窗口背景位图（不做文件 IO / 解码，可在绘制线程直接调用）。 */
+    fun cachedWindowBitmap(): Bitmap? = windowBitmap?.takeIf { !it.isRecycled }
+
+    /**
+     * 供玻璃采样层加载窗口背景位图（与 [loadDrawable] 同源的处理后底图 / 原图，走同一内存缓存）。
+     * 未设置自定义背景返回 null；未命中缓存时会同步解码，调用方请放在 IO 线程执行。
+     */
+    @Synchronized
+    fun loadWindowBitmap(context: Context): Bitmap? {
+        val file = currentFile(context) ?: return null
+        return windowBitmapCache(context, file)
+    }
+
     // ---- 窗口背景位图缓存（按 文件+修改时间+采样率 复用，避免每次重建都解码） ----
 
     @Volatile

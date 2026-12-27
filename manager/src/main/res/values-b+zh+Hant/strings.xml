@@ -644,6 +644,8 @@
 <string name="star_prompt_go">去點 Star</string>
 <string name="module_webui_download">WebUI 下載</string>
 <string name="settings_nav_bar">底部欄</string>
+<string name="settings_nav_show_label">底部欄顯示文字</string>
+<string name="settings_nav_show_label_summary">在底部欄圖標下方顯示入口名稱（Miuix 風格）；關閉後只顯示圖標，無障礙朗讀不受影響</string>
 <string name="tile_wireless_adb_subtitle">Shizako醬</string>
 <string name="activation_quick_start_title">已經配對過啦，直接啟動</string>
 <string name="accessibility_manager_details">詳情</string>

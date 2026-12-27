@@ -372,10 +372,16 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     20dp、底部抬起 `ksu_nav_miuix_bottom_margin` 12dp + 手势条 inset，不挂 BlurView）。
     因底栏在独立 ComposeView（`nav_compose`）中，通过 `ViewTreeBackdrop`（实现官方
     `Backdrop` 接口，按 `positionInWindow` 与 `getLocationInWindow` 对齐偏移后把下方
-    `blurTarget` View 树绘入采样缓冲）实时模糊下方滚动内容；`nav_compose` 不在
+    `blurTarget` View 树绘入采样缓冲）实时模糊下方内容；`ViewTreeBackdrop` 在画 `blurTarget`
+    前**先铺不透明窗口底色与真实壁纸位图**（官方材质 `PlusDarker`/`SoftLight`/`Luminosity` 等
+    作用在预乘模糊层上，若直接采样透明页背景与 8% alpha 玻璃卡会得到低 alpha + 预乘黑 RGB
+    而发灰/发黑），保证采样像素 alpha=1 且与屏幕颜色一致；`nav_compose` 不在
     `blurTarget` 子树内，不会自采样。Liquid Glass 用 `LiquidGlassNavBar`，MD3 用
     `Md3NavBar`，`MainActivity.isGlassStyle` 只对纯 `glass` 为 true，`navBottomSpace()`
-    对 Miuix 按悬浮胶囊高度与底边距留白。
+    对 Miuix 按悬浮胶囊高度与底边距留白。底栏文字标签由偏好键 `nav_show_label`
+    （`NavTabs.showLabel()`，默认 true，`NavTabs` 版本号可观察、即时重组不重建 Activity）
+    控制：`false` 时 `GlassNavigationItem.label=null` 走官方纯图标分支（最小高度 54dp 不变），
+    `contentDescription` 始终传原标签保留无障碍朗读。
   - **卡片与按钮**：`HintCard` 和 `HintPrimaryButton` / `HintSecondaryButton` 在
     `UiStyle.isMiuix` 时使用官方 `Modifier.glassPanel`（`GlassShape(16.dp)` +
     `GlassMaterials.puredThinGlass(isDark)` 薄玻璃 + `GlassEdgeStrokes.forTheme(isDark)`
@@ -394,9 +400,17 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     `MiuixTheme.colorScheme.background.luminance() < 0.5f` 判定；`ShizakoTheme` 的
     `MiuixTheme` 颜色从 XML 主题映射，因此玻璃材质明暗跟随浅深色/纯黑夜间，主色玻璃层
     跟随用户主题色或系统动态取色。「实时磨砂」（BlurView）开关只在纯 Liquid Glass 显示。
+    「底栏显示文字」开关只在 Miuix 显示（`AppearancePage`，简单/进阶模式均可见）。
   - **背景采样 `backdrop` 规范**：页面内玻璃控件共享 `MiuixGlassBridge.LocalBackdrop`
-    （由 `HintPage` 经 `rememberPageBackdrop()` 创建 `LayerBackdrop`），采样层只画底色
-    与微光渐变、不含任何玻璃控件，因此无自采样。所有玻璃组件都不把自身放进其采样源录制层。
+    （由 `HintPage` 经 `rememberPageBackdrop()` 创建 `LayerBackdrop`，源码 Box 由
+    `MiuixGlassBridge.WindowPageBackdropSource` 提供）。采样 Box 按 `.layerBackdrop` 在前、
+    `drawBehind` 在后的官方顺序绘制**不透明底色 + 与窗口逐像素对齐的真实处理后壁纸位图**
+    （`BackgroundHelper.loadWindowBitmap` / `cachedWindowBitmap`，经 `GlassBackdropGeometry`
+    按窗口 centerCrop 与 Box 在窗口中的位置偏移计算目标矩形，后台 IO 监听 `imageVersion`
+    自动重载），因此屏幕上显示的就是窗口背景（不再用 `surface` 渐变盖掉自定义壁纸）、离屏采样
+    缓冲 alpha 恒为 1 且包含真实壁纸颜色，玻璃卡片/按钮/开关模糊后透出背景图。采样 Box 不含
+    任何玻璃控件，不会自采样；低版本（无 RuntimeShader）`backdrop` 为 null，`glassPanel`
+    走半透明 `fallback` 直接透出窗口背景。
 - Miuix 的 View/XML 主题（`AppActivity.onApplyUserThemeResource`）：在动态取色 /
   基础主题 / 用户色板之后、`ThemeOverlay.Glass` 之前应用 Miuix Overlay——非纯黑
   夜间应用 `ThemeOverlay.Miuix`（`colors.xml` 与 `values-night/colors.xml` 的

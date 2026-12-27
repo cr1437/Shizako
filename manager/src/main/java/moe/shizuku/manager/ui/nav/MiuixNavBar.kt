@@ -27,6 +27,8 @@ import moe.shizuku.manager.ui.liquidglass.LiquidGlassNavItem
  *
  * @param backdrop 背景采样源（仅 API 33+ 传入非空 ViewTreeBackdrop，低版本传 null 自动回退为纯色填充）
  * @param bottomInset 手势条高度，胶囊抬升到手势条上方
+ * @param showLabel 是否在图标下方显示文字标签；false 时传 null 给官方组件走纯图标布局，
+ *                  contentDescription 始终保留原标签用于无障碍朗读
  */
 @Composable
 fun MiuixNavBar(
@@ -36,13 +38,14 @@ fun MiuixNavBar(
     backdrop: Backdrop?,
     modifier: Modifier = Modifier,
     bottomInset: Dp = 0.dp,
+    showLabel: Boolean = true,
 ) {
-    val navItems = remember(items, selectedIndex) {
+    val navItems = remember(items, selectedIndex, showLabel) {
         items.mapIndexed { index, item ->
             val selected = index == selectedIndex
             GlassNavigationItem(
                 icon = if (selected) (item.selectedIcon ?: item.icon) else item.icon,
-                label = item.label,
+                label = if (showLabel) item.label else null,
                 contentDescription = item.label,
                 badge = if (item.badgeCount > 0) {
                     { Badge { Text(text = item.badgeCount.toString(), maxLines = 1) } }

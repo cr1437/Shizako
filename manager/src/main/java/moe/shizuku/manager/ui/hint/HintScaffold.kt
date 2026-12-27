@@ -351,31 +351,17 @@ fun HintPage(
         )
     }
 
-    // Miuix 官方玻璃背景采样：仅 API 33+（RuntimeShader 可用）生成真实采样层，
-    // 采样层里只画底色/微光渐变，所有玻璃控件都在 LazyColumn 内（采样层之外），杜绝自采样。
+    // Miuix 官方玻璃背景采样：仅 API 33+（RuntimeShader 可用）生成真实采样层。
+    // 采样节点画的是与窗口对齐的真实底色/自定义壁纸（不透明、不含玻璃控件，杜绝自采样），
+    // 不再画固定 surface 渐变把窗口壁纸盖成一片白；低版本不挂该节点，回退为半透明填充透出窗口底。
     val miuixPageBackdrop = if (UiStyle.isMiuix) MiuixGlassBridge.rememberPageBackdrop() else null
-    val miuixBackdropBrush = if (UiStyle.isMiuix && miuixPageBackdrop != null) {
-        MiuixGlassBridge.pageBackdropBrush()
-    } else {
-        null
-    }
 
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageEntrance provides entrance.asState(),
         MiuixGlassBridge.LocalBackdrop provides miuixPageBackdrop,
     ) {
         Box(modifier = modifier.fillMaxSize()) {
-            if (UiStyle.isMiuix) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(MiuixGlassBridge.run { Modifier.asPageBackdropSource(miuixPageBackdrop) })
-                        .then(
-                            if (miuixBackdropBrush != null) Modifier.background(miuixBackdropBrush)
-                            else Modifier.background(MaterialTheme.colorScheme.surface),
-                        ),
-                )
-            }
+            MiuixGlassBridge.WindowPageBackdropSource(miuixPageBackdrop)
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),

@@ -717,6 +717,8 @@
     <string name="settings_glass_blur">材质模糊</string>
     <string name="settings_live_blur">实时磨砂（顶栏 / 底栏）</string>
     <string name="settings_live_blur_summary">顶栏底栏实时模糊下方滚动内容。默认关闭：它每帧要把整屏重录一遍再模糊，滚动会掉帧，而且模糊比内容慢一帧（卡片边缘拖影）。</string>
+    <string name="settings_nav_show_label">底栏显示文字</string>
+    <string name="settings_nav_show_label_summary">在底部栏图标下方显示入口名称（Miuix 风格）；关闭后只显示图标，无障碍朗读不受影响</string>
     <string name="update_no_network">没有网络连接 —— 其它功能离线照样能用</string>
 
     <string name="modules_title">ADB 模块</string>

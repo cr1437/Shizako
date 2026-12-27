@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -112,6 +113,10 @@ class MainActivity : AppActivity() {
     /** 磨砂底（BlurView + BlurTarget）是否已接线 */
     private var acrylicReady = false
 
+    /** 窗口背景位图缓存（供 Miuix 底栏玻璃采样，IO 线程加载、绘制线程只读引用） */
+    @Volatile
+    private var windowBgBitmapForNav: android.graphics.Bitmap? = null
+
     /** 底栏当前是否应当显示（显隐动画去重用） */
     private var navBarVisible = true
 
@@ -196,6 +201,7 @@ class MainActivity : AppActivity() {
         moe.shizuku.manager.utils.StartupTrace.since(this, t0, "MainActivity.ensureAcrylicNav")
         setupComposeNav()
         moe.shizuku.manager.utils.StartupTrace.since(this, t0, "MainActivity.setupComposeNav")
+        refreshNavBackgroundBitmap()
 
         val navController = findNavController() ?: return
         applyNavVisibility(navController)
@@ -469,10 +475,16 @@ class MainActivity : AppActivity() {
             } else if (miuix) {
                 // 官方 miuix-glass 底栏：跨 ComposeView 采样下方 View 树（nav_compose 不在 blurTarget 内，无自采样）。
                 // API < 33 无 RuntimeShader 时传 null，官方组件自动回退为主题纯色填充。
+                val navBaseColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.toArgb()
+                val navShowLabel = moe.shizuku.manager.ui.nav.NavTabs.showLabel()
                 val backdrop = if (moe.shizuku.manager.ui.glass.MiuixGlassBridge.shaderSupported()) {
                     val sourceView = binding.blurTarget
-                    androidx.compose.runtime.remember(sourceView) {
-                        moe.shizuku.manager.ui.glass.ViewTreeBackdrop { sourceView }
+                    androidx.compose.runtime.remember(sourceView, navBaseColor) {
+                        moe.shizuku.manager.ui.glass.ViewTreeBackdrop(
+                            source = { sourceView },
+                            fallbackColor = { navBaseColor },
+                            backgroundBitmap = { windowBgBitmapForNav },
+                        )
                     }
                 } else {
                     null
@@ -484,6 +496,7 @@ class MainActivity : AppActivity() {
                     backdrop = backdrop,
                     modifier = barModifier,
                     bottomInset = 0.dp,
+                    showLabel = navShowLabel,
                 )
             } else {
                 Md3NavBar(
@@ -710,6 +723,7 @@ class MainActivity : AppActivity() {
 
     override fun onResume() {
         super.onResume()
+        refreshNavBackgroundBitmap()
         // 主人可能在设置里改了底栏入口，回到页面时按新配置刷新一次
         applyNavVisibilityNow(findNavController()?.currentDestination?.id ?: 0, animate = false)
         // 自动更新：**每次回到前台都静默查一次**（只留极短防抖，见 UpdateChecker）。
@@ -723,6 +737,16 @@ class MainActivity : AppActivity() {
                 }
             }
         }
+    }
+
+    /** 刷新窗口背景位图引用：先取内存缓存，未命中则在后台线程加载（不阻塞主线程与绘制）。 */
+    private fun refreshNavBackgroundBitmap() {
+        windowBgBitmapForNav = moe.shizuku.manager.app.BackgroundHelper.cachedWindowBitmap()
+        val appContext = applicationContext
+        Thread {
+            val loaded = moe.shizuku.manager.app.BackgroundHelper.loadWindowBitmap(appContext)
+            windowBgBitmapForNav = loaded
+        }.start()
     }
 
     override fun onApplyUserThemeResource(theme: android.content.res.Resources.Theme, isDecorView: Boolean) {

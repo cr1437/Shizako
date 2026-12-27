@@ -57,6 +57,7 @@ object NavTabs {
 
     private const val PREF_ORDER = "nav_tab_order"
     private const val PREF_HIDDEN = "nav_tab_hidden"
+    private const val PREF_SHOW_LABEL = "nav_show_label"
 
     /** 可放进底栏的入口（只有顶层页面：次级页进底栏会把底栏自己藏起来） */
     val all: List<NavTabSpec> = listOf(
@@ -230,6 +231,18 @@ object NavTabs {
         if (!enabled && visibleCount <= 1) return
         if (enabled) hidden.remove(key) else hidden.add(key)
         prefs().edit().putString(PREF_HIDDEN, hidden.joinToString(",")).apply()
+        version++
+    }
+
+    /** 底栏是否在图标下方显示文字标签（默认开启；关闭后仅显示图标，标签仍保留给无障碍朗读）。 */
+    fun showLabel(): Boolean {
+        version // 订阅版本号：开关拨动后立即重组，无需重建 Activity
+        return prefs().getBoolean(PREF_SHOW_LABEL, true)
+    }
+
+    fun setShowLabel(show: Boolean) {
+        if (showLabel() == show) return
+        prefs().edit().putBoolean(PREF_SHOW_LABEL, show).apply()
         version++
     }
 

@@ -621,6 +621,16 @@ private fun AppearancePage(
                 onChange = { GlassMaterials.setLiveBlurEnabled(it) },
             )
         }
+        // Miuix 底栏文字标签开关：直接读写 NavTabs 的可观察状态，主界面底栏立即重组、不重建 Activity。
+        if (state.uiStyle == "miuix") {
+            SettingSwitchRow(
+                palette = palette,
+                title = stringResource(R.string.settings_nav_show_label),
+                summary = stringResource(R.string.settings_nav_show_label_summary),
+                checked = NavTabs.showLabel(),
+                onChange = { NavTabs.setShowLabel(it) },
+            )
+        }
     }
 }
 

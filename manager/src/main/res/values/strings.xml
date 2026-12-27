@@ -754,6 +754,8 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="settings_glass_blur">Material blur</string>
     <string name="settings_live_blur">Live blur (top/bottom bars)</string>
     <string name="settings_live_blur_summary">Real frosted glass over scrolling content. Off by default: it re-records the whole screen every frame, so scrolling drops frames and the blur trails one frame behind.</string>
+    <string name="settings_nav_show_label">Show bottom bar labels</string>
+    <string name="settings_nav_show_label_summary">Show entry names under bottom bar icons (Miuix style). When off, only icons are shown and accessibility labels are kept.</string>
     <string name="update_no_network">No network connection — everything else still works offline</string>
 
     <string name="modules_title">ADB modules</string>

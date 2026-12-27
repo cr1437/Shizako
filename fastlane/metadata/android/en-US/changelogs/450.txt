@@ -1,3 +1,4 @@
-• Added a Miuix (HyperOS-style) glass interface style, selectable in Appearance settings or first-run setup.
-• Navigation bar, segmented tabs, cards, buttons, and switches use official Miuix glass materials with theme-tinted glass colors (full blur and refraction on Android 13+).
-• Fixed first-run setup progress loss: reopening after dismissing or force-stopping the app now resumes at the last step instead of Welcome.
+• Added a Miuix (HyperOS-style) glass interface style in Appearance settings or first-run setup (full blur and refraction on Android 13+).
+• Added a “Show bottom bar labels” toggle in Miuix Appearance settings to switch to icons-only navigation while keeping accessibility labels.
+• Fixed Miuix bottom-bar grey/black/white transparency artifacts and custom background images being hidden behind opaque overlays or foggy cards.
+• Fixed first-run setup progress loss: reopening after dismissing or force-stopping the app now resumes at the last step.
