@@ -52,14 +52,15 @@ import rikka.core.util.ResourceUtils
 import rikka.lifecycle.Status
 
 /**
- * 主界面：单 Activity + Jetpack Navigation + **Jetpack Compose 底栏（双风格）**。
+ * 主界面：单 Activity + Jetpack Navigation + **Jetpack Compose 底栏（MD3 / 玻璃 / Miuix）**。
  *
  * - **玻璃材质**（默认）：Liquid Glass 悬浮胶囊 —— View 侧 BlurView 提供实时磨砂底，
  *   Compose 叠半透明底色 / 边缘折射 / 泛光 / 滑块指示器。
  * - **MD3**：Shizuku 同款标准 Material 3 底栏 —— 贴底整条、不透明 surfaceContainer、
  *   每项 M3 选中指示器 + 图标 + 文字标签。
+ * - **Miuix**：与 Liquid Glass 共用玻璃底栏，主题额外给它 16dp 圆角与 Miuix 中性配色。
  *
- * 两套风格由 设置 → 用户界面 → 界面风格 切换（切完 recreate 生效）。
+ * 三种风格由 设置 → 外观 → 界面风格 切换（切完 recreate 生效）。
  * Tab：应用管理 / 首页 / 日志 / 设置（首页默认，日志可隐藏）。
  */
 class MainActivity : AppActivity() {
@@ -123,7 +124,9 @@ class MainActivity : AppActivity() {
     private var navOnSecondaryContainer = 0
 
     /** 当前风格：读运行时可观察状态（设置里切换立即生效，不需要重建 Activity） */
-    private val isGlassStyle: Boolean get() = moe.shizuku.manager.ui.style.UiStyle.isGlass
+    /** 是否使用 Liquid Glass 悬浮胶囊底栏（仅纯 Liquid Glass，Miuix 有独立原生底栏）。 */
+    private val isGlassStyle: Boolean
+        get() = moe.shizuku.manager.ui.style.UiStyle.current == moe.shizuku.manager.app.ThemeHelper.UI_STYLE_GLASS
 
     /**
      * 老用户升级后的「更新欢迎页」：确实被更新过（lastUpdateTime > firstInstallTime）才弹；
@@ -265,7 +268,7 @@ class MainActivity : AppActivity() {
         return builder.build()
     }
 
-    // ---------- 底栏：两种风格 ----------
+    // ---------- 底栏：MD3 与玻璃材质（Liquid Glass / Miuix 共用玻璃） ----------
 
     /**
      * 宿主尺寸随风格切换：
@@ -278,27 +281,39 @@ class MainActivity : AppActivity() {
     private fun applyNavBarStyle() {
         val binding = binding ?: return
         val glass = isGlassStyle
+        val miuix = moe.shizuku.manager.ui.style.UiStyle.isMiuix
 
         val targetHeight = resources.getDimensionPixelSize(
-            if (glass) R.dimen.ksu_nav_height_outer else R.dimen.ksu_nav_height_md3
+            when {
+                glass -> R.dimen.ksu_nav_height_outer
+                miuix -> R.dimen.ksu_nav_height_miuix
+                else -> R.dimen.ksu_nav_height_md3
+            }
         )
-        val targetMargin = if (glass) {
-            resources.getDimensionPixelSize(R.dimen.ksu_nav_outer_margin)
-        } else {
-            0
+        val targetMargin = when {
+            glass -> resources.getDimensionPixelSize(R.dimen.ksu_nav_outer_margin)
+            miuix -> resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_margin)
+            else -> 0
         }
         val bottomInset = navBottomInsetPx
 
         binding.navCapsule.isVisible = true
         binding.navCompose.isVisible = true
         // 实时磨砂默认关（每帧重录整屏 + 模糊，滚动会掉帧、模糊还慢一帧）
+        // Miuix 使用官方 miuix-glass shader 自带模糊，不使用 BlurView 磨砂底。
         binding.navBlur.isVisible = glass && moe.shizuku.manager.ui.glass.GlassMaterials.isLiveBlurEnabled()
 
         binding.navCapsule.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            height = if (glass) targetHeight else targetHeight + bottomInset
+            val floating = glass || miuix
+            val bottomOuter = when {
+                glass -> targetMargin
+                miuix -> resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_bottom_margin)
+                else -> 0
+            }
+            height = if (floating) targetHeight else targetHeight + bottomInset
             marginStart = targetMargin
             marginEnd = targetMargin
-            bottomMargin = if (glass) targetMargin + bottomInset else 0
+            bottomMargin = if (floating) bottomOuter + bottomInset else 0
         }
 
         // ComposeView 在玻璃下比宿主高（多出来的就是滑块泛光的溢出区）：
@@ -333,6 +348,13 @@ class MainActivity : AppActivity() {
                     marginStart = outerMargin
                     marginEnd = outerMargin
                     bottomMargin = outerMargin + bottom
+                } else if (moe.shizuku.manager.ui.style.UiStyle.isMiuix) {
+                    val mm = resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_margin)
+                    val bm = resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_bottom_margin)
+                    height = resources.getDimensionPixelSize(R.dimen.ksu_nav_height_miuix)
+                    marginStart = mm
+                    marginEnd = mm
+                    bottomMargin = bm + bottom
                 } else {
                     height = resources.getDimensionPixelSize(R.dimen.ksu_nav_height_md3) + bottom
                     marginStart = 0
@@ -370,7 +392,10 @@ class MainActivity : AppActivity() {
             val barHeight = with(density) { resources.getDimension(R.dimen.ksu_nav_height).toDp() }
 
             // 风格状态：设置里切换后立即重组 → 宿主尺寸对齐 + 底栏形变过渡
-            val glass = moe.shizuku.manager.ui.style.UiStyle.isGlass
+            // glass 在此只代表 Liquid Glass 悬浮胶囊（Miuix 底栏使用官方 Miuix 组件，不挂玻璃磨砂底）
+            val glass = moe.shizuku.manager.ui.style.UiStyle.current ==
+                moe.shizuku.manager.app.ThemeHelper.UI_STYLE_GLASS
+            val miuix = moe.shizuku.manager.ui.style.UiStyle.isMiuix
             var adaptiveNav by androidx.compose.runtime.remember(glass) {
                 mutableStateOf<AdaptiveTextHelper.RegionSample?>(null)
             }
@@ -440,6 +465,25 @@ class MainActivity : AppActivity() {
                     unselectedContentColor = adaptiveOnSurfaceVariant,
                     // Haze 负责玻璃材质；View 侧 BlurView 仍是可选的“实时磨砂”增强。
                     glowOverflow = glowOverflow,
+                )
+            } else if (miuix) {
+                // 官方 miuix-glass 底栏：跨 ComposeView 采样下方 View 树（nav_compose 不在 blurTarget 内，无自采样）。
+                // API < 33 无 RuntimeShader 时传 null，官方组件自动回退为主题纯色填充。
+                val backdrop = if (moe.shizuku.manager.ui.glass.MiuixGlassBridge.shaderSupported()) {
+                    val sourceView = binding.blurTarget
+                    androidx.compose.runtime.remember(sourceView) {
+                        moe.shizuku.manager.ui.glass.ViewTreeBackdrop { sourceView }
+                    }
+                } else {
+                    null
+                }
+                moe.shizuku.manager.ui.nav.MiuixNavBar(
+                    items = items,
+                    selectedIndex = selectedIndex,
+                    onSelected = onSelected,
+                    backdrop = backdrop,
+                    modifier = barModifier,
+                    bottomInset = 0.dp,
                 )
             } else {
                 Md3NavBar(

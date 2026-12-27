@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -365,7 +365,7 @@ private fun ModuleCard(
                     color = palette.variant,
                 )
             }
-            Switch(
+            AppSwitch(
                 checked = module.enabled,
                 onCheckedChange = onToggleEnabled,
                 colors = SwitchDefaults.colors(

@@ -6,7 +6,11 @@ import androidx.compose.runtime.setValue
 import moe.shizuku.manager.app.ThemeHelper
 
 /**
- * 界面风格的**运行时可观察状态**（MD3 / 玻璃材质）。
+ * 界面风格的**运行时可观察状态**（MD3 / 玻璃材质 / Miuix）。
+ *
+ * Miuix 现在也走玻璃材质管线：`isGlass` 对 Liquid Glass 与 Miuix 都为 true，
+ * Compose 侧因此复用同一套透明卡片 / Haze 底栏 / 玻璃按钮，`isMiuix` 只用于
+ * 区分 Miuix 的 16dp 圆角与中性配色等额外身份。
  *
  * 以前风格切换靠 `Activity.recreate()`：整屏重建 → 硬闪、列表跳回顶部、
  * 转场无从谈起。现在改成运行时可观察状态：
@@ -17,11 +21,13 @@ import moe.shizuku.manager.app.ThemeHelper
  */
 object UiStyle {
 
-    /** 当前风格值（"md3" / "glass"），Compose 侧直接读这个状态。 */
+    /** 当前风格值（"md3" / "glass" / "miuix"），Compose 侧直接读这个状态。 */
     var current: String by mutableStateOf(ThemeHelper.getUiStyle())
         private set
 
-    val isGlass: Boolean get() = current == ThemeHelper.UI_STYLE_GLASS
+    val isGlass: Boolean
+        get() = current == ThemeHelper.UI_STYLE_GLASS || current == ThemeHelper.UI_STYLE_MIUIX
+    val isMiuix: Boolean get() = current == ThemeHelper.UI_STYLE_MIUIX
 
     /** 设置里改了风格：更新状态（不重建 Activity）。 */
     fun apply(value: String) {

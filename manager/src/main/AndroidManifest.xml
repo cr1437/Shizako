@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- 官方 miuix-glass 依赖 miuix-blur（minSdk 33）。官方 Glass Surfaces 文档明确要求
+         minSdk < 33 的应用声明 tools:overrideLibrary，并通过运行时能力检查跳过模糊层
+         （组件内部以 isRuntimeShaderSupported() 守卫，低于 Android 13 回退为纯色/半透明表面）。 -->
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
+
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.INTERNET" />

@@ -30,6 +30,10 @@
     <!-- MD3 标准底栏高度：图标 + 文字标签，Material 3 规范为 80dp。
          之前沿用 52dp 导致图标和标签挤在半高里，看着像坏掉。 -->
     <dimen name="ksu_nav_height_md3">80dp</dimen>
+    <!-- Miuix 官方 GlassNavigationBar 悬浮玻璃胶囊宿主高度（胶囊本体默认 54dp，其余留给阴影） -->
+    <dimen name="ksu_nav_height_miuix">76dp</dimen>
+    <dimen name="ksu_nav_miuix_margin">20dp</dimen>
+    <dimen name="ksu_nav_miuix_bottom_margin">12dp</dimen>
     <!-- 底栏内边距：选中胶囊与 tab 内容都相对它排布（Figma 6dp） -->
     <dimen name="ksu_nav_inner_padding">6dp</dimen>
 

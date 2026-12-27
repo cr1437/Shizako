@@ -492,10 +492,11 @@
     <string name="setup_language_subtitle">主人想用哪种语言和 Shizako酱交流呢？稍后可以在设置中更改。</string>
     <string name="setup_language_detail">Shizako酱 内置 50+ 种语言。列表第一行是系统语言，点任意一行立刻切换。</string>
     <string name="setup_appearance_title">选个外观</string>
-    <string name="setup_appearance_subtitle">两种风格，随时互换。</string>
-    <string name="setup_appearance_detail">「玻璃材质」把壁纸和模糊垫在磨砂卡片后面 —— 好看，但更吃 GPU。「Material 3」是素净、轻快的那一套。</string>
+    <string name="setup_appearance_subtitle">三种风格，随时互换。</string>
+    <string name="setup_appearance_detail">「玻璃材质」把壁纸和模糊垫在磨砂卡片后面 —— 好看，但更吃 GPU；「Material 3」素净、轻快；「Miuix」是 16dp 圆角的中性玻璃卡片，接近 HyperOS 观感。</string>
     <string name="setup_style_md3_summary">标准 Material 观感，最省 GPU</string>
     <string name="setup_style_glass_summary">磨砂卡片压在壁纸上</string>
+    <string name="setup_style_miuix_summary">16dp 圆角的中性玻璃卡片，HyperOS 观感</string>
     <string name="setup_dark_title">深色模式</string>
     <string name="setup_dark_subtitle">跟随系统，或者自己定。只影响本应用。</string>
     <string name="setup_dark_detail">选定之后，下面会多出一个「黑色夜间主题」的开关。</string>
@@ -607,6 +608,7 @@
     <string name="settings_ui_style">界面风格</string>
 <string name="ui_style_md3">Material 3</string>
 <string name="ui_style_glass">玻璃材质</string>
+<string name="ui_style_miuix">Miuix</string>
 
     <string name="home_info_android">Android</string>
     <string name="home_info_abi">ABI</string>

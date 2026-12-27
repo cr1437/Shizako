@@ -186,25 +186,36 @@ tasks.register('removeStubApk') {
     }
 }
 
-def collapseReleaseResourceNames = task('collapseReleaseResourceNames').doLast {
+// Gradle 9 移除了 Project.exec，改用 ExecOperations；显式声明
+// optimizeReleaseResources -> collapseReleaseResourceNames -> packageRelease 顺序，
+// 避免仅靠 finalizedBy 时打包任务先于资源名折叠完成执行。
+def collapseReleaseResourceNames = task('collapseReleaseResourceNames', dependsOn: 'optimizeReleaseResources').doLast {
+    def execOperations = project.services.get(org.gradle.process.ExecOperations)
     def aapt2 = Paths.get(project.android.sdkDirectory.path, 'build-tools', project.android.buildToolsVersion, 'aapt2')
     def zip = Paths.get(project.buildDir.path, 'intermediates',
             'optimized_processed_res', 'release', 'optimizeReleaseResources', 'resources-release-optimize.ap_')
     def optimized = new File("${zip}.opt")
-    def cmd = exec {
+    if (!zip.toFile().exists()) {
+        println("collapseReleaseResourceNames: skip, ${zip} not found")
+        return
+    }
+    def cmd = execOperations.exec {
+        workingDir projectDir
         commandLine aapt2, 'optimize', '--collapse-resource-names',
                 '--resources-config-path', 'aapt2-resources.cfg',
                 '-o', optimized, zip
         ignoreExitValue false
     }
     if (cmd.exitValue == 0) {
-        delete(zip)
-        optimized.renameTo("$zip")
+        project.delete(zip)
+        if (!optimized.renameTo(zip.toFile())) {
+            throw new GradleException("collapseReleaseResourceNames: failed to replace ${zip}")
+        }
     }
 }
 
 afterEvaluate {
-    tasks.getByName('optimizeReleaseResources').finalizedBy(collapseReleaseResourceNames)
+    tasks.getByName('packageRelease').dependsOn(collapseReleaseResourceNames)
     tasks.getByName('preReleaseBuild').dependsOn(':shell:assembleRelease')
     tasks.getByName('preDebugBuild').dependsOn(':shell:assembleDebug')
     // 历史遗留的 assets/shizako-stub.apk 必须在合并 assets 之前删掉，否则会被打进 APK。
@@ -288,9 +299,19 @@ dependencies {
     // 正好对上「描边常驻 + 实心泛光」的选中动效）。库很大但 release 会被 R8 裁掉未用图标。
     implementation 'androidx.compose.material:material-icons-extended:1.7.8'
 
-    // 玻璃材质背景采样与模糊。1.7.0 与项目当前 Kotlin 2.2.21 / Compose 1.9 系列对齐；
-    // 不要升级到 2.x：Haze Glass 会把 SDK/AGP 门槛抬到 Android 37 和 AGP 9.1。
+    // 玻璃材质背景采样与模糊：Liquid Glass 与 Miuix 共用 Haze 1.7.0 管线。
+    // 固定 1.7.0，不升级到 2.x / haze-glass，保持现有 hazeSource / hazeEffect API 与渲染行为。
     implementation 'dev.chrisbanes.haze:haze:1.7.0'
+
+    // Miuix 官方组件与官方玻璃（miuix-glass）栈：
+    // miuix-glass 传递引入 miuix-blur（声明 minSdk 33，仅 Android 13+ 使用 RuntimeShader 渲染玻璃）。
+    // 按官方 Glass Surfaces 文档：minSdk 24 应用需在 Manifest 配置
+    // tools:overrideLibrary="top.yukonga.miuix.kmp.blur"，并在无 RuntimeShader 的设备上回退为纯色/半透明填充
+    // （玻璃组件内部已通过 isRuntimeShaderSupported() 守卫，页面采样层也仅在该检查为 true 时挂载）。
+    def miuixVersion = '0.9.5-beta01'
+    implementation "top.yukonga.miuix.kmp:miuix-ui:${miuixVersion}"
+    implementation "top.yukonga.miuix.kmp:miuix-material:${miuixVersion}"
+    implementation "top.yukonga.miuix.kmp:miuix-glass:${miuixVersion}"
 
     // 背景图取色：Palette API（dominantSwatch → titleTextColor / bodyTextColor）
     implementation 'androidx.palette:palette-ktx:1.0.0'

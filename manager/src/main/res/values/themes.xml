@@ -121,4 +121,57 @@
         <item name="colorOutline">@color/glass_outline_on_dark_bg</item>
     </style>
 
+    <!-- ══════════ Miuix / HyperOS 玻璃风格（设置 → 界面风格 = Miuix）══════════
+         只覆盖中性色与 16dp 形状，主色仍由用户主题色 / Android 12+ 动态取色决定。
+         AppActivity 随后叠加 ThemeOverlay.Glass，把页面、卡片、按钮、对话框全部换成玻璃材质。 -->
+    <style name="ThemeOverlay.Miuix" parent="">
+        <!-- 中性分层：浅色 #F7F7F7 页面 + 白色卡片；深色纯黑页面 + #242424 卡片 -->
+        <item name="android:colorBackground">@color/miuix_page_background</item>
+        <item name="colorOnBackground">@color/miuix_on_surface</item>
+        <item name="colorSurface">@color/miuix_page_background</item>
+        <item name="colorOnSurface">@color/miuix_on_surface</item>
+        <item name="colorSurfaceVariant">@color/miuix_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/miuix_on_surface_variant</item>
+        <item name="colorOutline">@color/miuix_outline</item>
+        <item name="colorOutlineVariant">@color/miuix_divider</item>
+        <item name="colorSurfaceDim">@color/miuix_page_background</item>
+        <item name="colorSurfaceBright">@color/miuix_card_background</item>
+        <item name="colorSurfaceContainerLowest">@color/miuix_page_background</item>
+        <item name="colorSurfaceContainerLow">@color/miuix_card_background</item>
+        <item name="colorSurfaceContainer">@color/miuix_card_background</item>
+        <item name="colorSurfaceContainerHigh">@color/miuix_card_background</item>
+        <item name="colorSurfaceContainerHighest">@color/miuix_card_background</item>
+
+        <!-- 形态：16dp 圆角；卡片 / 按钮的样式由随后的 ThemeOverlay.Glass 接管 -->
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Ksu.Miuix.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Ksu.Miuix.Large</item>
+    </style>
+
+    <!-- 纯黑夜间叠加在 Miuix 之上（AppActivity 先叠 ThemeOverlay.Miuix 再叠本样式）：
+         页面与所有 surface 容器压到纯黑，16dp 形状与 miuix_* 描边/文字色沿用 ThemeOverlay.Miuix；
+         随后 ThemeOverlay.Glass 接管卡片样式，卡片仍保持玻璃材质。 -->
+    <style name="ThemeOverlay.Miuix.Black" parent="">
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="colorSurface">@android:color/black</item>
+        <item name="colorSurfaceDim">@android:color/black</item>
+        <item name="colorSurfaceBright">@android:color/black</item>
+        <item name="colorSurfaceVariant">@android:color/black</item>
+        <item name="colorSurfaceContainerLowest">@android:color/black</item>
+        <item name="colorSurfaceContainerLow">@android:color/black</item>
+        <item name="colorSurfaceContainer">@android:color/black</item>
+        <item name="colorSurfaceContainerHigh">@android:color/black</item>
+        <item name="colorSurfaceContainerHighest">@android:color/black</item>
+    </style>
+
+    <!-- Miuix View 按钮覆盖：在 ThemeOverlay.Glass 之后应用，把按钮从玻璃胶囊换回 Miuix 14dp 圆角矩形。 -->
+    <style name="ThemeOverlay.Miuix.Buttons" parent="">
+        <item name="materialButtonStyle">@style/Widget.Ksu.Button.Miuix</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Ksu.Button.Outlined.Miuix</item>
+        <item name="borderlessButtonStyle">@style/Widget.Ksu.Button.Text.Miuix</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Ksu.Button.Text.Miuix</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Ksu.Button.Text.Miuix</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Ksu.Button.Text.Miuix</item>
+        <item name="ksuActionButtonStyle">@style/Widget.Ksu.Button.Miuix</item>
+    </style>
+
 </resources>

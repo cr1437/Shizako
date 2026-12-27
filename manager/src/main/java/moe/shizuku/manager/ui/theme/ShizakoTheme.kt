@@ -12,7 +12,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.material.R as MaterialR
+import moe.shizuku.manager.ui.style.UiStyle
 import rikka.core.util.ResourceUtils
+import top.yukonga.miuix.kmp.theme.Colors as MiuixColors
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDarkColorScheme
+import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 
 /**
  * 全应用唯一的 M3 配色提供方。
@@ -28,18 +33,31 @@ import rikka.core.util.ResourceUtils
  * `ThemeOverlay`，由 materialthemebuilder 生成），从这同一处取色，Compose 侧才会和
  * View 侧界面完全一致；自己另编一套颜色迟早两边对不上。
  *
- * 只覆盖 `colorScheme`，typography / shapes 保持 MaterialTheme 默认（不动它们，避免
- * 影响面扩大）。
+ * M3 侧只覆盖 `colorScheme`，typography / shapes 保持 MaterialTheme 默认（不动它们，
+ * 避免影响面扩大）。`ui_style=miuix` 时再包一层 MiuixTheme，它自己的组件读 Miuix
+ * 的颜色与文字 token；颜色同样从刚解析的 XML 主题映射（见 [resolveMiuixColors]）。
  */
 @Composable
 fun ShizakoTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val night = isNightMode(context)
+    val miuix = UiStyle.isMiuix
 
     // 解析要刷二十来个 TypedArray，只在 context / 深浅色变了时重算一次
     val colorScheme = remember(context, night) { resolveShizakoColorScheme(context, night) }
 
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    MaterialTheme(colorScheme = colorScheme) {
+        if (miuix) {
+            // Miuix 组件（Card / Button / 文字样式）读自己的 CompositionLocal；
+            // 颜色仍从刚解析的 XML 主题映射过来，保证和 View 侧卡片 / 页面一致。
+            val miuixColors = remember(colorScheme, night) {
+                resolveMiuixColors(colorScheme, night)
+            }
+            MiuixTheme(colors = miuixColors, content = content)
+        } else {
+            content()
+        }
+    }
 }
 
 /** ComposeView 的统一入口：先套主题再 setContent —— 全应用只需在这里保证一次。 */
@@ -100,5 +118,72 @@ private fun resolveShizakoColorScheme(context: Context, night: Boolean): ColorSc
         onError = resolve(MaterialR.attr.colorOnError) ?: base.onError,
         errorContainer = resolve(MaterialR.attr.colorErrorContainer) ?: base.errorContainer,
         onErrorContainer = resolve(MaterialR.attr.colorOnErrorContainer) ?: base.onErrorContainer,
+    )
+}
+
+/**
+ * 把已经解析好的 M3 配色映射成 Miuix 的 [MiuixColors]。
+ *
+ * 主色 / 错误色 / 各层表面全部来自 XML 主题，因此用户选择的主题色、Android 12+
+ * 动态取色、浅深色与纯黑夜间都会自动一致；不在这里另写一套颜色常量。
+ * 只有 Miuix 自己语义里额外的 disabled / slider 色按当前主色派生。
+ */
+private fun resolveMiuixColors(scheme: ColorScheme, night: Boolean): MiuixColors {
+    val base = if (night) miuixDarkColorScheme() else miuixLightColorScheme()
+    val disabledContent = scheme.onSurface.copy(alpha = 0.38f)
+
+    return base.copy(
+        primary = scheme.primary,
+        onPrimary = scheme.onPrimary,
+        primaryVariant = scheme.primary,
+        onPrimaryVariant = scheme.onPrimaryContainer,
+        error = scheme.error,
+        onError = scheme.onError,
+        errorContainer = scheme.errorContainer,
+        onErrorContainer = scheme.onErrorContainer,
+        disabledPrimary = scheme.primary.copy(alpha = 0.38f),
+        disabledOnPrimary = scheme.onPrimary.copy(alpha = 0.85f),
+        disabledPrimaryButton = scheme.primary.copy(alpha = 0.30f),
+        disabledOnPrimaryButton = scheme.onPrimary.copy(alpha = 0.85f),
+        disabledPrimarySlider = scheme.primary.copy(alpha = 0.30f),
+        primaryContainer = scheme.primaryContainer,
+        onPrimaryContainer = scheme.onPrimaryContainer,
+        secondary = scheme.secondaryContainer,
+        onSecondary = scheme.onSecondaryContainer,
+        secondaryVariant = scheme.surfaceContainerHighest,
+        onSecondaryVariant = scheme.onSurface,
+        disabledSecondary = scheme.surfaceContainerHigh.copy(alpha = 0.38f),
+        disabledOnSecondary = disabledContent,
+        disabledSecondaryVariant = scheme.surfaceContainerHigh.copy(alpha = 0.38f),
+        disabledOnSecondaryVariant = disabledContent,
+        secondaryContainer = scheme.secondaryContainer,
+        onSecondaryContainer = scheme.onSecondaryContainer,
+        secondaryContainerVariant = scheme.secondaryContainer,
+        onSecondaryContainerVariant = scheme.onSecondaryContainer,
+        tertiaryContainer = scheme.tertiaryContainer,
+        onTertiaryContainer = scheme.onTertiaryContainer,
+        tertiaryContainerVariant = scheme.tertiaryContainer,
+        background = scheme.surface,
+        onBackground = scheme.onSurface,
+        onBackgroundVariant = scheme.onSurfaceVariant,
+        surface = scheme.surface,
+        onSurface = scheme.onSurface,
+        surfaceVariant = scheme.surfaceVariant,
+        onSurfaceSecondary = scheme.onSurface.copy(alpha = 0.82f),
+        onSurfaceVariantSummary = scheme.onSurfaceVariant,
+        onSurfaceVariantActions = scheme.onSurfaceVariant.copy(alpha = 0.66f),
+        disabledOnSurface = disabledContent,
+        surfaceContainer = scheme.surfaceContainer,
+        onSurfaceContainer = scheme.onSurface,
+        onSurfaceContainerVariant = scheme.onSurfaceVariant,
+        surfaceContainerHigh = scheme.surfaceContainerHigh,
+        onSurfaceContainerHigh = scheme.onSurface,
+        surfaceContainerHighest = scheme.surfaceContainerHighest,
+        onSurfaceContainerHighest = scheme.onSurface,
+        outline = scheme.outline,
+        dividerLine = scheme.outlineVariant,
+        windowDimming = Color.Black.copy(alpha = if (night) 0.6f else 0.3f),
+        sliderKeyPoint = scheme.primary.copy(alpha = 0.30f),
+        sliderKeyPointForeground = scheme.primary,
     )
 }

@@ -70,3 +70,7 @@
 -repackageclasses rikka.shizuku
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+# androidx.window 的可选折叠屏 / sidecar 系统扩展接口（由 OEM 系统运行时提供，未打进编译 classpath；
+# 新版 Compose 传递引入 androidx.window 后 R8 需要忽略这些可选扩展类的 dontwarn）。
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**

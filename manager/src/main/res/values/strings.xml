@@ -295,10 +295,11 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="setup_disclaimer_hint">The checkbox below unlocks after %1$d s — read it, it really matters.</string>
     <string name="setup_language_detail">Shizako ships with 50+ languages. The list shows your system language first; tap any row to apply it instantly.</string>
     <string name="setup_appearance_title">Pick your look</string>
-    <string name="setup_appearance_subtitle">Two styles, one tap apart. You can switch anytime.</string>
-    <string name="setup_appearance_detail">Liquid Glass puts wallpaper and blur behind frosted cards — pretty, and a bit heavier on the GPU. Material 3 is the sober, lighter one.</string>
+    <string name="setup_appearance_subtitle">Three styles, one tap apart. You can switch anytime.</string>
+    <string name="setup_appearance_detail">Liquid Glass puts wallpaper and blur behind frosted cards — pretty, and a bit heavier on the GPU. Material 3 is the sober, lighter one. Miuix brings HyperOS-style neutral glass cards with 16 dp rounded corners.</string>
     <string name="setup_style_md3_summary">Standard Material look, lightest on the GPU</string>
     <string name="setup_style_glass_summary">Frosted cards over your wallpaper</string>
+    <string name="setup_style_miuix_summary">HyperOS-style neutral glass cards with 16 dp corners</string>
     <string name="setup_dark_title">Dark mode</string>
     <string name="setup_dark_subtitle">Follow the system, or pin it. Only affects the app.</string>
     <string name="setup_dark_detail">Pick how Shizako behaves at night. If you choose dark, an extra option for a pure-black night theme shows up right here.</string>
@@ -644,6 +645,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="settings_ui_style">Interface style</string>
 <string name="ui_style_md3">Material 3</string>
 <string name="ui_style_glass">Liquid Glass</string>
+<string name="ui_style_miuix">Miuix</string>
 
     <string name="home_info_android">Android</string>
     <string name="home_info_abi">ABI</string>

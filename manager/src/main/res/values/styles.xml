@@ -212,6 +212,39 @@
         <item name="android:paddingEnd">24dp</item>
     </style>
 
+    <!-- ══════════ Miuix 按钮（View 侧，非胶囊）══════════
+         14dp 圆角矩形：主按钮实心主题色底白字；次按钮中性半透明底 + 中性文字；文字按钮透明底主题色字。
+         由 ThemeOverlay.Miuix.Buttons 在 Glass Overlay 之后覆盖，避免被玻璃胶囊样式接管。 -->
+    <style name="Widget.Ksu.Button.Miuix" parent="Widget.Material3.Button">
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="iconTint">?attr/colorOnPrimary</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+    </style>
+
+    <style name="Widget.Ksu.Button.Outlined.Miuix" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">@color/glass_button_fill</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="iconTint">?attr/colorOnSurface</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+    </style>
+
+    <style name="Widget.Ksu.Button.Text.Miuix" parent="Widget.Material3.Button.TextButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:minHeight">44dp</item>
+    </style>
+
     <!-- ══════════ 分段切换条（?ksuSegmentedStyle）══════════
          应用页顶部「Shizako 授权 / Dhizuku 授权」两个 Tab。
          MD3 = 次级容器胶囊底；玻璃 = 整块玻璃底 + 强调色指示器。
@@ -246,6 +279,19 @@
     <style name="Widget.Ksu.Card.Setup" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?colorSurfaceContainer</item>
         <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- ══════════ Miuix（HyperOS）玻璃风格 ══════════
+         16dp 圆角；卡片 / 按钮仍由 ThemeOverlay.Glass 指到玻璃材质样式，
+         强调色照常来自 ?colorPrimary（动态取色 / 色板照常生效）。 -->
+    <style name="ShapeAppearance.Ksu.Miuix.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Ksu.Miuix.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">16dp</item>
     </style>
 
     <!-- 底栏 tab 标签（Figma「Home - Bottom」设计稿：10sp） -->

@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -235,7 +235,7 @@ fun AccessibilityPage(
                                 color = if (pinned) palette.accent else palette.variant,
                             )
                         }
-                        Switch(
+                        AppSwitch(
                             checked = enabled,
                             enabled = canWrite,
                             onCheckedChange = { target -> toggleService(service, target) },
@@ -392,7 +392,7 @@ private fun SwitchRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        AppSwitch(
             checked = checked,
             enabled = enabled,
             onCheckedChange = onChange,

@@ -65,6 +65,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.shizuku.manager.app.ThemeHelper
+import moe.shizuku.manager.ui.style.UiStyle
+import moe.shizuku.manager.ui.glass.MiuixGlassBridge
+import top.yukonga.miuix.kmp.glass.glassPanel
+import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
+import top.yukonga.miuix.kmp.material.GlassShape
+import top.yukonga.miuix.kmp.material.GlassShadows
 
 /** 记住一个可复用的交互源（玻璃按钮没有 M3 自带状态层，按下反馈得自己接）。 */
 @androidx.compose.runtime.Composable
@@ -77,10 +83,12 @@ private const val VISUAL_PRESSED = 1
 private const val VISUAL_DISABLED = 2
 
 /**
- * 提示 / 教程页的两套风格：
+ * 提示 / 教程页的基础风格：
  * - [MD3]：标准 Material 3 —— 不透明 tonal 卡片、M3 Card/Button 组件、主题圆角。
  * - [GLASS]：Liquid Glass —— 半透明玻璃卡片 + 左上→右下 0.8dp 折射描边 + 内部微光，
  *   主按钮是实心主题色胶囊 + 外发光（与底栏滑块同一套语言）。
+ * Miuix 风格同样走 [HintStyle.GLASS]：isUsingGlass() 对 Miuix 也为 true，
+ * 只是它的 XML 主题带 16dp 圆角与 Miuix 中性配色，玻璃渲染本身完全复用。
  */
 enum class HintStyle { MD3, GLASS }
 
@@ -133,7 +141,9 @@ fun resolveHintPalette(context: android.content.Context): HintPalette {
     val key = try {
         val prefs = moe.shizuku.manager.ShizukuSettings.getPreferences()
         buildString {
-            append(currentHintStyle()).append('|')
+            // Miuix 与 Liquid Glass 共用 HintStyle.GLASS，但 XML 主题里的圆角 /
+            // 中性色不同，缓存 key 必须用真实 ui_style，不能只用 HintStyle。
+            append(UiStyle.current).append('|')
             append(context.resources.configuration.uiMode).append('|')
             append(prefs.getString("theme_color", "")).append('|')
             append(prefs.getBoolean(moe.shizuku.manager.app.ThemeHelper.KEY_USE_SYSTEM_COLOR, false)).append('|')
@@ -297,11 +307,12 @@ fun Modifier.itemEntrance(index: Int): Modifier {
 fun navBottomSpace(): Dp {
     if (!moe.shizuku.manager.ui.nav.NavUiState.visible) return 0.dp
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
-    val px = if (moe.shizuku.manager.ui.style.UiStyle.isGlass) {
-        resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_outer) +
+    val px = when {
+        UiStyle.isMiuix -> resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_miuix) +
+            resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_miuix_bottom_margin)
+        UiStyle.isGlass -> resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_outer) +
             resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_outer_margin)
-    } else {
-        resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_md3)
+        else -> resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_md3)
     } + moe.shizuku.manager.ui.nav.NavUiState.bottomInsetPx
     return with(androidx.compose.ui.platform.LocalDensity.current) { px.toDp() }
 }
@@ -340,10 +351,31 @@ fun HintPage(
         )
     }
 
+    // Miuix 官方玻璃背景采样：仅 API 33+（RuntimeShader 可用）生成真实采样层，
+    // 采样层里只画底色/微光渐变，所有玻璃控件都在 LazyColumn 内（采样层之外），杜绝自采样。
+    val miuixPageBackdrop = if (UiStyle.isMiuix) MiuixGlassBridge.rememberPageBackdrop() else null
+    val miuixBackdropBrush = if (UiStyle.isMiuix && miuixPageBackdrop != null) {
+        MiuixGlassBridge.pageBackdropBrush()
+    } else {
+        null
+    }
+
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageEntrance provides entrance.asState(),
+        MiuixGlassBridge.LocalBackdrop provides miuixPageBackdrop,
     ) {
         Box(modifier = modifier.fillMaxSize()) {
+            if (UiStyle.isMiuix) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .then(MiuixGlassBridge.run { Modifier.asPageBackdropSource(miuixPageBackdrop) })
+                        .then(
+                            if (miuixBackdropBrush != null) Modifier.background(miuixBackdropBrush)
+                            else Modifier.background(MaterialTheme.colorScheme.surface),
+                        ),
+                )
+            }
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -416,6 +448,40 @@ fun HintCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 content = content,
             )
+        }
+        return
+    }
+
+    if (UiStyle.isMiuix) {
+        // Miuix 官方玻璃卡片：使用 miuix-glass 的 glassPanel（背景模糊 + 官方薄玻璃色彩层 + 边缘光描边）
+        val isDark = MiuixGlassBridge.isDarkGlassTheme()
+        val shaderOk = MiuixGlassBridge.shaderSupported()
+        val glassShape = remember { GlassShape(16.dp) }
+        val mat = MiuixGlassBridge.cardMaterial()
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .animateContentSize()
+                .glassPanel(
+                    backdrop = MiuixGlassBridge.LocalBackdrop.current,
+                    shape = glassShape,
+                    material = mat,
+                    stroke = if (shaderOk) GlassEdgeStrokes.forTheme(isDark) else null,
+                    shadow = GlassShadows.Low,
+                    shading = false,
+                    fallback = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(if (errorTone) palette.error.copy(alpha = 0.25f) else palette.glassFillTop),
+                ),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                CompositionLocalProvider(
+                    androidx.compose.material3.LocalContentColor provides onColor,
+                ) { content() }
+            }
         }
         return
     }
@@ -735,6 +801,43 @@ fun HintPrimaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    if (UiStyle.isMiuix) {
+        // Miuix 玻璃主按钮：官方 glassPanel + 主题色玻璃着色材质（模糊 + 主色玻璃层 + 边缘光）
+        val isDark = MiuixGlassBridge.isDarkGlassTheme()
+        val shaderOk = MiuixGlassBridge.shaderSupported()
+        val shape = remember { GlassShape(16.dp) }
+        val mat = MiuixGlassBridge.accentGlassMaterial(palette.accent, alphaScale = 0.95f)
+        Box(
+            modifier = modifier
+                .heightIn(min = 46.dp)
+                .glassPanel(
+                    backdrop = MiuixGlassBridge.LocalBackdrop.current,
+                    shape = shape,
+                    material = mat,
+                    stroke = if (shaderOk) GlassEdgeStrokes.forTheme(isDark) else null,
+                    shadow = GlassShadows.Regular,
+                    shading = true,
+                    fallback = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(palette.accent.copy(alpha = if (enabled) 0.35f else 0.12f)),
+                )
+                .clickable(
+                    enabled = enabled,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onClick,
+                )
+                .padding(horizontal = 22.dp, vertical = 13.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                color = if (enabled) palette.onCard else palette.variant.copy(alpha = 0.45f),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        return
+    }
     if (palette.style == HintStyle.MD3) {
         // 【修改】文字色不再用可能和底色撞色的 onAccent：
         // 首选纯白（深色底上对比最高），对比度不足时自动退回黑/白里更清楚的那个。
@@ -844,6 +947,43 @@ fun HintSecondaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    if (UiStyle.isMiuix) {
+        // Miuix 玻璃次按钮：官方玻璃材质（中性薄玻璃）+ 边缘光描边，16dp 圆角
+        val isDark = MiuixGlassBridge.isDarkGlassTheme()
+        val shaderOk = MiuixGlassBridge.shaderSupported()
+        val shape = remember { GlassShape(16.dp) }
+        val mat = MiuixGlassBridge.softGlassMaterial()
+        Box(
+            modifier = modifier
+                .heightIn(min = 46.dp)
+                .glassPanel(
+                    backdrop = MiuixGlassBridge.LocalBackdrop.current,
+                    shape = shape,
+                    material = mat,
+                    stroke = if (shaderOk) GlassEdgeStrokes.forTheme(isDark) else null,
+                    shadow = GlassShadows.Low,
+                    shading = true,
+                    fallback = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White.copy(alpha = if (isDark) 0.12f else 0.4f)),
+                )
+                .clickable(
+                    enabled = enabled,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onClick,
+                )
+                .padding(horizontal = 22.dp, vertical = 13.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                color = palette.onCard,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+        return
+    }
     if (palette.style == HintStyle.MD3) {
         // 【修改】次按钮的底和卡片太像 → 给一层 8% 前景色的底 + 1dp 描边，和卡片明显区分；
         // 文字优先用浅灰 #E0E0E0（深色底上清晰），对比不够时自动换更清楚的颜色。

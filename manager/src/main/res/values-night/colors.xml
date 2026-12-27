@@ -37,4 +37,16 @@
     <color name="segmented_tab_text">#B3FFFFFF</color>
     <color name="segmented_tab_selected">#F2FFFFFF</color>
     <color name="glass_button_fill">#26FFFFFF</color>
+
+    <!-- ══════════ Miuix（HyperOS）主题中性色（夜间）══════════
+         Miuix 深色中性分层：纯黑页面底 + #242424 卡片表面色。
+         纯黑夜间模式在 ThemeOverlay.Miuix 之上再叠 ThemeOverlay.Miuix.Black，
+         把 background / surface 容器压回纯黑（卡片视觉由随后的 ThemeOverlay.Glass 接管）。 -->
+    <color name="miuix_page_background">#FF000000</color>
+    <color name="miuix_card_background">#FF242424</color>
+    <color name="miuix_surface_variant">#FF242424</color>
+    <color name="miuix_on_surface">#FFF2F2F2</color>
+    <color name="miuix_on_surface_variant">#B3FFFFFF</color>
+    <color name="miuix_outline">#FF404040</color>
+    <color name="miuix_divider">#FF393939</color>
 </resources>

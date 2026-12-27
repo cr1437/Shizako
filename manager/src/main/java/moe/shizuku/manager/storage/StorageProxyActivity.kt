@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -179,7 +179,7 @@ private fun StorageProxyScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Switch(
+                    AppSwitch(
                         checked = entry.granted,
                         onCheckedChange = { onToggleGrant(entry, it) },
                     )

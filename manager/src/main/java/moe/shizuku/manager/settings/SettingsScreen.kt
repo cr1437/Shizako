@@ -32,7 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -861,7 +861,7 @@ private fun NavTabRow(
                 .padding(end = 8.dp)
                 .size(22.dp),
         )
-        Switch(
+        AppSwitch(
             checked = enabled,
             onCheckedChange = { NavTabs.setEnabled(spec.key, it) },
             colors = SwitchDefaults.colors(
@@ -1582,7 +1582,7 @@ private fun SettingSwitchRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        AppSwitch(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
@@ -1651,6 +1651,24 @@ private fun SettingSegmentedRow(
     Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Text(text = title, style = MaterialTheme.typography.bodyLarge, color = palette.onCard)
         Spacer(Modifier.height(8.dp))
+
+        if (moe.shizuku.manager.ui.style.UiStyle.isMiuix) {
+            // Miuix 官方玻璃标签栏（miuix-glass GlassTabRow）：独立玻璃胶囊选项 + 主题色选中块 + 边缘光。
+            top.yukonga.miuix.kmp.glass.GlassTabRow(
+                tabs = labels,
+                selectedIndex = values.indexOf(selected).coerceAtLeast(0),
+                onSelect = { index -> onSelect(values[index]) },
+                backdrop = moe.shizuku.manager.ui.glass.MiuixGlassBridge.LocalBackdrop.current,
+                modifier = Modifier.fillMaxWidth(),
+                height = 42.dp,
+                tabGap = 8.dp,
+                colors = top.yukonga.miuix.kmp.glass.GlassTabRowDefaults.primaryColors(
+                    selectedContainerColor = palette.accent,
+                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                ),
+            )
+            return@Column
+        }
 
         if (palette.style == moe.shizuku.manager.ui.hint.HintStyle.GLASS) {
             // 和底部导航同一套滑块设计（拖动 + 点击 + 弹簧吸附），尺寸收小

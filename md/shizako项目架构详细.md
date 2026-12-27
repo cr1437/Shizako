@@ -64,20 +64,28 @@ com.churan.shizako.action.EXEC_SHELL_RESULT
 ## 3. 技术栈与版本
 
 ```text
-Kotlin 2.2.21 + Java
-AGP 8.10.1
-Gradle 8.14
+Kotlin 2.4.21 + Java（jvmTarget 21）
+AGP 9.1.1
+Gradle 9.3.1（wrapper 指向 services.gradle.org 官方分发包）
 JDK 21
-compileSdk / targetSdk 36
+compileSdk 37.2（compileSdk=37、compileSdkMinor=2、compileSdkExtension=0）
+targetSdk 36
 minSdk 24
 NDK 29.0.14206865
-Build Tools 36.0.0
+Build Tools 37.0.0
 ```
 
-当前发布基线：`versionCode=421`，`versionName=zako4.21`。
+`gradle.properties` 必须保留 `android.builtInKotlin=false` 与 `android.newDsl=false`，
+用于在 AGP 9.1 下保留 `kotlin-android` 插件、旧版 Variant API 与 Rikka 插件栈
+（`refine` 4.4.0、`autoresconfig` 1.2.2、`materialthemebuilder` 1.5.1）。`compileSdk`
+与 `buildToolsVersion` 集中在根 `build.gradle` 的 `subprojects` 块中，各 Android
+子模块共同继承。
 
-UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常复用
-`fragment_sub_page.xml`、`ui/hint/*`、Material3 和现有玻璃/MD3 双风格组件。
+当前发布基线：`versionCode=450`，`versionName=zako4.50`。
+
+UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose（Compose BOM `2025.10.01`、
+Material3 `1.4.0`）。新页面通常复用 `fragment_sub_page.xml`、`ui/hint/*`、Material3
+和现有玻璃/MD3/Miuix 风格组件。
 
 ## 4. Gradle 模块
 
@@ -94,24 +102,37 @@ UI 同时使用 Android Views/ViewBinding 和 Jetpack Compose。新页面通常�
 :shell
   构建 rish_shizuku.dex，并复制到 manager assets。
 
-:api / :api:api
+:common
+  通用工具与常量（项目根目录 common/）。
+
+:api（映射目录 api/api）
   Shizuku 客户端 SDK。
 
-:api:aidl
+:aidl（映射目录 api/aidl）
   IShizukuService、IRemoteProcess、IStorageProxy 等 AIDL。
 
-:api:provider
+:provider（映射目录 api/provider）
   客户端 ShizukuProvider，接收 server 推送的 Binder。
 
-:api:server-shared
+:server-shared（映射目录 api/server-shared）
   server 与客户端共享的权限、配置和 Service 基类。
 
-:api:rish
+:rish（映射目录 api/rish）
   rish 脚本和 native。
 
-:common / :shared / :hidden-api-stub
-  工具、共享常量和编译期 hidden API 占位。
+:shared（映射目录 api/shared）
+  共享基础类型与常量。
 ```
+
+以上模块 project path 均为顶层路径（不存在 `:api:aidl`、`:api:provider` 这类嵌套
+路径）；`settings.gradle` 把 `api/` 下的子目录直接 include 为顶层模块，其中
+`api/` 根目录本身可被 `local.properties` 的 `api.useLocal` / `api.dir` 覆盖。
+
+编译期 hidden API 占位不再来自本地 `:hidden-api-stub` 模块（该模块与目录已移除），
+统一由 version catalog 的 `libs.hidden.stub`（`dev.rikka.hidden:stub:4.4.0`，
+`compileOnly`）提供，兼容运行库为 `libs.hidden.compat`（`dev.rikka.hidden:compat:4.4.0`）。
+`api/settings.gradle` 中的 `:demo`、`:demo-hidden-api-stub` 只属于 `api/` 独立示例
+构建，不在根工程模块列表内。
 
 `server` 和 `starter` 是 library，但 class 会进入 manager APK，再由
 `app_process -Djava.class.path=<APK>` 以独立进程启动。
@@ -336,22 +357,106 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
 外观与个性化由 `ThemeHelper`、`UiStyle`、`BackgroundHelper`、`GlassMaterials`
 和 `NavTabs` 分工负责。当前公开且生效的范围是：
 
-- MD3 / Liquid Glass 两种界面风格。
+- 三种界面风格：`md3`（Material 3）、`glass`（Liquid Glass，默认）、`miuix`
+  （Miuix / HyperOS 观感），存于偏好键 `ui_style`（`ThemeHelper.KEY_UI_STYLE`）。
+  入口为「调教设置 → 界面外观 → 界面风格」（`SettingsScreen` 的 `AppearancePage`）
+  与首次引导 `SetupScreen` 的外观步骤。旧偏好值 `m3e` 归入 `md3`；`miuix` 现在是
+  正式风格值，不再像旧版那样被映射到 `md3`。
+- Miuix 官方玻璃组件与玻璃配色（`miuix-glass`）：`ui_style=miuix` 的底栏、卡片、按钮、
+  开关与分段选择器全部使用官方 `miuix-glass` 控件或材质修饰符渲染（桥接收口在
+  `ui/glass/MiuixGlassBridge.kt`），不再复用 Liquid Glass 的 Haze 胶囊/按钮或 M3 开关。
+  `ThemeHelper.isUsingGlass()` / `UiStyle.isGlass` 对 Miuix 仍为 true（仅保留页面透明与
+  View 主题管线），`ThemeHelper.isUsingMiuix()` / `UiStyle.isMiuix` 只对 `miuix` 为 true：
+  - **底栏**：`ui/nav/MiuixNavBar.kt` 调用官方 `GlassNavigationBar`（悬浮玻璃胶囊，
+    默认胶囊高 54dp，宿主 `ksu_nav_height_miuix` 76dp、左右外边距 `ksu_nav_miuix_margin`
+    20dp、底部抬起 `ksu_nav_miuix_bottom_margin` 12dp + 手势条 inset，不挂 BlurView）。
+    因底栏在独立 ComposeView（`nav_compose`）中，通过 `ViewTreeBackdrop`（实现官方
+    `Backdrop` 接口，按 `positionInWindow` 与 `getLocationInWindow` 对齐偏移后把下方
+    `blurTarget` View 树绘入采样缓冲）实时模糊下方滚动内容；`nav_compose` 不在
+    `blurTarget` 子树内，不会自采样。Liquid Glass 用 `LiquidGlassNavBar`，MD3 用
+    `Md3NavBar`，`MainActivity.isGlassStyle` 只对纯 `glass` 为 true，`navBottomSpace()`
+    对 Miuix 按悬浮胶囊高度与底边距留白。
+  - **卡片与按钮**：`HintCard` 和 `HintPrimaryButton` / `HintSecondaryButton` 在
+    `UiStyle.isMiuix` 时使用官方 `Modifier.glassPanel`（`GlassShape(16.dp)` +
+    `GlassMaterials.puredThinGlass(isDark)` 薄玻璃 + `GlassEdgeStrokes.forTheme(isDark)`
+    边缘光 + 阴影；按钮 `shading = true` 保留折射，卡片 `shading = false` 防文字扭曲）。
+    主按钮与开启态开关轨道使用 `MiuixGlassBridge.accentGlassMaterial`：以主题色玻璃层
+    作为 `first` 叠在模糊背景与官方柔光层之间，实现主色玻璃着色。View/XML 按钮由
+    `AppActivity` 在 `ThemeOverlay.Glass` 之后叠 `ThemeOverlay.Miuix.Buttons` 提供
+    14dp 圆角样式，不与 24dp 玻璃胶囊混用。
+  - **开关与分段选择器**：`ui/style/AppSwitch.kt` 在 Miuix 下用官方 `glassPanel` 画玻璃
+    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用中性薄玻璃，外层
+    `toggleable(Role.Switch)` 保持无障碍语义；MD3/Liquid Glass 保持 M3 `Switch`。
+    `SettingSegmentedRow` 在 Miuix 下用官方 `GlassTabRow`（胶囊玻璃标签 +
+    `primaryColors` 主题色选中），Liquid Glass 保留 `GlassOptionSlider`，MD3 用 M3
+    `SegmentedButton`。
+  - **玻璃明暗与配色**：`GlassMaterials` 与 `GlassEdgeStrokes` 的 `isDark` 按官方约定由
+    `MiuixTheme.colorScheme.background.luminance() < 0.5f` 判定；`ShizakoTheme` 的
+    `MiuixTheme` 颜色从 XML 主题映射，因此玻璃材质明暗跟随浅深色/纯黑夜间，主色玻璃层
+    跟随用户主题色或系统动态取色。「实时磨砂」（BlurView）开关只在纯 Liquid Glass 显示。
+  - **背景采样 `backdrop` 规范**：页面内玻璃控件共享 `MiuixGlassBridge.LocalBackdrop`
+    （由 `HintPage` 经 `rememberPageBackdrop()` 创建 `LayerBackdrop`），采样层只画底色
+    与微光渐变、不含任何玻璃控件，因此无自采样。所有玻璃组件都不把自身放进其采样源录制层。
+- Miuix 的 View/XML 主题（`AppActivity.onApplyUserThemeResource`）：在动态取色 /
+  基础主题 / 用户色板之后、`ThemeOverlay.Glass` 之前应用 Miuix Overlay——非纯黑
+  夜间应用 `ThemeOverlay.Miuix`（`colors.xml` 与 `values-night/colors.xml` 的
+  `miuix_*` 中性色，以及指向 `ShapeAppearance.Ksu.Miuix.*` 的
+  `shapeAppearanceMediumComponent` / `LargeComponent`，`cornerSize` 16dp）；纯黑
+  夜间激活（`ThemeHelper.isBlackNightActive`，与基础 `ThemeOverlay.Black` 触发条件
+  一致）时再紧接着叠 `ThemeOverlay.Miuix_Black`（`parent=""`，只把 background /
+  surface 容器压成纯黑）。不能写成 `Miuix_Black` / `Miuix` 二选一，否则会丢掉 16dp
+  `shapeAppearance*` 与 `miuix_*` 描边 / 文字色。随后叠加的 `ThemeOverlay.Glass`
+  把卡片与对话框指向玻璃样式（本身不覆盖 `shapeAppearance*`），因此纯黑夜间下背景
+  为纯黑而卡片仍保留玻璃材质；自定义背景偏暗时叠 `ThemeOverlay.Glass.OnDarkBackground`；
+  最后在 `ThemeOverlay.Glass` 之后叠加 `ThemeOverlay.Miuix.Buttons` 覆盖 View 按钮为
+  14dp 圆角矩形样式。
+  圆角落点：View 卡片（`Widget.Ksu.Card` 未写死 `cardCornerRadius`）与 Compose
+  `HintScaffold` 卡片（`palette.cardCorner`）均读取
+  `shapeAppearanceMediumComponent`（Miuix 下含纯黑夜间均为 16dp）；Miuix Compose
+  按钮为官方 16dp squircle 圆角，View 按钮为 14dp 圆角矩形；24dp 胶囊按钮只属于
+  Liquid Glass。
+- Miuix 的 Compose 主题包装：`ShizakoTheme` 在 `UiStyle.isMiuix` 时额外包一层
+  `top.yukonga.miuix.kmp` 的 `MiuixTheme`，颜色由 `resolveMiuixColors` 从已解析的
+  M3 `ColorScheme` 映射生成，因此主色跟随主题色 / Android 12+ 动态取色，浅深色与
+  纯黑夜间也沿用同一配色来源。`HintScaffold.resolveHintPalette` 的缓存 key 使用
+  真实 `UiStyle.current` 而非仅 `HintStyle`，避免 Miuix 与 Liquid Glass 共用
+  `HintStyle.GLASS` 时串用圆角或配色缓存。
 - 浅色、深色、跟随系统，以及可选的纯黑夜间主题。
 - Android 12+ 系统动态取色；关闭后可选择内置色板。
 - 自定义背景图片、裁切、模糊与明暗。
-- 玻璃风格下顶栏 / 底栏的可选实时磨砂。
-- 玻璃风格底栏和 `GlassOptionSlider` 使用 Haze `1.7.0` 的
-  `hazeSource` / `hazeEffect` 做背景采样模糊；自绘折射描边与滑块泛光继续保留。
-- 玻璃风格的页面、卡片、分段控件与按钮只使用透明 / 半透明材质；按钮不再回落到
-  实心强调色。`AdaptiveTextHelper.resolveBehind()` 按控件背后实际区域计算明暗，
-  为文字、图标和底栏内容选择黑 / 白高对比色。
 - 底部栏入口显示与顺序；API 日志入口也只由 `NavTabs` 管理。
 
-系统主题色、明暗和界面风格依赖 Activity 主题解析，切换时必须重建 Activity。
-Haze 必须固定在 `1.7.0`：`2.x` / `haze-glass` 会把编译门槛提升到 Android 37 与
-AGP 9.1，不属于当前工具链。已停用的 Haze 材质选择、Miuix 主题和旧 Preference
-设置页不再属于架构组成。
+界面风格与主题的切换语义：
+
+- `UiStyle.current` 是可观察的 Compose 状态，`UiStyle.apply(value)` 立即更新它，
+  但不改变已解析的 Activity XML 主题。
+- 设置页（`SettingsFragment.setUiStyle`）写入偏好并调用 `UiStyle.apply` 后，经
+  `switchWithTransition { recreateSoon() }` 重建 Activity，因为 `?ksuCardStyle`
+  等 XML 主题属性只在 Activity 创建时解析（`computeUserThemeKey()` 包含
+  `getUiStyle()`）。首次引导（`SetupActivity.applyUiStyle`）只写偏好并调用
+  `UiStyle.apply`，**不立即重建 Activity**：引导内 Compose 选中态与调色板即时
+  重组，XML Overlay 主题要等后续新 Activity 创建时才完整应用。主题色、动态取色
+  与明暗 / 纯黑夜间切换依赖 Activity 主题重解析或 AppCompat 夜间模式重建。
+- Liquid Glass 的 Haze 固定使用 `1.7.0`（不升级到 `2.x` / `haze-glass`）；`miuix-glass`
+  仅服务于 `ui_style=miuix` 风格。已停用的 Haze 材质选择和旧 Preference 设置页不属于架构组成。
+
+Miuix 依赖与 `minSdk 24` 不变量：
+
+- `manager/build.gradle` 直接声明 `miuix-ui`、`miuix-material`、`miuix-glass`
+  （`0.9.5-beta01`，要求 Kotlin 2.4.21 与 compileSdk 37.2）。`miuix-glass` 传递引入
+  `miuix-blur`（其 AAR Manifest 声明 `minSdkVersion=33`）；玻璃模糊与折射依赖 Android 13+
+  的 `RuntimeShader`，`isRuntimeShaderSupported()` 在 Android 上即 `SDK_INT >= 33`。
+- 按官方 Glass Surfaces 文档（https://compose-miuix-ui.github.io/miuix/guide/glass），
+  `minSdk 24` 应用在 Manifest 声明 `<uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />`
+  以完成清单合并。官方 `glassPanel` / `GlassNavigationBar` / `GlassTabRow` 内部已做
+  `backdrop == null || !isRuntimeShaderSupported()` 的 fallback（回退为半透明填充或
+  `MiuixTheme.colorScheme.surfaceContainer` 纯色填充）。
+- **安全不变量**：在 `overrideLibrary` 存在且 `minSdk=24` 期间，应用自身封装层
+  （`MiuixGlassBridge.rememberPageBackdrop` / `asPageBackdropSource`、`MainActivity` 的
+  `ViewTreeBackdrop` 创建、页面与控件的非官方自定义 shader 入口）必须先检查
+  `isRuntimeShaderSupported()`（API ≥ 33）才挂采样层或实例化采样源；API 24–32 设备一律
+  传 `backdrop = null` 或 `null` 采样源，禁止在低于 Android 13 的设备进入 shader 录制或
+  调用自定义采样 `draw`。Android 13 以下设备因此不触发模糊层（按官方预期回退）。
 
 ## 9. Dhizuku / Device Owner
 
@@ -730,6 +835,14 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profi
 - Compile：manager debug 编译。
 - Module：debug 编译 + 全部单测。
 - Full：debug + 全部单测 + release。
+
+`manager/build.gradle` 的 `collapseReleaseResourceNames` 在 Gradle 9 下必须通过
+`project.services.get(org.gradle.process.ExecOperations).exec {}` 调用 `aapt2 optimize`
+（`Project.exec` 已在 Gradle 9 移除），并显式保持
+`optimizeReleaseResources` → `collapseReleaseResourceNames` → `packageRelease` 顺序，
+不能只依赖 `finalizedBy` 保证打包拿到折叠资源名后的 `.ap_`。
+发版时若同步修改 `AGENTS.md` 的 `versionCode` 基线，必须同时更新
+`tools/agent/Test-AgentContext.ps1` 中的 `versionCode` 标记字符串，否则文档门禁会失败。
 
 F-Droid 变体使用 `-Pfdroid`，产物版本名自动追加 `-f`，并启用
 `src/fdroid/java` 与减项 manifest；普通发行版启用 `src/github/java`。

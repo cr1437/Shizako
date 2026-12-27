@@ -40,7 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -98,7 +98,7 @@ import rikka.shizuku.manager.ShizukuLocales
  *
  * 设计约定（和 App 里其它页面同一套语言）：
  * - 页面骨架：`HintPage`（LazyColumn + 壁纸 / 主题底色 + 卡片弹簧入场），
- *   MD3 = 不透明 tonal 卡片；玻璃 = 半透明玻璃卡 + 折射描边——两套风格全部走着色板；
+ *   MD3 = 不透明 tonal 卡片；玻璃 = 半透明玻璃卡 + 折射描边；Miuix = 中性 16dp 圆角卡；
  * - 顶部：步骤进度条 +「第 n 步，共 N 步」（欢迎页 / 完成页不显示）；
  * - 底部：上一步 / 下一步，最后一步是「开始调教」；仅权限准备页提供明确跳过；
  * - 步骤切换：`AnimatedContent` + `PageMotion.slideSpec`（和设置二级页同一组数字）；
@@ -750,7 +750,8 @@ private fun AppearancePage(
     onToggleBlackNight: (Boolean) -> Unit,
     onToggleSystemColor: (Boolean) -> Unit,
 ) {
-    val glass = UiStyle.isGlass
+    val currentStyle = UiStyle.current
+    val glass = currentStyle == ThemeHelper.UI_STYLE_GLASS
 
     val listState = rememberLazyListState()
     var firstTopPx by remember { mutableStateOf(0) }
@@ -788,7 +789,7 @@ private fun AppearancePage(
                     title = stringResource(R.string.ui_style_md3),
                     summary = stringResource(R.string.setup_style_md3_summary),
                     detail = null,
-                    selected = !glass,
+                    selected = currentStyle == ThemeHelper.UI_STYLE_MD3,
                     onClick = { onSelectUiStyle(ThemeHelper.UI_STYLE_MD3) },
                 )
                 SetupChoiceCard(
@@ -798,6 +799,14 @@ private fun AppearancePage(
                     detail = null,
                     selected = glass,
                     onClick = { onSelectUiStyle(ThemeHelper.UI_STYLE_GLASS) },
+                )
+                SetupChoiceCard(
+                    palette = palette,
+                    title = stringResource(R.string.ui_style_miuix),
+                    summary = stringResource(R.string.setup_style_miuix_summary),
+                    detail = null,
+                    selected = currentStyle == ThemeHelper.UI_STYLE_MIUIX,
+                    onClick = { onSelectUiStyle(ThemeHelper.UI_STYLE_MIUIX) },
                 )
             }
         }
@@ -1901,7 +1910,7 @@ private fun SetupSwitchRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        AppSwitch(
             checked = checked,
             onCheckedChange = onToggle,
             colors = SwitchDefaults.colors(

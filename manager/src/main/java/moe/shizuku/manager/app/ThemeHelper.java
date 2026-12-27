@@ -64,6 +64,11 @@ public class ThemeHelper {
         return THEME_DEFAULT;
     }
 
+    /** 当前是否实际应用了纯黑夜间主题（选项开启且系统处于夜间）。 */
+    public static boolean isBlackNightActive(Context context) {
+        return THEME_BLACK.equals(getTheme(context));
+    }
+
     @StyleRes
     public static int getThemeStyleRes(Context context) {
         switch (getTheme(context)) {
@@ -88,17 +93,18 @@ public class ThemeHelper {
         return res == null ? 0 : res;
     }
 
-    // ==================== 双风格：MD3 / 玻璃 ====================
+    // ==================== 界面风格：MD3 / 玻璃 / Miuix ====================
 
     public static final String KEY_UI_STYLE = "ui_style";
     /** 标准 Material 3 观感：不透明表面、M3 组件、M3 底栏指示器 */
     public static final String UI_STYLE_MD3 = "md3";
     /** Liquid Glass 玻璃材质：半透明玻璃卡片 + 胶囊底栏 + 滑块指示器 */
     public static final String UI_STYLE_GLASS = "glass";
+    /** Miuix / HyperOS 观感：16dp 圆角 + 玻璃材质（沿用 Haze 管线，不是官方 miuix-glass） */
+    public static final String UI_STYLE_MIUIX = "miuix";
 
-    /** 旧值（M3E / Miuix）映射：M3E → md3，Miuix → md3 */
+    /** 旧值 M3E 归入 MD3；旧版 miuix 值现在对应真正的 Miuix 风格。 */
     private static final String UI_STYLE_M3E_LEGACY = "m3e";
-    private static final String UI_STYLE_MIUIX_LEGACY = "miuix";
 
     public static String getUiStyle() {
         String value = ShizukuSettings.getPreferences().getString(KEY_UI_STYLE, UI_STYLE_GLASS);
@@ -108,20 +114,32 @@ public class ThemeHelper {
         if (UI_STYLE_MD3.equals(value)) {
             return UI_STYLE_MD3;
         }
+        if (UI_STYLE_MIUIX.equals(value)) {
+            return UI_STYLE_MIUIX;
+        }
         // 兼容旧值
-        if (UI_STYLE_MIUIX_LEGACY.equals(value) || UI_STYLE_M3E_LEGACY.equals(value)) {
+        if (UI_STYLE_M3E_LEGACY.equals(value)) {
             return UI_STYLE_MD3;
         }
         return UI_STYLE_GLASS;
     }
 
-    /** 玻璃材质风格（默认） */
+    /**
+     * 是否走玻璃材质管线：Liquid Glass 与 Miuix 都透明化页面、卡片与按钮，
+     * 并使用 Haze / BlurView 的玻璃渲染。Miuix 只在此之上保留 16dp 圆角与中性配色。
+     */
     public static boolean isUsingGlass() {
-        return UI_STYLE_GLASS.equals(getUiStyle());
+        String style = getUiStyle();
+        return UI_STYLE_GLASS.equals(style) || UI_STYLE_MIUIX.equals(style);
     }
 
     /** 标准 Material 3 风格 */
     public static boolean isUsingMd3() {
         return UI_STYLE_MD3.equals(getUiStyle());
+    }
+
+    /** Miuix（HyperOS）风格 */
+    public static boolean isUsingMiuix() {
+        return UI_STYLE_MIUIX.equals(getUiStyle());
     }
 }

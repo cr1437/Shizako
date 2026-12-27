@@ -9,8 +9,10 @@ idea.module {
 subprojects {
     plugins.withId("com.android.base") {
         android {
-            compileSdk = 36
-            buildToolsVersion = "36.0.0"
+            compileSdk = 37
+            compileSdkExtension = 0
+            compileSdkMinor = 2
+            buildToolsVersion = "37.0.0"
             ndkVersion = "29.0.14206865"
             defaultConfig {
                 minSdk = 24
@@ -65,6 +67,7 @@ ext {
     // zako4.20：加固存储代理、XAPK/OBB 安装、应用列表查询与 Dhizuku 授权安全，
     // 兼容 Android 16 启动方身份隐藏，并收紧旧版 Tasker 广播。
     // zako4.21：修复 Android 17 无线调试发现、首页激活卡状态与离线授权应用数显示。
-    versionCode = 421
-    versionName = "zako4.21"
+    // zako4.50：新增官方 Miuix 玻璃界面风格，修复首次引导中途退出后进度丢失。
+    versionCode = 450
+    versionName = "zako4.50"
 }

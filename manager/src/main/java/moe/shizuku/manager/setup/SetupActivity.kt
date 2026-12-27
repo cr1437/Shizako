@@ -51,10 +51,10 @@ import java.util.Locale
 /**
  * 首次启动引导（**全面重构 · Compose 版**）。
  *
- * 八页 / 六步：欢迎 → 免责声明 → 语言 → 外观（MD3 / 玻璃 + 深色模式）
+ * 八页 / 六步：欢迎 → 免责声明 → 语言 → 外观（MD3 / 玻璃 / Miuix + 深色模式）
  * → 权限准备 → 激活方式 → 叫醒她（真激活）→ 完成。
  * 权限准备必须实际生效后才能继续，但允许用户明确跳过；其余步骤仍不允许跳过。
- * 界面全部在 [SetupScreen] 里（Compose + 双风格）。
+ * 界面全部在 [SetupScreen] 里（Compose + 多种界面风格）。
  *
  * 本类只干四件事：
  * 1. 持有全部页面状态（Compose 侧直接读，改了立刻重组）；
@@ -166,9 +166,25 @@ class SetupActivity : AppActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        step = SetupStep.entries.getOrNull(savedInstanceState?.getInt(KEY_STEP, 0) ?: 0)
-            ?: SetupStep.WELCOME
-        disclaimerAgreed = savedInstanceState?.getBoolean(KEY_DISCLAIMER_AGREED, false) ?: false
+        val prefs = ShizukuSettings.getPreferences()
+        val restoredOrdinal = SetupProgressPolicy.resolveInitialStepOrdinal(
+            persistedOrdinal = if (prefs.contains(SetupProgressPolicy.PREF_STEP)) {
+                prefs.getInt(SetupProgressPolicy.PREF_STEP, 0)
+            } else {
+                null
+            },
+            bundleOrdinal = savedInstanceState?.getInt(KEY_STEP),
+            stepCount = SetupStep.entries.size,
+        )
+        step = SetupStep.entries[restoredOrdinal]
+        disclaimerAgreed = SetupProgressPolicy.resolveInitialAgreed(
+            persistedAgreed = if (prefs.contains(SetupProgressPolicy.PREF_AGREED)) {
+                prefs.getBoolean(SetupProgressPolicy.PREF_AGREED, false)
+            } else {
+                null
+            },
+            bundleAgreed = savedInstanceState?.getBoolean(KEY_DISCLAIMER_AGREED),
+        )
         notificationRequestAttempted = savedInstanceState?.getBoolean(
             KEY_NOTIFICATION_REQUEST_ATTEMPTED,
             false,
@@ -222,7 +238,7 @@ class SetupActivity : AppActivity() {
                 ),
                 onBack = { navigateBack() },
                 onNext = { navigateNext() },
-                onAgreeChange = { disclaimerAgreed = it },
+                onAgreeChange = { agreed -> updateDisclaimerAgreed(agreed) },
                 onSelectLanguage = { tag -> applyLanguage(tag) },
                 onSelectUiStyle = { style -> applyUiStyle(style) },
                 onSelectNightMode = { mode -> applyNightMode(mode) },
@@ -319,7 +335,7 @@ class SetupActivity : AppActivity() {
         // 注意：返回**不受**导航锁限制 —— 锁是为了防止连点把切页动画叠成一团，
         // 但用户按返回键时被锁吞掉会显得「按了没反应」。这里只置锁、不查锁。
         markNav()
-        step = SetupStep.entries[step.ordinal - 1]
+        updateStep(SetupStep.entries[step.ordinal - 1])
     }
 
     private fun navigateNext() {
@@ -347,17 +363,36 @@ class SetupActivity : AppActivity() {
     private fun skipPermissions() {
         if (step != SetupStep.PERMISSIONS || !canNav()) return
         markNav()
-        step = SetupStep.entries[step.ordinal + 1]
+        updateStep(SetupStep.entries[step.ordinal + 1])
         refreshStates()
     }
 
     private fun advance() {
         markNav()
-        step = SetupStep.entries[step.ordinal + 1]
+        updateStep(SetupStep.entries[step.ordinal + 1])
         refreshStates()
     }
 
+    /** 实时持久化当前步骤：保证强停或最近任务划掉重开后不丢失进度（#37）。 */
+    private fun updateStep(target: SetupStep) {
+        step = target
+        ShizukuSettings.getPreferences().edit()
+            .putInt(SetupProgressPolicy.PREF_STEP, target.ordinal)
+            .apply()
+    }
+
+    private fun updateDisclaimerAgreed(agreed: Boolean) {
+        disclaimerAgreed = agreed
+        ShizukuSettings.getPreferences().edit()
+            .putBoolean(SetupProgressPolicy.PREF_AGREED, agreed)
+            .apply()
+    }
+
     private fun finishSetup() {
+        ShizukuSettings.getPreferences().edit()
+            .remove(SetupProgressPolicy.PREF_STEP)
+            .remove(SetupProgressPolicy.PREF_AGREED)
+            .apply()
         ShizukuSettings.setSetupCompleted(true)
         startActivity(Intent(this, MainActivity::class.java))
         finish()

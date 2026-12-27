@@ -258,10 +258,11 @@
     <string name="setup_language_subtitle">主人想用哪種語言和 Shizako醬交流呢？稍後可以在設定中變更。</string>
     <string name="setup_language_detail">Shizako酱 內建 50+ 種語言。列表第一行是系統語言，點任意一行立刻切換。</string>
     <string name="setup_appearance_title">選個外觀</string>
-    <string name="setup_appearance_subtitle">兩種風格，隨時互換。</string>
-    <string name="setup_appearance_detail">「玻璃材質」把桌布和模糊墊在磨砂卡片後面 —— 好看，但更吃 GPU。「Material 3」是素淨、輕快的那一套。</string>
+    <string name="setup_appearance_subtitle">三種風格，隨時互換。</string>
+    <string name="setup_appearance_detail">「玻璃材質」把桌布和模糊墊在磨砂卡片後面 —— 好看，但更吃 GPU；「Material 3」素淨、輕快；「Miuix」是 16dp 圓角的中性玻璃卡片，接近 HyperOS 觀感。</string>
     <string name="setup_style_md3_summary">標準 Material 觀感，最省 GPU</string>
     <string name="setup_style_glass_summary">磨砂卡片壓在桌布上</string>
+    <string name="setup_style_miuix_summary">16dp 圓角的中性玻璃卡片，HyperOS 觀感</string>
     <string name="setup_dark_title">深色模式</string>
     <string name="setup_dark_subtitle">跟隨系統，或者自己定。只影響本應用。</string>
     <string name="setup_dark_detail">選定之後，下面會多出一個「黑色夜間主題」的開關。</string>
@@ -473,6 +474,7 @@
 <string name="settings_bg_set">已使用自定義圖片</string>
 <string name="module_mode_custom">自定義</string>
 <string name="ui_style_md3">Material 3</string>
+<string name="ui_style_miuix">Miuix</string>
 <string name="dhizuku_in_apps_tab">Dhizuku 授權管理在「被調教的小可愛們」的第二頁</string>
 <string name="toolbox_summary_terminal">在喜歡的終端應用裡調用 Shizako醬</string>
 <string name="watchdog_notification_running">Shizako醬 正在運行中</string>

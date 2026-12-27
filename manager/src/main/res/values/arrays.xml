@@ -32,14 +32,16 @@
         <item>MATERIAL_DEEP_ORANGE</item><item>MATERIAL_BROWN</item><item>MATERIAL_BLUE_GREY</item>
     </string-array>
 
-    <!-- 双风格：MD3 / 玻璃材质 -->
+    <!-- 三种界面风格：MD3 / 玻璃材质 / Miuix -->
     <string-array name="ui_style_names">
         <item>@string/ui_style_md3</item>
         <item>@string/ui_style_glass</item>
+        <item>@string/ui_style_miuix</item>
     </string-array>
     <string-array name="ui_style_values">
         <item>md3</item>
         <item>glass</item>
+        <item>miuix</item>
     </string-array>
 
 </resources>

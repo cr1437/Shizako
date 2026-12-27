@@ -269,7 +269,19 @@ abstract class AppActivity : MaterialActivity() {
             if (overlay != 0) theme.applyStyle(overlay, true)
         }
 
-        // 双风格（MD3 / 玻璃材质）：玻璃风格叠加主题 Overlay，
+        // Miuix（HyperOS）风格：先叠 16dp 圆角与 Miuix 中性色；纯黑夜间激活时再叠
+        // Miuix.Black 把 background / surface 压回纯黑（Miuix.Black 的 parent=""，
+        // 不能二选一替换 Miuix，否则会丢掉 16dp shapeAppearance 与 miuix_* 描边/文字色）。
+        // 它同样走下面的玻璃材质管线（isUsingGlass() 对 miuix 也为 true），所以这里
+        // 不能放在玻璃之后，否则实心卡片 / 按钮的 Overlay 会把玻璃样式覆盖回去。
+        if (ThemeHelper.isUsingMiuix()) {
+            theme.applyStyle(R.style.ThemeOverlay_Miuix, true)
+            if (ThemeHelper.isBlackNightActive(this)) {
+                theme.applyStyle(R.style.ThemeOverlay_Miuix_Black, true)
+            }
+        }
+
+        // 玻璃材质（Liquid Glass / Miuix）：叠加主题 Overlay，
         // 让对话框容器透明，好让窗口自己的圆角玻璃底 + Android 12 窗口模糊透出来。
         if (ThemeHelper.isUsingGlass()) {
             theme.applyStyle(R.style.ThemeOverlay_Glass, true)
@@ -280,6 +292,12 @@ abstract class AppActivity : MaterialActivity() {
             if (textAdapted) {
                 theme.applyStyle(R.style.ThemeOverlay_Glass_OnDarkBackground, true)
             }
+        }
+
+        // Miuix 按钮（View 侧）：在 ThemeOverlay.Glass 之后叠加 14dp 圆角矩形按钮样式，
+        // 避免 materialButtonStyle 被 Glass 指回 24dp 胶囊玻璃按钮。
+        if (ThemeHelper.isUsingMiuix()) {
+            theme.applyStyle(R.style.ThemeOverlay_Miuix_Buttons, true)
         }
     }
 

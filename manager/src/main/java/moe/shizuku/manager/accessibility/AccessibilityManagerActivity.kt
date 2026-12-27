@@ -38,7 +38,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -505,7 +505,7 @@ private fun SettingSwitchRow(
             )
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        AppSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             enabled = enabled,
@@ -561,7 +561,7 @@ private fun ServiceCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Switch(
+            AppSwitch(
                 checked = enabled,
                 onCheckedChange = onToggle,
                 // 没有 Shizuku 就写不进系统设置，直接禁用而不是让用户白点

@@ -55,4 +55,15 @@
     <color name="segmented_tab_selected">#CC000000</color>
     <!-- 玻璃风格下的强调按钮底：比卡片再亮一档 -->
     <color name="glass_button_fill">#1F000000</color>
+
+    <!-- ══════════ Miuix（HyperOS）主题中性色（浅色）══════════
+         Miuix 浅色中性分层：页面底 #F7F7F7，分组卡片纯白；
+         强调色不在这里写死，继续跟随用户选择的主题色 / 系统动态取色。 -->
+    <color name="miuix_page_background">#FFF7F7F7</color>
+    <color name="miuix_card_background">#FFFFFFFF</color>
+    <color name="miuix_surface_variant">#FFFFFFFF</color>
+    <color name="miuix_on_surface">#FF000000</color>
+    <color name="miuix_on_surface_variant">#99000000</color>
+    <color name="miuix_outline">#FFD9D9D9</color>
+    <color name="miuix_divider">#FFE0E0E0</color>
 </resources>

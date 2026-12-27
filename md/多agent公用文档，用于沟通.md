@@ -108,6 +108,19 @@
 - 验证：`Invoke-AgentGate.ps1` 的 JSON 能正确提取 `BUILD SUCCESSFUL`。
 - 遗留：无。
 
+### PowerShell 7 启动子进程报环境变量重复键
+
+- 触发：在 PowerShell 7（`pwsh`）中调用 `Start-Process`，报
+  `已添加项。字典中的关键字:"HTTP_PROXY"所添加的关键字:"http_proxy"` 或
+  `Get-ChildItem Env:` 报 `已添加了具有相同键的项`。
+- 根因：宿主进程环境块同时带有大小写不同但键名相同的变量（如 `HTTP_PROXY` 与
+  `http_proxy`）。.NET 新版在构建不区分大小写环境字典时直接抛异常，而 Windows
+  PowerShell 5.1 不会抛。
+- 处理：仅在当前子进程内执行 `Remove-Item Env:HTTP_PROXY, Env:http_proxy, ...`
+  （或按需删掉重复的小写键）再调用 `Start-Process`。不要修改系统或用户级持久环境变量。
+- 验证：2026-12-27 清理当前进程内重复代理键后，`Start-Process` 启动 emulator 成功。
+- 遗留：父进程（如 DSH / 宿主终端）若再次传入重复键，每个新 `pwsh` 调用仍需清理。
+
 ## Git
 
 ### 当前 Codex PowerShell 会话可能找不到 git
@@ -137,13 +150,22 @@
 ### Gradle 必须使用准备的构建环境
 
 - 触发：使用系统 Java、默认 Gradle home 或 `gradlew.bat`。
-- 根因：项目需要 JDK 21、Gradle 8.14 和已缓存的依赖；默认环境可能拉取错误版本。
-- 处理：使用 `tools/agent/Invoke-AgentGate.ps1`，脚本会设置：
-  `JAVA_HOME=E:\build-env\sdk\jdk\jdk-21.0.2`、
-  `GRADLE_USER_HOME=E:\build-env\gradle-home`、
-  `ANDROID_SDK_ROOT=E:\build-env\sdk`。
-- 验证：Fast 档位已实际跑通。
-- 遗留：依赖未缓存时仍可能需要代理。
+- 根因：项目需要 JDK 21、Gradle 9.3.1（由 wrapper 指定）和已缓存的依赖；默认环境
+  可能拉取错误版本。
+- 处理：使用 `tools/agent/Invoke-AgentGate.ps1`。脚本优先沿用环境变量
+  `JAVA_HOME`、`GRADLE_USER_HOME`、`ANDROID_SDK_ROOT`（其次 `ANDROID_HOME`），仅在
+  环境变量未设置或路径不存在时回退到 `E:\build-env\sdk\jdk\jdk-21.0.2`、
+  `E:\build-env\gradle-home`、`E:\build-env\sdk`。
+- 验证：Fast 档位已实际跑通；2026-12-27 `-Profile Full` 与
+  `:manager:assembleRelease -Pfdroid -Pkotlin.incremental=false` 均通过。
+- 遗留：① `-Pfdroid` 会按设计关闭阿里云 Maven 镜像，若 Google / Maven Central 元数据未缓存
+  且直连超时，只对当次构建进程设置 `JAVA_TOOL_OPTIONS=-Dhttp.proxyHost=127.0.0.1
+  -Dhttp.proxyPort=7890 -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=7890` 后重跑即可，
+  不要改全局代理。② 通过外层 `powershell -File ... -Tasks a,b` 传 `-Tasks` 数组会被
+  PowerShell 5.1 拼成单个带逗号的任务名；改用 `-Command "& '...ps1' -Tasks @('a','b')"`
+  或当前会话直接数组调用。③ Gradle 9 已移除 `Project.exec`，构建脚本里执行外部命令
+  用 `project.services.get(org.gradle.process.ExecOperations).exec {}`（写 `project.exec`
+  会报 `Could not find method exec() ... on project`）。
 
 ### PowerShell 5 会把 javac 提示误判为构建异常
 
@@ -166,6 +188,30 @@
 - 验证：该修复位于构建脚本中，当前 AIDL 可正常编译。
 - 遗留：不要用临时改 `TEMP` 的方式替代，Gradle daemon 复用时会失效。
 
+### AGP 9.1 生成的 prefab 批处理为 LF 换行导致 Windows CMake 失败
+
+- 触发：Windows 本机使用 AGP 9.1.1 / Gradle 9.3.1 重新配置 CMake（如
+  `:rish:configureCMakeRelWithDebInfo[arm64-v8a]`）时报 `[CXX1429]`，prefab 输出里出现
+  `'-enable-native-access' 不是内部或外部命令`、`'om.google.prefab.cli.AppKt' 不是...`
+  （`--` 少一个 `-`、`com` 少首字母 `c`）以及 `指定的路径不可用`。
+- 根因：AGP 9.1.1 生成的 `prefab_command.bat` 是纯 LF 换行（CR=0），Windows `cmd.exe`
+  对纯 LF 批处理的 `^` 续行解析会吞掉下一行首字符。Debug 之所以可能“正常”，是因为
+  `build/intermediates/cxx/Debug` 下残留了旧 Gradle 8.14 的 CRLF 批处理被直接复用；
+  clean 或首次配置新变体就会暴露。AGP 9.1 还会给 prefab java 命令加入
+  `--enable-native-access ALL-UNNAMED`。
+- 处理：把报错的 `build/intermediates/cxx/**/logs/*/prefab_command.bat` 内容从 LF
+  转为 CRLF（只改构建产物，不改仓库源码）后重跑同一 Gradle 任务即可复用通过；不要先
+  删除 `.cxx` 再跑（会重新生成 LF 文件）。长期方案是升级修复该换行问题的 AGP 版本或
+  回退 AGP。Linux CI / F-Droid 构建不受此 Windows cmd 问题影响。
+  注意 `:rish` 的工程目录是 `api/rish`，其批处理在 `api/rish/build/intermediates/cxx/...`
+  而不只在 `manager/build`；部分旧文件是混合换行（CRLF 与裸 LF 并存），转换时先把
+  `\r\n` 统一成 `\n` 再统一成 `\r\n`，避免二次叠加成 `\r\r\n`。
+- 验证：2026-12-27 对失败的 RelWithDebInfo `prefab_command.bat` 仅做 LF→CRLF 转换后
+  单独执行，退出码为 0 并成功生成 staged prefab 文件；同日统一规范化 `manager/build`
+  与 `api/rish/build` 下全部 `prefab_command.bat` 后，`Full` 与 `-Pfdroid` release 构建
+  均完整通过。
+- 遗留：本机当前 AGP 9.1.1 未改，因此本机 release 构建在转换前会卡在该任务。
+
 ## ADB
 
 ### adb 调用可能挂住工具进程
@@ -173,7 +219,10 @@
 - 触发：adb server 继承标准输入输出，或命令结束后未关闭 server。
 - 根因：继承了交互管道，调用方无法判断命令已经结束。
 - 处理：重定向 stdin/stdout/stderr；命令结束关闭 adb server；脚本中避免长连接等待。
-- 验证：旧流程曾导致工具调用长时间无返回。
+- 验证：旧流程曾导致工具调用长时间无返回；2026-12-27 PowerShell `& adb wait-for-device`
+  同样因继承句柄超过 240s 不返回。可靠写法是 `ProcessStartInfo` 设
+  `RedirectStandardInput=$true` 并在 `Start()` 后立即 `StandardInput.Close()`，用
+  `ReadToEndAsync()` 读两路输出、带毫秒超时的 `WaitForExit(ms)`，超时 `Kill($true)`。
 - 遗留：无。
 
 ### `pkill -f` 可能把 adb 自己杀掉
@@ -191,6 +240,11 @@
 - 处理：优先 `adb root` 后直接写；不行则先写临时文件再 `cp`，最后修正属主和 SELinux label。
 - 验证：API 24 测试中曾出现 0 字节文件。
 - 遗留：不同镜像行为可能不同。
+- 补充：Shizako 的 `ShizukuSettings.getPreferences()` 使用
+  `createDeviceProtectedStorageContext()`，偏好实际在 DE 存储
+  `/data/user_de/0/com.churan.shizako/shared_prefs/settings.xml`；查
+  `/data/data/com.churan.shizako/shared_prefs/` 为空并不代表配置未落盘。改该文件须在
+  `am force-stop` 后操作，并 `chown` 回原属主、`chmod 660` 和 `restorecon`。
 
 ### `adb unroot` 后会带走已启动的特权子进程
 
@@ -270,6 +324,30 @@
   API 37 起的 AVD 还应检查 `getconf PAGE_SIZE`。
 - 验证：本机曾因此无法执行 API 34+ 验证。
 - 遗留：新 AVD 应显式设置 `ANDROID_AVD_HOME=E:\build-env\android-avd`，避免创建到 C 盘用户目录。
+
+### ShizakoNoGoogleAPI36 启动 offline 与残留 userdata APEX 卡死
+
+- 触发：直接 `emulator -avd ShizakoNoGoogleAPI36`（或封装 `avd_start`，不带 `-gpu`）
+  或运行 `Start-ShizakoAVD.ps1` 后，`adb devices` 长时间停留在 `offline`，qemu 进程
+  活着且 5554/5555 已监听，宿主内存充足。
+- 根因：① 该 AVD 的 `config.ini` 写有 `hw.gpu.enabled = no`，不带 `-gpu` 参数裸起时
+  图形/adbd 初始化容易异常；② 持久 `userdata-qemu.img` 中残留的 APEX 解压状态损坏，
+  `-show-kernel` 日志停在 `...decompressed.apex: No such file or directory`，guest
+  内核在 apexd 阶段缓慢空转，adbd 一直不上线。
+- 处理：先设 `ANDROID_AVD_HOME=E:\build-env\android-avd`，用
+  `E:\build-env\android-avd\Start-ShizakoAVD.ps1 -AvdName ShizakoNoGoogleAPI36 -MemoryMb 4096 -Headless`
+  启动（带 `-gpu swiftshader_indirect` 等无头参数）；若超过 2–3 分钟仍 `offline`，彻底
+  关闭该实例后加 `-no-snapshot -wipe-data -no-boot-anim` 做一次冷启动（测试 AVD 的
+  userdata 可丢弃，不动 system 镜像）。不要在用 `adb root` 后调用 `reboot`，重启后
+  adbd 会降回 shell 用户，需要重新 `adb root`。
+- 验证：2026-12-27 加 `-wipe-data -no-snapshot` 后 91 秒 `sys.boot_completed=1`（API 36，
+  1080×2400，density 420），安装 debug APK 后 UI dump、screencap 和点击均正常。
+- 补充验证（同日 release 回归）：绕过脚本直接 `Start-Process emulator.exe` 加
+  `-WindowStyle Minimized -no-snapshot-save -no-boot-anim` 启动后持续 `offline`（进程
+  环境 `ANDROID_AVD_HOME=E:\AndroidVM` 与用户持久值 `E:\build-env\android-avd` 不同）；
+  显式用 `E:\build-env\android-avd\Start-ShizakoAVD.ps1 -AvdName ShizakoNoGoogleAPI36
+  -MemoryMb 4096 -Headless` 启动后正常 ready，正式 release/R8 包可完成安装与全流程 UI 测试。
+- 遗留：再次持久写入的 userdata 若又异常关机可能复发，测试结束用 `adb emu kill` 正常关机。
 
 ### 单个 AVD 的包管理器可能损坏
 

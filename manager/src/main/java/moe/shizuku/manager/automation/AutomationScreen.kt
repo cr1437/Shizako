@@ -25,7 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
+import moe.shizuku.manager.ui.style.AppSwitch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -786,7 +786,7 @@ private fun WhitelistRow(
                 Text(stringResource(R.string.automation_delete))
             }
         }
-        Switch(
+        AppSwitch(
             checked = entry.enabled,
             onCheckedChange = onToggle,
             colors = SwitchDefaults.colors(
