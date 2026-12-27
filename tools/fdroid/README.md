@@ -28,12 +28,13 @@
 > ## 现状（截至 2026-12-27，zako4.50）
 >
 > - 应用侧与仓库内 recipe 已更新到 **zako4.50 / versionCode 450**，pin 的提交为
->   `fda18fb9b65a3c9aa878856c9595088d6e6b3993`（即远端 tag `zako4.50` 所指提交）。
+>   `37089a665cac90474b98e328ca470530d954ddef`（即远端 tag `zako4.50` 当前所指提交；
+>   zako4.50 已按要求替换更新，新增底栏文字开关并修复底栏透色与自定义壁纸透出）。
 > - 本机已完成 `-Pfdroid -Pkotlin.incremental=false` release/R8 构建，
 >   `shizako-zako4.50-f-release.apk` 的包名、版本、签名证书指纹、SHA-256、
->   `REQUEST_INSTALL_PACKAGES` 移除及专有 AI / APK 镜像端点排除均已核验通过。
-> - GitHub 通道已完成：tag `zako4.50` 与 GitHub Release `zako4.50` 已发布，
->   正式签名普通版 APK、mapping 与 `SHA256SUMS-GitHub.txt` 已上传并核对远端 SHA-256。
+>   `REQUEST_INSTALL_PACKAGES` 移除及专有 AI / APK 镜像端点排除均已核验通过（替换版已重跑核验）。
+> - GitHub 通道已完成：tag `zako4.50` 与 GitHub Release `zako4.50` 已替换更新，
+>   正式签名普通版 APK、mapping 与 `SHA256SUMS-GitHub.txt` 已替换上传并回下载核对 SHA-256 与签名证书。
 > - **fdroiddata 新 MR 本次会话尚未提交**（上一版 MR 为
 >   [!64179](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64179)）：后续需在官方
 >   `fdroid/fdroiddata` 最新 `master` 上新建分支更新 metadata 并提新 MR。本版构建栈升级为
