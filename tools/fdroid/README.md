@@ -25,17 +25,22 @@
 > fork 侧 failed 是环境噪声。
 > 现在等 review；第 4 节列了可能被追问的点。
 
-> ## 现状（截至 2026-12-25，zako4.21）
+> ## 现状（截至 2026-12-27，zako4.50）
 >
-> - 应用侧与仓库内 recipe 已更新到 **zako4.21 / versionCode 421**，pin 的提交为
->   `3f4a8f01a68b753a2a0ee46b9fae20e25b1bbbe9`。
+> - 应用侧与仓库内 recipe 已更新到 **zako4.50 / versionCode 450**，pin 的提交为
+>   `fda18fb9b65a3c9aa878856c9595088d6e6b3993`（即远端 tag `zako4.50` 所指提交）。
 > - 本机已完成 `-Pfdroid -Pkotlin.incremental=false` release/R8 构建，
->   `shizako-zako4.21-f-release.apk` 的包名、版本、签名和 SHA-256 校验通过。
-> - 已从官方最新 `master` 建立 fork 分支 `cr1459/fdroiddata:com.churan.shizako-zako4.21`，
->   并提交 [MR !64179](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64179)；
->   当前 `mergeable`、无冲突，待维护者合并与 F-Droid 构建。
-> - F-Droid 流水线仍需在 fdroiddata MR 侧触发并合并；GitHub Release
->   成功不代表 F-Droid 已发布。
+>   `shizako-zako4.50-f-release.apk` 的包名、版本、签名证书指纹、SHA-256、
+>   `REQUEST_INSTALL_PACKAGES` 移除及专有 AI / APK 镜像端点排除均已核验通过。
+> - GitHub 通道已完成：tag `zako4.50` 与 GitHub Release `zako4.50` 已发布，
+>   正式签名普通版 APK、mapping 与 `SHA256SUMS-GitHub.txt` 已上传并核对远端 SHA-256。
+> - **fdroiddata 新 MR 本次会话尚未提交**（上一版 MR 为
+>   [!64179](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/64179)）：后续需在官方
+>   `fdroid/fdroiddata` 最新 `master` 上新建分支更新 metadata 并提新 MR。本版构建栈升级为
+>   AGP 9.1.1 / Gradle 9.3.1 / compileSdk 37.2（需构建机具备 JDK 21 及
+>   `platforms;android-37.2`），需在 MR / F-Droid 构建流水线实测确认。
+> - GitHub Release 成功不代表 F-Droid 已发布；只有官方索引返回
+>   `versionCode=450` 与对应 `-f` 版本名，才能标记 F-Droid 已更新。
 >
 > ## 历史状态（截至 2026-10-16，zako3.15）
 >
@@ -108,7 +113,7 @@ F-Droid 不用 GitHub，走 **GitLab**：
 | 事项 | 影响 |
 |---|---|
 | **签名不同** | F-Droid 用它自己的密钥签名 APK → 用户**无法从 GitHub 版覆盖升级**（必须卸载重装）。这是 F-Droid 的固有限制，几乎所有应用都这样。stub 的权限是 `dangerous` 级（校验在本体），换签名后运行时无碍 ✔ |
-| **版本号规范** | `versionName` 形如 `zako4.21`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.21 / 421** |
+| **版本号规范** | `versionName` 形如 `zako4.50`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.50 / 450** |
 | **与官方 Shizuku 的关系** | **可以共存**。两个变体都只声明自己的 authority `com.churan.shizako.shizuku`，不再声明上游 authority，因此不会与官方 Shizuku 冲突（旧版曾声明上游 authority，那时的确不能共存 —— 该行为已在 zako3.16 移除，见 `manager/build.gradle` 里 `manifestPlaceholders` 上方的注释）。F-Droid 审核若问起，按此说明：自用 authority、不占用上游任何标识 |
 
 ## 4. 审核可能追问的点（提前准备答复）
