@@ -123,7 +123,7 @@
 
 ## Git
 
-### 当前 Codex PowerShell 会话可能找不到 git
+### 当前 DSH PowerShell 会话可能找不到 git
 
 - 触发：直接运行 `git status` 或 `git rev-parse`。
 - 根因：当前执行环境的 `PATH` 中可能没有 Git 可执行文件。

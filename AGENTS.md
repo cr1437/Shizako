@@ -1,7 +1,6 @@
-# Shizako Codex 项目规则
+# Shizako 项目规则
 
-本文件只定义当前工作规则。历史 DSH、Cordis、preset 和 prompt-setting 内容不再是执行依据。
-Codex 从仓库根读取本文件；若子目录存在更具体的 `AGENTS.md`，以距离目标文件更近者为准。
+本文件只定义当前工作规则，以距离目标文件更近者为准。
 
 ## 文档职责
 
@@ -93,7 +92,7 @@ Codex 从仓库根读取本文件；若子目录存在更具体的 `AGENTS.md`�
 3. 纯逻辑优先与 Android/Binder 分离，尽可能用 JVM 单测覆盖。
 4. 不在同一轮同时重构无关模块。
 5. 同文件、同一权限链路、同一状态机只能有一个执行者。
-6. Codex 子 Agent 只在用户明确要求时使用，且只并行独立只读任务或完全独立的文件。
+6. 代码编辑以及其他调研，搜索，获取信息都有子代理来完成，主任务作为协调者（Orchestrator）代理接收任务，将其分解后分派给下层的专业子代理，并汇总结果
 7. 本地文件修改使用补丁工具；工具检查尽量并行，有依赖的步骤串行。
 
 ## 网络与本地代理
@@ -158,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 `
 
 ### 人工审查门（强制）
 
-- 每个非平凡编码任务结束时状态必须是 `AWAITING_HUMAN_REVIEW`，不能自行宣告最终完成。
+- 每个非平凡编码任务结束时状态必须是 `等待人工审查`，不能自行宣告最终完成。
 - Agent 可以完成实现、静态检查、构建、单测和设备验证，但这些结果只代表“可进入人工审查”，
   不代表已经验收。
 - 未经用户明确确认，不 commit、不 push、不 tag、不发 release、不上传产物。
@@ -192,7 +191,7 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 `
 未验证
 回滚点
 人工审查重点
-状态：AWAITING_HUMAN_REVIEW
+状态：等待人工审查
 ```
 
 没有设备验证、真机验证或 release 验证时必须明确说明，不能用“完成”代替证据。
