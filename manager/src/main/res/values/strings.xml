@@ -41,6 +41,16 @@
     <string name="dhizuku_transfer_permission_unavailable">Could not receive a permission result from the current Device Owner.</string>
     <string name="dhizuku_transfer_rejected">The current Device Owner blocked or did not complete the ownership transfer. Allow ownership changes in Dhizuku and try again.</string>
     <string name="dhizuku_transfer_failed">Ownership transfer failed.</string>
+    <string name="dhizuku_transfer_out_action">Transfer Device Owner</string>
+    <string name="dhizuku_transfer_out_running">Transferring…</string>
+    <string name="dhizuku_transfer_out_title">Choose the app to receive Device Owner</string>
+    <string name="dhizuku_transfer_out_no_target">No app can receive Device Owner. The target must be an installed device admin app that declares support for ownership transfer.</string>
+    <string name="dhizuku_transfer_out_confirm_title">Transfer Device Owner?</string>
+    <string name="dhizuku_transfer_out_confirm_message">Device Owner will be transferred to %1$s. Shizako will lose Device Owner privileges and cannot take them back automatically.</string>
+    <string name="dhizuku_transfer_out_confirm_action">Transfer</string>
+    <string name="dhizuku_transfer_out_success">Device Owner transferred to %1$s</string>
+    <string name="dhizuku_transfer_out_not_owner">Shizako is not the Device Owner</string>
+    <string name="dhizuku_transfer_out_target_unavailable">The target app is no longer available or does not support receiving Device Owner</string>
     <string name="dhizuku_device_admin_enabled">Shizako is an active Device Admin</string>
     <string name="dhizuku_device_admin_desc">Device Owner is not active. Remove the unused Device Admin permission here if you no longer need it.</string>
     <string name="dhizuku_device_admin_disabled">Device Admin disabled</string>
@@ -396,7 +406,8 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
 
     <!-- Setup: finish step -->
     <string name="setup_finish_title">Everything is ready</string>
-    <string name="setup_finish_summary">Start method: %1$s\nService: %2$s\nDevice Owner: %3$s</string>
+    <string name="setup_finish_summary">Start method: %1$s\nService: %2$s</string>
+    <string name="setup_finish_owner">Device Owner: %1$s</string>
     <string name="setup_finish_detail">That is everything. Four things worth knowing now:\n\n1 · Authorize apps one by one — nothing gets privilege without your tap.\n2 · A reboot stops the main Shizuku-compatible service: open the app and wake her again. Device Owner mode survives reboots, but it only serves apps using the Dhizuku API.\n3 · Everything you picked lives in Settings: looks, bottom bar, automation…\n4 · There is also a Toolbox: modules, console, accessibility manager and lab features.</string>
 
     <!-- Home: one-stop activation hub -->
@@ -493,7 +504,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="settings_watchdog_summary">Auto-restart &amp; revive Shizuku if it crashes or gets killed. A persistent notification shows the status (with a "Kill background" button).</string>
     <string name="settings_keepalive">Background keep-alive</string>
     <string name="settings_keepalive_summary">Add Shizako to the battery-optimization whitelist so it survives being swiped away from recents.</string>
-    <string name="settings_keepalive_added">Already whitelisted ✓</string>
+    <string name="settings_keepalive_added">Already whitelisted </string>
     <string name="settings_auto_update">Auto-update</string>
     <string name="settings_auto_update_summary">Automatically check for new releases on GitHub every day and notify when an update is available</string>
 
@@ -574,7 +585,7 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="about_based_on_text"><![CDATA[%s open source project]]></string>
     <string name="about_license">License</string>
     <string name="about_license_text" translatable="false">Apache License 2.0</string>
-    <string name="about_footer">Shizako — Made with ❤️</string>
+    <string name="about_footer">Shizako</string>
 
     <!-- Stop -->
     <string name="action_stop">Stop Shizako</string>
@@ -641,6 +652,24 @@ The export function uses SAF (Storage Access Framework). It's reported that MIUI
     <string name="settings_theme_color">Theme color</string>
     <string name="theme_color_default">Default (Sakura)</string>
     <string name="theme_color_sakura">Sakura pink</string>
+    <string name="theme_color_red">Red</string>
+    <string name="theme_color_pink">Pink</string>
+    <string name="theme_color_purple">Purple</string>
+    <string name="theme_color_deep_purple">Deep Purple</string>
+    <string name="theme_color_indigo">Indigo</string>
+    <string name="theme_color_blue">Blue</string>
+    <string name="theme_color_light_blue">Light Blue</string>
+    <string name="theme_color_cyan">Cyan</string>
+    <string name="theme_color_teal">Teal</string>
+    <string name="theme_color_green">Green</string>
+    <string name="theme_color_light_green">Light Green</string>
+    <string name="theme_color_lime">Lime</string>
+    <string name="theme_color_yellow">Yellow</string>
+    <string name="theme_color_amber">Amber</string>
+    <string name="theme_color_orange">Orange</string>
+    <string name="theme_color_deep_orange">Deep Orange</string>
+    <string name="theme_color_brown">Brown</string>
+    <string name="theme_color_blue_grey">Blue Grey</string>
 
     <string name="settings_ui_style">Interface style</string>
 <string name="ui_style_md3">Material 3</string>

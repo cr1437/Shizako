@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -50,12 +51,16 @@ fun AppSwitch(
         val shaderOk = MiuixGlassBridge.shaderSupported()
         val shape = remember { GlassShape(15.dp, smoothing = 0f) }
 
-        val trackMaterial = if (checked) {
+        val trackMaterial = if (checked && enabled) {
             MiuixGlassBridge.accentGlassMaterial(accent, alphaScale = 1.05f)
         } else {
             GlassMaterials.puredThinGlass(isDark)
         }
-        val fallbackColor = if (checked) accent.copy(alpha = 0.55f) else Color.White.copy(alpha = if (isDark) 0.16f else 0.5f)
+        val fallbackColor = if (checked && enabled) {
+            accent.copy(alpha = 0.55f)
+        } else {
+            Color.White.copy(alpha = if (isDark) 0.16f else 0.5f)
+        }
         val thumbOffset by animateDpAsState(
             targetValue = if (checked) 23.dp else 4.dp,
             animationSpec = spring(dampingRatio = 0.75f, stiffness = 620f),
@@ -66,6 +71,8 @@ fun AppSwitch(
             modifier = modifier
                 .wrapContentSize(Alignment.Center)
                 .size(50.dp, 30.dp)
+                // 与 MD3/Glass 分支的 disabled 语义对齐：整体明显变淡，一眼能看出不可交互
+                .alpha(if (enabled) 1f else 0.42f)
                 .toggleable(
                     value = checked,
                     onValueChange = { v -> onCheckedChange?.invoke(v) },
@@ -97,7 +104,17 @@ fun AppSwitch(
                     .size(22.dp)
                     .shadow(elevation = 3.dp, shape = CircleShape, clip = false)
                     .clip(CircleShape)
-                    .background(if (enabled) Color(0xFFFAFAFA) else Color(0xCCFAFAFA)),
+                    .background(
+                        when {
+                            !enabled -> Color(0xFFD6D6D6)
+                            // 开启态圆点压在强调色轨道上：按轨道明暗挑深/浅圆点，避免浅色轨道上白圆点看不见
+                            checked -> moe.shizuku.manager.ui.theme.Contrast.readableTextOn(
+                                accent,
+                                preferred = Color(0xFFFAFAFA),
+                            )
+                            else -> Color(0xFFFAFAFA)
+                        },
+                    ),
             )
         }
     } else {

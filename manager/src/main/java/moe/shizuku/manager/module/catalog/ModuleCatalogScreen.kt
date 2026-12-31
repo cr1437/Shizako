@@ -231,7 +231,7 @@ fun ModuleCatalogScreen(
                 Text(
                     text = module.repoFullName,
                     style = MaterialTheme.typography.bodySmall,
-                    color = palette.variant.copy(alpha = 0.8f),
+                    color = palette.variant,
                 )
                 Spacer(Modifier.padding(top = 6.dp))
                 HintPrimaryButton(

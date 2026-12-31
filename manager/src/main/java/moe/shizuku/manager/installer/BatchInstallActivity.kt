@@ -246,7 +246,12 @@ private fun BatchScreen(
     onRemove: (String) -> Unit,
     onRetry: (String) -> Unit,
 ) {
-    HintPage(listState = listState, onCollapsedChange = onCollapsedChange) {
+    HintPage(
+        listState = listState,
+        onCollapsedChange = onCollapsedChange,
+        // 独立 Activity 没有底栏；NavUiState 是进程级残留态，不能按它有底栏来留白
+        reserveNavSpace = false,
+    ) {
         item {
             HintNote(
                 palette = palette,
@@ -401,6 +406,14 @@ private fun BatchScreen(
 @Composable
 private fun ProgressBar(palette: HintPalette, fraction: Float) {
     val safe = fraction.coerceIn(0f, 1f)
+    if (palette.style == moe.shizuku.manager.ui.hint.HintStyle.MD3) {
+        // MD3：官方 Material 3 Expressive 波浪进度条
+        androidx.compose.material3.LinearWavyProgressIndicator(
+            progress = { safe },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        return
+    }
     Box(
         modifier = Modifier
             .fillMaxWidth()

@@ -60,6 +60,14 @@ class AutomationPolicyTest {
     }
 
     @Test
+    fun `longer binary name sharing a whitelisted prefix does not pass`() {
+        // 白名单项 pm 只能匹配 pm 本身，不能匹配前缀相同的其它可执行文件
+        val d = AutomationPolicy.evaluate("pmx list packages", defaults, noMeta)
+        assertFalse(d.allowed)
+        assertEquals("not_whitelisted:pmx", d.reason)
+    }
+
+    @Test
     fun `uppercase token does not match`() {
         // 白名单区分大小写：Linux 里没有 PM 这个二进制
         val d = AutomationPolicy.evaluate("PM list packages", defaults, noMeta)

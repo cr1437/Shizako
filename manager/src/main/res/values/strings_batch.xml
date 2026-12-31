@@ -63,6 +63,7 @@
     <string name="batch_reason_gone">No longer present</string>
     <string name="batch_reason_not_owner">Not Device Owner</string>
     <string name="batch_reason_unknown">Unknown error</string>
+    <string name="batch_reason_no_snapshot">Permission snapshot missing; skipped to avoid touching pre-existing grants</string>
 
     <!-- ══════════ F6 模板 CRUD ══════════ -->
     <string name="template_title">Permission templates</string>
@@ -105,6 +106,7 @@
     <string name="template_apply_preview_title">Apply “%1$s”</string>
     <string name="template_apply_per_app">+%1$d new · %2$d kept · %3$d untouched</string>
     <string name="template_apply_add">Will add</string>
+    <string name="template_apply_add_whitelist">Dhizuku authorization (local whitelist)</string>
     <string name="template_apply_keep">Already present</string>
     <string name="template_apply_untouched">Not in template (will not be revoked)</string>
     <string name="template_apply_confirm">Apply</string>

@@ -62,7 +62,7 @@
     <string name="about_based_on">Basado en</string>
     <string name="about_based_on_text">el proyecto de código abierto %s</string>
     <string name="about_license">Licencia</string>
-    <string name="about_footer">Shizako — hecho con ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Estado del servicio</string>
     <string name="tile_service_label">Servicio de Shizako</string>
     <string name="tile_service_subtitle_running">En ejecución</string>

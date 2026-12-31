@@ -89,6 +89,10 @@ fun DhizukuAppsScreen(
     onToggleSelection: (DhizukuApp) -> Unit = {},
     /** F6：直接进「权限模板」（预设模板就在里面），和右上角菜单同一个入口 */
     onOpenTemplates: () -> Unit = {},
+    /** 正在把设备所有者转出给其它应用 */
+    transferringOut: Boolean = false,
+    /** 打开「转移设备所有者」目标选择 */
+    onTransferOut: () -> Unit = {},
 ) {
     HintPage(listState = listState, onCollapsedChange = onCollapsedChange) {
         item {
@@ -194,8 +198,18 @@ fun DhizukuAppsScreen(
                                 if (clearingDeviceOwner) R.string.dhizuku_clear_owner_running
                                 else R.string.dhizuku_clear_owner_action,
                             ),
-                            enabled = !clearingDeviceOwner,
+                            enabled = !clearingDeviceOwner && !transferringOut,
                             onClick = onClearDeviceOwner,
+                        )
+                        // 把设备所有者转给另一个声明了 support-transfer-ownership 的 Device Admin 应用
+                        HintSecondaryButton(
+                            palette = palette,
+                            text = stringResource(
+                                if (transferringOut) R.string.dhizuku_transfer_out_running
+                                else R.string.dhizuku_transfer_out_action,
+                            ),
+                            enabled = !transferringOut && !clearingDeviceOwner && !clearingDeviceAdmin,
+                            onClick = onTransferOut,
                         )
                     }
                 }
@@ -355,15 +369,11 @@ private fun DhizukuIcon(app: DhizukuApp) {
     }
 }
 
-/** 读一遍本地授权白名单（uid → 包名 / 名称 / 图标信息）。 */
+/** 读一遍本地授权白名单（uid → 包名 / 名称 / 图标信息）。纯查询，不修改任何状态。 */
 fun loadDhizukuApps(packageManager: PackageManager): List<DhizukuApp> {
     val out = ArrayList<DhizukuApp>()
     for (uid in DhizukuSettings.grantedUids()) {
-        val packageName = packageManager.getPackagesForUid(uid)?.firstOrNull()
-        if (packageName == null) {
-            DhizukuSettings.revoke(uid)
-            continue
-        }
+        val packageName = packageManager.getPackagesForUid(uid)?.firstOrNull() ?: continue
         val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
         val label = info?.let {
             runCatching { packageManager.getApplicationLabel(it).toString() }.getOrNull()
@@ -371,4 +381,26 @@ fun loadDhizukuApps(packageManager: PackageManager): List<DhizukuApp> {
         out.add(DhizukuApp(uid, packageName, label, info))
     }
     return out
+}
+
+/**
+ * 清理本地白名单里已没有可解析包的 uid（应用已卸载）。
+ *
+ * 只在 PackageManager 明确返回空/无包时清理；查询本身抛异常（服务暂时不可用）时保持
+ * 原样，避免误删仍有效的授权。清理合并为一次写回，减少并发覆盖窗口。
+ *
+ * @return 被清理的 uid 列表
+ */
+fun pruneUninstalledDhizukuGrants(packageManager: PackageManager): List<Int> {
+    val stale = DhizukuSettings.grantedUids().filter { uid ->
+        try {
+            packageManager.getPackagesForUid(uid).isNullOrEmpty()
+        } catch (_: Throwable) {
+            false
+        }
+    }
+    if (stale.isNotEmpty()) {
+        DhizukuSettings.revokeMany(stale)
+    }
+    return stale
 }

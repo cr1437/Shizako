@@ -72,7 +72,7 @@
     <string name="tasker_started_root">تم تشغيل Shizako (root)</string>
     <string name="comput_output_cancelled">\u2014 أوقفه المستخدم \u2014</string>
     <string name="home_terminal_title">استخدم Shizako في تطبيقات الطرفية</string>
-    <string name="home_learn_more_title">تعرّف على Shizako ❤️</string>
+    <string name="home_learn_more_title">تعرّف على Shizako </string>
     <string name="toolbox_title">صندوق الأدوات</string>
     <string name="settings_bg_crop_failed">تعذّر قصّ هذه الصورة</string>
     <string name="adb_modules_step_1_body">بيانات وصفية في جذر ملف ZIP: id، name، version، versionCode، author، description. مفاتيح اختيارية: banner، webui، action، usesShellBridge.</string>
@@ -423,7 +423,7 @@
     <string name="activation_dhizuku_warning">ملاحظة: يجب إزالة كل الحسابات على الجهاز قبل التفعيل، وإلا فشل الأمر. وقد تتأثر بعض الميزات بعد التفعيل (مثل \"العثور على جهازي\").</string>
     <string name="comput_ai_title">شرح بالذكاء الاصطناعي</string>
     <string name="setup_start_method_wadb_summary">على Android 11 أو أحدث، لا حاجة إلى حاسوب</string>
-    <string name="about_footer">Shizako — صُنع بـ ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="about_license_text">Apache License 2.0</string>
     <string name="catalog_empty">لم يُعثر على شيء — جرّب كلمة مفتاحية أخرى</string>
     <string name="setup_start_method_wadb">التصحيح اللاسلكي</string>

@@ -138,7 +138,7 @@ La funció d\'exportació utilitza SAF (Storage Access Framework). S\'ha informa
     <string name="about_based_on">Basat en</string>
     <string name="about_based_on_text">el projecte de codi obert %s</string>
     <string name="about_license">Llicència</string>
-    <string name="about_footer">Shizako — Fet amb ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Aturar Shizako</string>
     <string name="dialog_stop_message">El servei de Shizako s\'aturarà.</string>
     <string name="notification_channel_service_status">Estat d\'inici del servei</string>

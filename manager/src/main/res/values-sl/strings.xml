@@ -151,7 +151,7 @@ Funkcija izvoza uporablja SAF (Storage Access Framework). Poročajo, da MIUI lom
     <string name="about_based_on">Temelji na</string>
     <string name="about_based_on_text">odprtokodnem projektu %s</string>
     <string name="about_license">Licenca</string>
-    <string name="about_footer">Shizako — Narejeno z ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Stanje storitve</string>
     <string name="notification_adb_pairing_succeed_text">Zdaj lahko zaženete storitev Shizako.</string>
     <string name="notification_adb_pairing_failed_title">Povezovanje ni uspelo</string>

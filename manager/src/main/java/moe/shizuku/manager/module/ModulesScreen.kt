@@ -340,17 +340,38 @@ private fun ModuleCard(
                     )
                     if (trusted) {
                         Spacer(Modifier.width(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(999.dp))
-                                .background(palette.accent.copy(alpha = 0.16f))
-                                .padding(horizontal = 8.dp, vertical = 2.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.adb_modules_tag_trusted),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.accent,
-                            )
+                        if (palette.style == moe.shizuku.manager.ui.hint.HintStyle.MD3) {
+                            // MD3：官方 Surface 标签（主题 shape 由 MaterialExpressiveTheme 提供）
+                            androidx.compose.material3.Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = palette.tagBackground,
+                                contentColor = palette.onTagBackground,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.adb_modules_tag_trusted),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                )
+                            }
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(palette.accent.copy(alpha = 0.16f))
+                                    .padding(horizontal = 8.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.adb_modules_tag_trusted),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = moe.shizuku.manager.ui.hint.ensureReadable(
+                                        palette.accent,
+                                        moe.shizuku.manager.ui.theme.Contrast.flatten(
+                                            palette.accent.copy(alpha = 0.16f),
+                                            palette.cardSurface,
+                                        ),
+                                    ),
+                                )
+                            }
                         }
                     }
                 }

@@ -396,20 +396,16 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         // 而且 UI 上完全看不出来（binder 明明「在」）。
         // 重复 attach 在真机上是常态：服务端双推（uid 回调与进程回调并发）、多进程应用重复
         // requestBinder、以及 pid 复用都会走到这里。
-        clientRecord = clientManager.findClient(callingUid, callingPid);
+        // 复用 / 替换 (uid, pid) 的客户端记录统一交给 attachClient：
+        // - 同一 binder 重复 attach（服务端双推、多进程 requestBinder）直接复用；
+        // - binder 变了（进程重启后 pid 复用）则换新记录，不能继续持有旧 client binder，
+        //   否则权限结果仍派发给已死的对象；旧记录的死亡回调也不会误删新记录。
+        synchronized (this) {
+            clientRecord = clientManager.attachClient(callingUid, callingPid, application, requestPackageName, apiVersion);
+        }
         if (clientRecord == null) {
-            synchronized (this) {
-                // 并发双推时两个线程可能同时走到这里：加锁后必须再查一次，
-                // 否则会为同一个 (uid, pid) 造出两条记录。
-                clientRecord = clientManager.findClient(callingUid, callingPid);
-                if (clientRecord == null) {
-                    clientRecord = clientManager.addClient(callingUid, callingPid, application, requestPackageName, apiVersion);
-                }
-            }
-            if (clientRecord == null) {
-                LOGGER.w("Add client failed");
-                return;
-            }
+            LOGGER.w("Add client failed");
+            return;
         }
 
         LOGGER.d("attachApplication: %s %d %d", requestPackageName, callingUid, callingPid);
@@ -739,7 +735,9 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                     if (entry.packages != null && !entry.packages.isEmpty()
                             && !entry.packages.contains(pi.packageName))
                         continue;
-                    flags = entry.flags & ConfigManager.MASK_PERMISSION;
+                    // 除权限位外也带存储代理位：只勾了存储代理（没有权限位）的记录同样要在
+                    // 列表里出现，否则存储代理授权 UI 看不到、也撤销不了。
+                    flags = entry.flags & (ConfigManager.MASK_PERMISSION | ConfigManager.FLAG_STORAGE_PROXY);
                 }
 
                 if (flags != 0) {

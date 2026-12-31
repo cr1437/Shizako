@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -54,6 +55,9 @@ import kotlin.math.roundToInt
  * 支持**拖动**（松手吸附到最近项）与**点击**某段。
  *
  * 尺寸刻意收小：默认高 38dp、内边距 3dp，放进设置卡片里不显笨重。
+ *
+ * [selectedIndex] 不在 `0 until options.size` 内（如损坏的偏好值）时视为「无选中」：
+ * 不画滑块、不高亮任何一项，而不是错误地把第一项当成当前值。
  */
 @Composable
 fun GlassOptionSlider(
@@ -70,6 +74,7 @@ fun GlassOptionSlider(
 ) {
     if (options.isEmpty()) return
     val count = options.size
+    val hasSelection = selectedIndex in 0 until count
     val density = LocalDensity.current.density
     val insetPx = 3f * density
     val trackShape = remember { RoundedCornerShape(percent = 50) }
@@ -86,13 +91,14 @@ fun GlassOptionSlider(
     }
 
     var widthPx by remember { mutableIntStateOf(0) }
-    val position = remember { Animatable(selectedIndex.toFloat()) }
+    val position = remember { Animatable(if (hasSelection) selectedIndex.toFloat() else 0f) }
     var dragPosition by remember { mutableFloatStateOf(0f) }
     var dragging by remember { mutableStateOf(false) }
 
     LaunchedEffect(selectedIndex, count) {
+        val target = if (selectedIndex in 0 until count) selectedIndex.toFloat() else 0f
         position.animateTo(
-            targetValue = selectedIndex.toFloat().coerceIn(0f, (count - 1).toFloat()),
+            targetValue = target,
             // 比底栏滑块更紧一点：设置里的切换后面紧接着要重建 Activity，
             // 滑块必须在 170ms 内落位，否则会看到"滑到一半画面就切了"。
             animationSpec = spring(dampingRatio = 0.85f, stiffness = 520f),
@@ -113,7 +119,14 @@ fun GlassOptionSlider(
     val segmentPx = if (count == 0) 0f else widthPx.toFloat() / count
     // 【性能】不把拖动 / 弹簧动画状态读进组合期：位移在绘制阶段读，
     // 文字高亮用 derivedStateOf —— 只在跨过半格时触发重组。
-    val activeIndex by remember { derivedStateOf { (if (dragging) dragPosition else position.value).roundToInt() } }
+    // 无选中项时（且没在拖动）保持 -1：不高亮任何文字，也不会误亮第一项。
+    val activeIndex by remember(hasSelection) {
+        derivedStateOf {
+            if (!hasSelection && !dragging) -1
+            else (if (dragging) dragPosition else position.value).roundToInt()
+        }
+    }
+    val showThumb = hasSelection || dragging
 
     Box(
         modifier = modifier
@@ -170,6 +183,7 @@ fun GlassOptionSlider(
                 .width(with(LocalDensity.current) { ((segmentPx - insetPx * 2) / density).dp })
                 .height(height)
                 .padding(vertical = 3.dp)
+                .alpha(if (showThumb) 1f else 0f)
                 .graphicsLayer {
                     // 【性能】绘制阶段读状态：拖动时不再每帧重组
                     val pos = if (dragging) dragPosition else position.value

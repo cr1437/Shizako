@@ -152,8 +152,17 @@
         <item name="cardBackgroundColor">@color/glass_card_fill_top_dark_bg</item>
     </style>
 
+    <!-- 玻璃卡 · 自定义背景偏亮版（深色主题配浅色照片时用）：改成淡黑罩，配暗字。 -->
+    <style name="Widget.Ksu.Card.Glass.OnLightBackground" parent="Widget.Ksu.Card.Glass">
+        <item name="cardBackgroundColor">@color/glass_card_fill_top_light_bg</item>
+    </style>
+
     <style name="Widget.Ksu.Button.Outlined.Glass.OnDarkBackground" parent="Widget.Ksu.Button.Outlined.Glass">
         <item name="backgroundTint">@color/glass_card_fill_top_dark_bg</item>
+    </style>
+
+    <style name="Widget.Ksu.Button.Outlined.Glass.OnLightBackground" parent="Widget.Ksu.Button.Outlined.Glass">
+        <item name="backgroundTint">@color/glass_card_fill_top_light_bg</item>
     </style>
 
     <!-- ══════════ 玻璃风格按钮 ══════════
@@ -181,6 +190,8 @@
         <item name="backgroundTint">@color/glass_card_fill_top</item>
         <item name="strokeColor">@color/glass_card_stroke</item>
         <item name="strokeWidth">0.8dp</item>
+        <item name="android:textColor">?attr/appColorPrimary</item>
+        <item name="iconTint">?attr/appColorPrimary</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">24dp</item>
         <item name="android:paddingEnd">24dp</item>
@@ -188,6 +199,7 @@
 
     <style name="Widget.Ksu.Button.Text.Glass" parent="Widget.Material3.Button.TextButton">
         <item name="cornerRadius">24dp</item>
+        <item name="android:textColor">?attr/appColorPrimary</item>
         <item name="android:minHeight">48dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
@@ -240,7 +252,7 @@
     <style name="Widget.Ksu.Button.Text.Miuix" parent="Widget.Material3.Button.TextButton">
         <item name="cornerRadius">14dp</item>
         <item name="backgroundTint">@android:color/transparent</item>
-        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/appColorPrimary</item>
         <item name="strokeWidth">0dp</item>
         <item name="android:minHeight">44dp</item>
     </style>

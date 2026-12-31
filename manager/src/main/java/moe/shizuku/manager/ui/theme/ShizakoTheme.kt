@@ -3,6 +3,7 @@ package moe.shizuku.manager.ui.theme
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -33,18 +34,29 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
  * `ThemeOverlay`，由 materialthemebuilder 生成），从这同一处取色，Compose 侧才会和
  * View 侧界面完全一致；自己另编一套颜色迟早两边对不上。
  *
- * M3 侧只覆盖 `colorScheme`，typography / shapes 保持 MaterialTheme 默认（不动它们，
- * 避免影响面扩大）。`ui_style=miuix` 时再包一层 MiuixTheme，它自己的组件读 Miuix
- * 的颜色与文字 token；颜色同样从刚解析的 XML 主题映射（见 [resolveMiuixColors]）。
+ * MD3 风格使用 Material 3 1.5 的官方 `MaterialExpressiveTheme`（M3 Expressive 稳定版：
+ * 官方的形状系统、Expressive 动效方案与强调字体排印）；颜色仍由 [resolveShizakoColorScheme]
+ * 从 XML 主题解析，不改用户主题色 / 动态取色。玻璃与 Miuix 风格保持 `MaterialTheme`，
+ * `ui_style=miuix` 时再包一层 MiuixTheme（它自己的组件读 Miuix 的颜色与文字 token）。
  */
 @Composable
 fun ShizakoTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val night = isNightMode(context)
     val miuix = UiStyle.isMiuix
+    val md3 = UiStyle.isMd3
 
     // 解析要刷二十来个 TypedArray，只在 context / 深浅色变了时重算一次
     val colorScheme = remember(context, night) { resolveShizakoColorScheme(context, night) }
+
+    if (md3) {
+        // 官方 Material 3 Expressive 主题：默认启用 Expressive shapes / MotionScheme.expressive()
+        // 与最新排版，组件全部读取官方 token，不再手写"仿 MD3"参数。
+        MaterialExpressiveTheme(colorScheme = colorScheme) {
+            content()
+        }
+        return
+    }
 
     MaterialTheme(colorScheme = colorScheme) {
         if (miuix) {
@@ -90,7 +102,7 @@ private fun resolveShizakoColorScheme(context: Context, night: Boolean): ColorSc
 
     return base.copy(
         // 强调色 / 主色
-        primary = resolve(MaterialR.attr.colorPrimary) ?: base.primary,
+        primary = resolve(androidx.appcompat.R.attr.colorPrimary) ?: base.primary,
         onPrimary = resolve(MaterialR.attr.colorOnPrimary) ?: base.onPrimary,
         primaryContainer = resolve(MaterialR.attr.colorPrimaryContainer) ?: base.primaryContainer,
         onPrimaryContainer = resolve(MaterialR.attr.colorOnPrimaryContainer) ?: base.onPrimaryContainer,
@@ -114,7 +126,7 @@ private fun resolveShizakoColorScheme(context: Context, night: Boolean): ColorSc
         outline = resolve(MaterialR.attr.colorOutline) ?: base.outline,
         outlineVariant = resolve(MaterialR.attr.colorOutlineVariant) ?: base.outlineVariant,
         // 错误态
-        error = resolve(MaterialR.attr.colorError) ?: base.error,
+        error = resolve(androidx.appcompat.R.attr.colorError) ?: base.error,
         onError = resolve(MaterialR.attr.colorOnError) ?: base.onError,
         errorContainer = resolve(MaterialR.attr.colorErrorContainer) ?: base.errorContainer,
         onErrorContainer = resolve(MaterialR.attr.colorOnErrorContainer) ?: base.onErrorContainer,

@@ -136,7 +136,7 @@
     <string name="about_based_on">ఆధారం</string>
     <string name="about_based_on_text">%s ఓపెన్ సోర్స్ ప్రాజెక్ట్</string>
     <string name="about_license">లైసెన్స్</string>
-    <string name="about_footer">Shizako — ❤️తో తయారు చేయబడింది</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Shizako ఆపు</string>
     <string name="dialog_stop_message">Shizako సేవ ఆపబడుతుంది.</string>
     <string name="notification_channel_service_status">సేవ ప్రారంభ స్థితి</string>

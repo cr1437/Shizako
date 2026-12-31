@@ -136,7 +136,7 @@ D\'Export-Funktioun benotzt SAF (Storage Access Framework). Et gëtt gemellt, da
     <string name="about_based_on">Baséiert op</string>
     <string name="about_based_on_text">dem Open-Source-Projet %s</string>
     <string name="about_license">Lizenz</string>
-    <string name="about_footer">Shizako — Gemaach mat ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Shizako stoppen</string>
     <string name="dialog_stop_message">De Service vu Shizako gëtt gestoppt.</string>
     <string name="notification_channel_service_status">Startstatus vum Service</string>

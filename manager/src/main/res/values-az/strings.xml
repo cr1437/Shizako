@@ -174,7 +174,7 @@ Dəyişikliyin tətbiqi üçün Shizako-nu yenidən başlatmağınız lazım ola
     <string name="about_based_on">Əsasında</string>
     <string name="about_based_on_text">%s açıq mənbəli layihəsi</string>
     <string name="about_license">Lisenziya</string>
-    <string name="about_footer">Shizako — ❤️ ilə hazırlanıb</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Xidmətin vəziyyəti</string>
     <string name="tile_service_label">Shizako xidməti</string>
     <string name="tile_service_subtitle_running">İşləyir</string>

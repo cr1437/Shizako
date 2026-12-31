@@ -176,7 +176,7 @@ Genellikle, bu kısıtlama \"Geliştirici seçenekleri\"ndeki bazı ayarlar değ
     <string name="about_based_on">Temel</string>
     <string name="about_based_on_text">%s açık kaynak projesi</string>
     <string name="about_license">Lisans</string>
-    <string name="about_footer">Shizako — ❤️ ile yapıldı</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Hizmet durumu</string>
     <string name="tile_service_label">Shizako hizmeti</string>
     <string name="tile_service_subtitle_running">Çalışıyor</string>

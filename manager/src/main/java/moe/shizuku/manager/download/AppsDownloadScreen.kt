@@ -225,6 +225,23 @@ private fun AppIcon(app: RecommendedApp) {
 /** 右上角状态标签：已安装（强调色）/ 未安装（灰）。 */
 @Composable
 private fun InstalledTag(installed: Boolean, palette: HintPalette) {
+    if (palette.style == HintStyle.MD3) {
+        // MD3：官方 Surface 容器 + 主题 shape（Expressive 主题提供）
+        androidx.compose.material3.Surface(
+            shape = MaterialTheme.shapes.small,
+            color = if (installed) palette.tagBackground else palette.variant.copy(alpha = 0.14f),
+            contentColor = if (installed) palette.onTagBackground else palette.variant,
+        ) {
+            Text(
+                text = stringResource(
+                    if (installed) R.string.download_installed else R.string.download_not_installed,
+                ),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+        return
+    }
     val glass = palette.style == HintStyle.GLASS
     val background = if (installed) {
         if (glass) palette.accent.copy(alpha = 0.18f) else palette.tagBackground
@@ -232,8 +249,17 @@ private fun InstalledTag(installed: Boolean, palette: HintPalette) {
         palette.variant.copy(alpha = 0.14f)
     }
     val textColor = if (installed) {
-        if (glass) ensureReadable(palette.accent, palette.glassFillTop)
-        else ensureReadable(palette.onTagBackground, palette.tagBackground)
+        if (glass) {
+            ensureReadable(
+                palette.accent,
+                moe.shizuku.manager.ui.theme.Contrast.flatten(
+                    palette.accent.copy(alpha = 0.18f),
+                    palette.cardSurface,
+                ),
+            )
+        } else {
+            ensureReadable(palette.onTagBackground, palette.tagBackground)
+        }
     } else {
         palette.variant
     }

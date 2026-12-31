@@ -192,7 +192,7 @@ Az export funkció SAF-et használ (Storage Access Framework). A jelentések sze
     <string name="about_based_on">Alapul</string>
     <string name="about_based_on_text">%s nyílt forráskódú projekt</string>
     <string name="about_license">Licenc</string>
-    <string name="about_footer">Shizako — ❤️-vel készült</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Szolgáltatás állapota</string>
     <string name="tile_service_label">Shizako szolgáltatás</string>
     <string name="tile_service_subtitle_running">Fut</string>

@@ -173,7 +173,7 @@ Anda mungkin perlu memulai ulang Shizako agar operasi dapat diterapkan."</string
     <string name="about_based_on">Berdasarkan</string>
     <string name="about_based_on_text">proyek sumber terbuka %s</string>
     <string name="about_license">Lisensi</string>
-    <string name="about_footer">Shizako — dibuat dengan ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Status layanan</string>
     <string name="tile_service_label">Layanan Shizako</string>
     <string name="tile_service_subtitle_running">Berjalan</string>

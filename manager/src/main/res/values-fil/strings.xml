@@ -174,7 +174,7 @@ Tandaan, huwag patayin ang \"Mga opsyon ng developer\" o \"Pag-debug ng USB\", m
     <string name="about_based_on">Batay sa</string>
     <string name="about_based_on_text">open source project na %s</string>
     <string name="about_license">Lisensya</string>
-    <string name="about_footer">Shizako — ginawa nang may ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Status ng serbisyo</string>
     <string name="tile_service_label">Serbisyo ng Shizako</string>
     <string name="tile_service_subtitle_running">Tumatakbo</string>

@@ -63,6 +63,7 @@
     <string name="batch_reason_gone">已不存在</string>
     <string name="batch_reason_not_owner">不是裝置擁有者</string>
     <string name="batch_reason_unknown">未知錯誤</string>
+    <string name="batch_reason_no_snapshot">缺少授權快照，已略過以避免誤改原有授權</string>
 
     <!-- ══════════ F6 模板 CRUD ══════════ -->
     <string name="template_title">權限模板</string>
@@ -105,6 +106,7 @@
     <string name="template_apply_preview_title">套用「%1$s」</string>
     <string name="template_apply_per_app">新增 %1$d · 保留 %2$d · 不涉及 %3$d</string>
     <string name="template_apply_add">將新增</string>
+    <string name="template_apply_add_whitelist">Dhizuku 授權（本地白名單）</string>
     <string name="template_apply_keep">已經具備</string>
     <string name="template_apply_untouched">模板不涉及（不會被撤銷）</string>
     <string name="template_apply_confirm">套用</string>

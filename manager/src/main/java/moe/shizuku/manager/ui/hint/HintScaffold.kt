@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.distinctUntilChanged
 import moe.shizuku.manager.app.ThemeHelper
 import moe.shizuku.manager.ui.style.UiStyle
+import moe.shizuku.manager.ui.theme.Contrast
 import moe.shizuku.manager.ui.glass.MiuixGlassBridge
 import top.yukonga.miuix.kmp.glass.glassPanel
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
@@ -87,22 +88,27 @@ private const val VISUAL_DISABLED = 2
  * - [MD3]：标准 Material 3 —— 不透明 tonal 卡片、M3 Card/Button 组件、主题圆角。
  * - [GLASS]：Liquid Glass —— 半透明玻璃卡片 + 左上→右下 0.8dp 折射描边 + 内部微光，
  *   主按钮是实心主题色胶囊 + 外发光（与底栏滑块同一套语言）。
- * Miuix 风格同样走 [HintStyle.GLASS]：isUsingGlass() 对 Miuix 也为 true，
+ * Miuix 风格同样走 [HintStyle.GLASS]：isGlassPipeline() 对 Miuix 也为 true，
  * 只是它的 XML 主题带 16dp 圆角与 Miuix 中性配色，玻璃渲染本身完全复用。
  */
 enum class HintStyle { MD3, GLASS }
 
-/** 从设置里读取当前风格。 */
+/** 从运行时可观察状态读取当前风格（读 UiStyle 而不是偏好，切换后能正确触发重组）。 */
 fun currentHintStyle(): HintStyle =
-    if (ThemeHelper.isUsingGlass()) HintStyle.GLASS else HintStyle.MD3
+    if (UiStyle.isGlassPipeline) HintStyle.GLASS else HintStyle.MD3
 
 @Immutable
 data class HintPalette(
     val style: HintStyle = HintStyle.GLASS,
     val accent: Color = Color(0xFFFF9CA8),
     val onAccent: Color = Color.White,
-    /** MD3：不透明 tonal 容器色 */
+    /** MD3：不透明 tonal 容器色；玻璃/ Miuix：按当前背景推算出的有效卡片底色 */
     val card: Color = Color(0xFF1E1E22),
+    /**
+     * 卡片文字实际压着的有效不透明底色（玻璃卡 = 半透明罩层叠在页面底上合成后的颜色）。
+     * 所有文字/标签颜色都以它为基准做对比度兜底。
+     */
+    val cardSurface: Color = Color(0xFF1E1E22),
     val onCard: Color = Color(0xFFE6E1E5),
     val variant: Color = Color(0xFFCAC4D0),
     val outline: Color = Color(0xFF938F99),
@@ -193,62 +199,92 @@ private fun resolveHintPaletteUncached(context: android.content.Context): HintPa
         corner.recycle()
     }
 
-    // 深色下玻璃卡的底几乎等于背景 —— 卡片与背景分不开，字就"被吃掉"了。
-    // 这里给玻璃补一层暗色 scrim 并加大白色填充，让卡片重新浮起来；次要文字也提亮一档。
-    val onSurface = color(com.google.android.material.R.attr.colorOnSurface)
+    // 主题里已经应用了「背景明暗翻转」Overlay（AppActivity），因此这里读到的
+    // colorSurface / colorOnSurface / colorPrimary 等都已经是当前实际生效的明暗方向。
+    val surface = color(com.google.android.material.R.attr.colorSurface)
+    val surfaceContainerHighest = color(com.google.android.material.R.attr.colorSurfaceContainerHighest)
+    val rawOnSurface = color(com.google.android.material.R.attr.colorOnSurface)
+    val rawOnSurfaceVariant = color(com.google.android.material.R.attr.colorOnSurfaceVariant)
+    val rawAccent = color(androidx.appcompat.R.attr.colorPrimary)
+    val rawOnAccent = color(com.google.android.material.R.attr.colorOnPrimary)
+    val rawError = color(androidx.appcompat.R.attr.colorError)
+    val errorContainer = color(com.google.android.material.R.attr.colorErrorContainer)
+    val rawOnErrorContainer = color(com.google.android.material.R.attr.colorOnErrorContainer)
+    val tagBackground = color(com.google.android.material.R.attr.colorSecondaryContainer)
+    val rawOnTagBackground = color(com.google.android.material.R.attr.colorOnSecondaryContainer)
+    val rawOutline = color(com.google.android.material.R.attr.colorOutline)
 
-    // 自定义背景图时的**文字自适应**：按底图整体明暗决定用亮字还是暗字，
-    // 以及卡片罩层往白还是往黑偏 —— 否则浅色主题 + 一张夜景照片，标题直接看不见。
-    // 只作用于玻璃风格：MD3 保持原样（不改标准模式的观感）。
-    val customBg = style == HintStyle.GLASS &&
-        moe.shizuku.manager.app.BackgroundHelper.isEnabled(context)
-    val darkBg = customBg && moe.shizuku.manager.app.BackgroundHelper.isBackgroundDark(context)
-    val adaptiveOnCard = when {
-        !customBg -> onSurface
-        darkBg -> Color(0xFFF3F3F6)
-        else -> Color(0xFF16161C)
+    val glass = style == HintStyle.GLASS
+    val customBg = glass && moe.shizuku.manager.app.BackgroundHelper.isEnabled(context)
+    val effectiveDark = Contrast.relativeLuminance(surface) < 0.5f
+
+    // 卡片半透明罩层：自定义背景时按**实际生效**的明暗方向取（与 View 侧 Overlay 对齐），
+    // 否则按主题夜/日资源取。
+    val glassFillTop: Color
+    val glassFillBottom: Color
+    val cardSurface: Color
+    if (glass) {
+        val topRes = if (customBg) {
+            if (effectiveDark) moe.shizuku.manager.R.color.glass_card_fill_top_dark_bg
+            else moe.shizuku.manager.R.color.glass_card_fill_top_light_bg
+        } else {
+            moe.shizuku.manager.R.color.glass_card_fill_top
+        }
+        val bottomRes = if (customBg) {
+            if (effectiveDark) moe.shizuku.manager.R.color.glass_card_fill_bottom_dark_bg
+            else moe.shizuku.manager.R.color.glass_card_fill_bottom_light_bg
+        } else {
+            moe.shizuku.manager.R.color.glass_card_fill_bottom
+        }
+        glassFillTop = Color(context.getColor(topRes))
+        glassFillBottom = Color(context.getColor(bottomRes))
+        // 半透明罩层叠在页面底上之后真正显示出来的卡片颜色（不透明）
+        cardSurface = Contrast.flatten(glassFillTop, surface)
+    } else {
+        glassFillTop = Color(context.getColor(moe.shizuku.manager.R.color.glass_card_fill_top))
+        glassFillBottom = Color(context.getColor(moe.shizuku.manager.R.color.glass_card_fill_bottom))
+        cardSurface = surfaceContainerHighest
     }
+
+    // 对比度兜底：所有文字/强调色都至少达到 WCAG AA 以上（这里取 5:1，给半透明叠层留余量）。
+    // 正常主题下这些颜色本来就达标，会原样返回、不改变观感；
+    // 自定义背景 / 特殊色板导致撞色时会自动调亮或调暗到可读。
+    val minText = 5.0f
+    val accent = Contrast.ensureReadable(
+        Contrast.ensureReadable(rawAccent, surface, minText),
+        cardSurface,
+        minText,
+    )
+    val onAccent = Contrast.ensureReadable(rawOnAccent, accent, minText)
+    val onCard = Contrast.ensureReadable(rawOnSurface, cardSurface, minText)
+    val variant = Contrast.ensureReadable(rawOnSurfaceVariant, cardSurface, minText)
+    val error = Contrast.ensureReadable(
+        Contrast.ensureReadable(rawError, surface, minText),
+        cardSurface,
+        minText,
+    )
+    val onErrorContainer = Contrast.ensureReadable(rawOnErrorContainer, errorContainer, minText)
+    val onTagBackground = Contrast.ensureReadable(rawOnTagBackground, tagBackground, minText)
+    val outline = Contrast.ensureReadable(rawOutline, cardSurface, Contrast.MIN_RATIO_LARGE)
 
     return HintPalette(
         style = style,
-        accent = color(com.google.android.material.R.attr.colorPrimary),
-        onAccent = color(com.google.android.material.R.attr.colorOnPrimary),
-        card = color(com.google.android.material.R.attr.colorSurfaceContainerHighest),
-        onCard = adaptiveOnCard,
-        variant = when {
-            !customBg && night -> onSurface.copy(alpha = 0.88f)
-            !customBg -> color(com.google.android.material.R.attr.colorOnSurfaceVariant)
-            darkBg -> adaptiveOnCard.copy(alpha = 0.82f)
-            else -> adaptiveOnCard.copy(alpha = 0.78f)
-        },
-        outline = when {
-            !customBg && night -> onSurface.copy(alpha = 0.5f)
-            !customBg -> color(com.google.android.material.R.attr.colorOutline)
-            darkBg -> adaptiveOnCard.copy(alpha = 0.45f)
-            else -> adaptiveOnCard.copy(alpha = 0.4f)
-        },
-        error = color(com.google.android.material.R.attr.colorError),
-        errorContainer = color(com.google.android.material.R.attr.colorErrorContainer),
-        onErrorContainer = color(com.google.android.material.R.attr.colorOnErrorContainer),
-        // 亚克力面板：浅色背景接近纯白，"更白的半透明"看不见 —— 浅色用淡黑罩（≈ surfaceContainer 色调），
-        // 深色用淡白罩；细边取中性色，不要"高亮"亮线。面板靠明度差 + 投影分出来
-        // 卡片色直接读 View 侧同一批颜色资源（@color/glass_card_*），深浅两套都跟着走 ——
-        // Compose 卡片和首页 View 卡片因此是同一块料，不会一边 30% 一边 12%。
-        // 有自定义背景图时改成"按底图明暗"取罩层，保证卡片始终能从照片里浮出来。
-        glassFillTop = if (customBg && darkBg) {
-            Color.White.copy(alpha = 0.14f)
-        } else {
-            Color(context.getColor(moe.shizuku.manager.R.color.glass_card_fill_top))
-        },
-        glassFillBottom = if (customBg && darkBg) {
-            Color.White.copy(alpha = 0.18f)
-        } else {
-            Color(context.getColor(moe.shizuku.manager.R.color.glass_card_fill_bottom))
-        },
+        accent = accent,
+        onAccent = onAccent,
+        card = if (glass) cardSurface else surfaceContainerHighest,
+        cardSurface = cardSurface,
+        onCard = onCard,
+        variant = variant,
+        outline = outline,
+        error = error,
+        errorContainer = errorContainer,
+        onErrorContainer = onErrorContainer,
+        glassFillTop = glassFillTop,
+        glassFillBottom = glassFillBottom,
         glassScrim = Color(context.getColor(moe.shizuku.manager.R.color.glass_card_scrim)),
         glassEdge = Color(context.getColor(moe.shizuku.manager.R.color.glass_card_stroke)),
-        tagBackground = color(com.google.android.material.R.attr.colorSecondaryContainer),
-        onTagBackground = color(com.google.android.material.R.attr.colorOnSecondaryContainer),
+        tagBackground = tagBackground,
+        onTagBackground = onTagBackground,
         cardCorner = if (cornerPx > 0f) {
             (cornerPx / context.resources.displayMetrics.density).dp
         } else {
@@ -307,13 +343,11 @@ fun Modifier.itemEntrance(index: Int): Modifier {
 fun navBottomSpace(): Dp {
     if (!moe.shizuku.manager.ui.nav.NavUiState.visible) return 0.dp
     val resources = androidx.compose.ui.platform.LocalContext.current.resources
-    val px = when {
-        UiStyle.isMiuix -> resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_miuix) +
-            resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_miuix_bottom_margin)
-        UiStyle.isGlass -> resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_outer) +
-            resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_outer_margin)
-        else -> resources.getDimensionPixelSize(moe.shizuku.manager.R.dimen.ksu_nav_height_md3)
-    } + moe.shizuku.manager.ui.nav.NavUiState.bottomInsetPx
+    val px = moe.shizuku.manager.ui.nav.NavMetrics.bottomSpace(
+        moe.shizuku.manager.ui.nav.NavBarLayout.dimens(resources),
+        moe.shizuku.manager.ui.nav.NavBarLayout.styleOf(UiStyle.current),
+        moe.shizuku.manager.ui.nav.NavUiState.bottomInsetPx,
+    )
     return with(androidx.compose.ui.platform.LocalDensity.current) { px.toDp() }
 }
 
@@ -351,17 +385,12 @@ fun HintPage(
         )
     }
 
-    // Miuix 官方玻璃背景采样：仅 API 33+（RuntimeShader 可用）生成真实采样层。
-    // 采样节点画的是与窗口对齐的真实底色/自定义壁纸（不透明、不含玻璃控件，杜绝自采样），
-    // 不再画固定 surface 渐变把窗口壁纸盖成一片白；低版本不挂该节点，回退为半透明填充透出窗口底。
-    val miuixPageBackdrop = if (UiStyle.isMiuix) MiuixGlassBridge.rememberPageBackdrop() else null
-
+    // Miuix 官方玻璃背景采样由 PageBackdropHost 统一提供（创建采样层 + LocalBackdrop + 背景源）。
+    // 非 HintPage 宿主需要玻璃控件时也复用同一个宿主，不再只有 HintPage 能拿到 backdrop。
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageEntrance provides entrance.asState(),
-        MiuixGlassBridge.LocalBackdrop provides miuixPageBackdrop,
     ) {
-        Box(modifier = modifier.fillMaxSize()) {
-            MiuixGlassBridge.WindowPageBackdropSource(miuixPageBackdrop)
+        MiuixGlassBridge.PageBackdropHost(modifier = modifier) {
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
@@ -401,6 +430,12 @@ private fun sharedNoiseImage(context: android.content.Context): androidx.compose
     return image
 }
 
+/** 错误色调卡片叠在卡片底色上之后的实际底色（用于保证其上的文字仍然可读）。 */
+private fun errorToneSurface(palette: HintPalette): Color = Contrast.flatten(
+    palette.error.copy(alpha = if (UiStyle.isMiuix) 0.25f else 0.45f),
+    palette.cardSurface,
+)
+
 /**
  * 双风格卡片。
  * MD3 = M3 Card（filled，无阴影，theme 圆角）；
@@ -413,21 +448,25 @@ fun HintCard(
     errorTone: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val onColor = if (errorTone) {
-        if (palette.style == HintStyle.MD3) palette.onErrorContainer else palette.onCard
-    } else {
-        palette.onCard
+    val onColor = when {
+        palette.style == HintStyle.MD3 -> if (errorTone) palette.onErrorContainer else palette.onCard
+        errorTone -> Contrast.ensureReadable(palette.onCard, errorToneSurface(palette))
+        else -> palette.onCard
     }
 
     if (palette.style == HintStyle.MD3) {
+        // MD3：官方 M3 Expressive Card，形状 / 配色 / 动效全部走 MaterialExpressiveTheme 的 token
         Card(
             modifier = modifier.fillMaxWidth().animateContentSize(),
-            shape = RoundedCornerShape(palette.cardCorner),
-            colors = CardDefaults.cardColors(
-                containerColor = if (errorTone) palette.errorContainer else palette.card,
-                contentColor = onColor,
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            shape = CardDefaults.shape,
+            colors = if (errorTone) {
+                CardDefaults.cardColors(
+                    containerColor = palette.errorContainer,
+                    contentColor = onColor,
+                )
+            } else {
+                CardDefaults.cardColors()
+            },
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -535,10 +574,11 @@ fun HintNote(
     secondary: String? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
-    val contentColor = if (errorTone) {
-        if (palette.style == HintStyle.MD3) palette.onErrorContainer else palette.onCard
-    } else {
-        palette.onCard
+    val contentColor = when {
+        palette.style == HintStyle.MD3 ->
+            if (errorTone) palette.onErrorContainer else palette.onCard
+        errorTone -> Contrast.ensureReadable(palette.onCard, errorToneSurface(palette))
+        else -> palette.onCard
     }
     HintCard(palette = palette, errorTone = errorTone, modifier = modifier) {
         Row(verticalAlignment = Alignment.Top) {
@@ -635,9 +675,12 @@ fun HintStep(
                     text = index.toString(),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    // 自适应：序号压在自己的圆底上（玻璃是强调色薄纱、MD3 是实心强调色）
+                    // 自适应：序号压在「强调色 20% 薄纱叠在卡片底」上，按合成后的实际底色挑可读色
                     color = if (glass) {
-                        ensureReadable(palette.accent, palette.glassFillTop)
+                        ensureReadable(
+                            palette.accent,
+                            Contrast.flatten(palette.accent.copy(alpha = 0.20f), palette.cardSurface),
+                        )
                     } else {
                         ensureReadable(palette.onAccent, palette.accent)
                     },
@@ -737,41 +780,12 @@ private object ButtonTokens {
  * 而强调色会随动态取色 / 色板 / 深浅色变化 —— 写死 onPrimary / accent 总有读不清的组合。
  * 这里按 WCAG 相对亮度算对比度，候选色里挑对比更高的那个（都不够就再拉黑/白）。
  */
-internal fun readableTextOn(background: Color, preferred: Color? = null): Color {
-    fun channel(c: Float): Float =
-        if (c <= 0.03928f) c / 12.92f else Math.pow(((c + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+internal fun readableTextOn(background: Color, preferred: Color? = null): Color =
+    Contrast.readableTextOn(background, preferred)
 
-    fun luminance(color: Color): Float =
-        0.2126f * channel(color.red) + 0.7152f * channel(color.green) + 0.0722f * channel(color.blue)
-
-    fun ratio(a: Color, b: Color): Float {
-        val la = luminance(a)
-        val lb = luminance(b)
-        return (maxOf(la, lb) + 0.05f) / (minOf(la, lb) + 0.05f)
-    }
-
-    val candidates = buildList {
-        if (preferred != null) add(preferred)
-        add(Color.White)
-        add(Color.Black)
-    }
-    // 阈值取 4.5:1（WCAG AA 正文标准）；达不到就挑最高的那个
-    return candidates.maxByOrNull { ratio(background, it) } ?: Color.White
-}
-
-/** 在给定的底上把颜色调到"至少能看清"的程度：够亮就原样用，不够就换成自适应色。 */
-internal fun ensureReadable(foreground: Color, background: Color, minRatio: Float = 4.5f): Color {
-    fun channel(c: Float): Float =
-        if (c <= 0.03928f) c / 12.92f else Math.pow(((c + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
-
-    fun luminance(color: Color): Float =
-        0.2126f * channel(color.red) + 0.7152f * channel(color.green) + 0.0722f * channel(color.blue)
-
-    val lf = luminance(foreground)
-    val lb = luminance(background)
-    val ratio = (maxOf(lf, lb) + 0.05f) / (minOf(lf, lb) + 0.05f)
-    return if (ratio >= minRatio) foreground else readableTextOn(background, foreground)
-}
+/** 在给定的底上把颜色调到"至少能看清"的程度（先按实际合成色校验，不够再调亮/调暗）。 */
+internal fun ensureReadable(foreground: Color, background: Color, minRatio: Float = 4.5f): Color =
+    Contrast.ensureReadable(foreground, background, minRatio)
 
 /**
  * 主操作：MD3 Filled Button / 玻璃实心胶囊（带外发光）。
@@ -815,9 +829,14 @@ fun HintPrimaryButton(
                 .padding(horizontal = 22.dp, vertical = 13.dp),
             contentAlignment = Alignment.Center,
         ) {
+            val buttonBg = Contrast.flatten(palette.accent.copy(alpha = 0.55f), palette.cardSurface)
             Text(
                 text = text,
-                color = if (enabled) palette.onCard else palette.variant.copy(alpha = 0.45f),
+                color = if (enabled) {
+                    readableTextOn(buttonBg, preferred = palette.onAccent)
+                } else {
+                    ensureReadable(palette.onCard.copy(alpha = 0.65f), buttonBg)
+                },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
             )
@@ -825,27 +844,13 @@ fun HintPrimaryButton(
         return
     }
     if (palette.style == HintStyle.MD3) {
-        // 【修改】文字色不再用可能和底色撞色的 onAccent：
-        // 首选纯白（深色底上对比最高），对比度不足时自动退回黑/白里更清楚的那个。
-        val contentColor = readableTextOn(palette.accent, preferred = ButtonTokens.TextLight)
-        // 【修改】禁用态：M3 标准（底 = 前景色 12%、字 = 前景色 38%），和启用态一眼区分
-        val disabledContainer = palette.onCard.copy(alpha = ButtonTokens.DISABLED_CONTAINER_ALPHA)
-        val disabledContent =
-            palette.onCard.copy(alpha = ButtonTokens.DISABLED_CONTENT_ALPHA)
+        // MD3：官方 M3 Expressive Button（形状、状态层、禁用态、对比度全部由主题 token 决定）
         Button(
             onClick = onClick,
             enabled = enabled,
-            modifier = modifier.heightIn(min = 48.dp),
-            shape = RoundedCornerShape(24.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = palette.accent,
-                contentColor = contentColor,
-                disabledContainerColor = disabledContainer,
-                disabledContentColor = disabledContent,
-            ),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
+            modifier = modifier,
         ) {
-            Text(text = text, style = MaterialTheme.typography.labelLarge)
+            Text(text = text)
         }
         return
     }
@@ -971,38 +976,13 @@ fun HintSecondaryButton(
         return
     }
     if (palette.style == HintStyle.MD3) {
-        // 【修改】次按钮的底和卡片太像 → 给一层 8% 前景色的底 + 1dp 描边，和卡片明显区分；
-        // 文字优先用浅灰 #E0E0E0（深色底上清晰），对比不够时自动换更清楚的颜色。
-        val containerColor = palette.onCard.copy(alpha = ButtonTokens.OUTLINED_CONTAINER_ALPHA)
-        val borderColor = palette.onCard.copy(alpha = ButtonTokens.OUTLINED_STROKE_ALPHA)
-        // 8% 前景色压在卡片上的实际颜色（手工线性混合，等价于 compositeOver）
-        val effectiveBackground = androidx.compose.ui.graphics.lerp(
-            palette.card,
-            palette.onCard,
-            ButtonTokens.OUTLINED_CONTAINER_ALPHA,
-        )
-        val contentColor = readableTextOn(
-            background = effectiveBackground,
-            preferred = ButtonTokens.TextSoftLight,
-        )
+        // MD3：官方 M3 Expressive OutlinedButton（描边、状态层、禁用态、对比度全部走主题 token）
         OutlinedButton(
             onClick = onClick,
             enabled = enabled,
-            modifier = modifier.heightIn(min = 48.dp),
-            shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.dp, borderColor),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-                // 【修改】禁用态：底更透、字 38%，和启用态区分
-                disabledContainerColor =
-                    palette.onCard.copy(alpha = ButtonTokens.DISABLED_CONTAINER_ALPHA),
-                disabledContentColor =
-                    palette.onCard.copy(alpha = ButtonTokens.DISABLED_CONTENT_ALPHA),
-            ),
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 14.dp),
+            modifier = modifier,
         ) {
-            Text(text = text, style = MaterialTheme.typography.labelLarge)
+            Text(text = text)
         }
         return
     }

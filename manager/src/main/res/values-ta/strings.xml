@@ -137,7 +137,7 @@
     <string name="about_based_on">அடிப்படை</string>
     <string name="about_based_on_text">%s திறந்த மூல திட்டம்</string>
     <string name="about_license">உரிமம்</string>
-    <string name="about_footer">Shizako — ❤️ உடன் உருவாக்கப்பட்டது</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Shizako-ஐ நிறுத்து</string>
     <string name="dialog_stop_message">Shizako சேவை நிறுத்தப்படும்.</string>
     <string name="notification_channel_service_status">சேவை தொடக்க நிலை</string>

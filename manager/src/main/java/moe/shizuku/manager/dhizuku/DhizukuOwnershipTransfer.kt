@@ -1,5 +1,6 @@
 package moe.shizuku.manager.dhizuku
 
+import android.app.admin.DeviceAdminReceiver
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -18,7 +19,9 @@ import android.os.SystemClock
 import androidx.annotation.StringRes
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.R
+import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.utils.Logger.LOGGER
+import org.xmlpull.v1.XmlPullParser
 import java.lang.reflect.InvocationTargetException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -27,6 +30,16 @@ import rikka.shizuku.SystemServiceHelper
 
 /** 当前设备上由其它应用持有、且提供 Dhizuku 服务的 Device Owner。 */
 data class ExternalDhizukuOwner(
+    val component: ComponentName,
+    val packageName: String,
+    val label: String,
+)
+
+/**
+ * 可接收 Device Owner 的候选应用：已安装的 Device Admin，且其 device_admin XML 声明了
+ * `<support-transfer-ownership />`。
+ */
+data class DhizukuTransferTarget(
     val component: ComponentName,
     val packageName: String,
     val label: String,
@@ -47,6 +60,8 @@ sealed interface DhizukuTransferResult {
             PERMISSION_UNAVAILABLE,
             TRANSFER_REJECTED,
             TRANSFER_FAILED,
+            NOT_DEVICE_OWNER,
+            TARGET_UNAVAILABLE,
         }
     }
 }
@@ -67,6 +82,8 @@ object DhizukuOwnershipTransfer {
         "com.rosan.dhizuku.aidl.IDhizukuRequestPermissionListener"
     private const val DEVICE_POLICY_DESCRIPTOR = "android.app.admin.IDevicePolicyManager"
     private const val PROVIDER_METHOD_CLIENT = "client"
+    private const val META_DEVICE_ADMIN = "android.app.device_admin"
+    private const val TAG_SUPPORT_TRANSFER_OWNERSHIP = "support-transfer-ownership"
     private const val EXTRA_CLIENT = "client"
     private const val PARAM_DHIZUKU_BINDER = "dhizuku_binder"
     private const val PARAM_CLIENT_UID = "uid"
@@ -219,6 +236,150 @@ object DhizukuOwnershipTransfer {
         }
     }
 
+    // ================= 转出：Shizako（作为 DO）→ 其它应用 =================
+
+    /**
+     * 列出可接收 Device Owner 的应用：已安装的 Device Admin（exported 且受
+     * `BIND_DEVICE_ADMIN` 保护、带 `android.app.device_admin` meta-data），其 device_admin
+     * XML 声明了 `<support-transfer-ownership />`；排除 Shizako 自己。
+     */
+    fun findTransferTargets(context: Context): List<DhizukuTransferTarget> {
+        val appContext = context.applicationContext ?: context
+        val pm = appContext.packageManager
+        val intent = Intent(DeviceAdminReceiver.ACTION_DEVICE_ADMIN_ENABLED)
+        val receivers = runCatching {
+            pm.queryBroadcastReceivers(intent, PackageManager.GET_META_DATA)
+        }.getOrNull().orEmpty()
+        val out = ArrayList<DhizukuTransferTarget>()
+        val seen = HashSet<String>()
+        for (resolveInfo in receivers) {
+            val info = resolveInfo.activityInfo ?: continue
+            val packageName = info.packageName ?: continue
+            if (packageName == BuildConfig.APPLICATION_ID) continue
+            if (info.permission != android.Manifest.permission.BIND_DEVICE_ADMIN) continue
+            val adminRes = info.metaData?.getInt(META_DEVICE_ADMIN, 0) ?: 0
+            if (adminRes == 0) continue
+            if (!declaresTransferOwnership(pm, packageName, adminRes)) continue
+            if (!seen.add("$packageName/${info.name}")) continue
+            val label = runCatching {
+                pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
+            }.getOrDefault(packageName)
+            out.add(
+                DhizukuTransferTarget(
+                    component = ComponentName(packageName, info.name),
+                    packageName = packageName,
+                    label = label,
+                )
+            )
+        }
+        return out.sortedWith(compareBy({ it.label.lowercase() }, { it.packageName }))
+    }
+
+    /** 解析目标应用自己的 device_admin XML 是否声明 `<support-transfer-ownership />`。 */
+    private fun declaresTransferOwnership(
+        packageManager: PackageManager,
+        packageName: String,
+        adminRes: Int,
+    ): Boolean {
+        return try {
+            val resources = packageManager.getResourcesForApplication(packageName)
+            val parser = resources.getXml(adminRes)
+            var found = false
+            try {
+                var event = parser.eventType
+                while (event != XmlPullParser.END_DOCUMENT) {
+                    if (event == XmlPullParser.START_TAG &&
+                        TAG_SUPPORT_TRANSFER_OWNERSHIP == parser.name
+                    ) {
+                        found = true
+                        break
+                    }
+                    event = parser.next()
+                }
+            } finally {
+                runCatching { parser.close() }
+            }
+            found
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /**
+     * 把 Shizako 持有的 Device Owner 转移给 [target]（Android 9+）。
+     *
+     * 成功后 Shizako 不再是设备所有者：Dhizuku 软开关与本地授权白名单一并复位，
+     * 避免 UI 仍显示已激活或保留已无意义的旧授权。
+     */
+    fun transferTo(context: Context, target: DhizukuTransferTarget): DhizukuTransferResult {
+        val appContext = context.applicationContext ?: context
+        return runCatching {
+            transferToInternal(appContext, target)
+        }.getOrElse { t ->
+            val cause = if (t is InvocationTargetException) t.targetException else t
+            failure(
+                DhizukuTransferResult.Failure.Reason.TRANSFER_FAILED,
+                cause.message ?: cause.javaClass.simpleName,
+            )
+        }
+    }
+
+    private fun transferToInternal(
+        appContext: Context,
+        target: DhizukuTransferTarget,
+    ): DhizukuTransferResult {
+        if (Build.VERSION.SDK_INT < DhizukuTransferPolicy.MIN_API_LEVEL) {
+            return failure(DhizukuTransferResult.Failure.Reason.UNSUPPORTED_ANDROID)
+        }
+        val dpm = appContext.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
+            ?: return failure(DhizukuTransferResult.Failure.Reason.TRANSFER_FAILED, "DPM unavailable")
+        if (!dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) {
+            return failure(DhizukuTransferResult.Failure.Reason.NOT_DEVICE_OWNER)
+        }
+        if (target.packageName == BuildConfig.APPLICATION_ID) {
+            return failure(DhizukuTransferResult.Failure.Reason.TARGET_UNAVAILABLE)
+        }
+        // 选择到执行之间目标可能被卸载/升级：重新确认它仍在可接收列表里
+        val stillAvailable = findTransferTargets(appContext).any {
+            it.packageName == target.packageName && it.component == target.component
+        }
+        if (!stillAvailable) {
+            return failure(DhizukuTransferResult.Failure.Reason.TARGET_UNAVAILABLE)
+        }
+        try {
+            dpm.transferOwnership(DhizukuSettings.adminComponent, target.component, PersistableBundle())
+        } catch (t: Throwable) {
+            val cause = if (t is InvocationTargetException) t.targetException else t
+            return failure(
+                DhizukuTransferResult.Failure.Reason.TRANSFER_FAILED,
+                cause.message ?: cause.javaClass.simpleName,
+            )
+        }
+        return awaitTransferOut(dpm, target)
+    }
+
+    private fun awaitTransferOut(
+        dpm: DevicePolicyManager,
+        target: DhizukuTransferTarget,
+    ): DhizukuTransferResult {
+        val deadline = SystemClock.elapsedRealtime() + TRANSFER_TIMEOUT_MS
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (dpm.isDeviceOwnerApp(target.packageName)) {
+                // 转出成功：软开关与白名单复位（与 clearDeviceOwner 的收尾一致）
+                ShizukuSettings.setDhizukuEnabled(false)
+                DhizukuSettings.clearGrants()
+                return DhizukuTransferResult.Success
+            }
+            SystemClock.sleep(TRANSFER_POLL_INTERVAL_MS)
+        }
+        val reason = if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) {
+            DhizukuTransferResult.Failure.Reason.TRANSFER_REJECTED
+        } else {
+            DhizukuTransferResult.Failure.Reason.TRANSFER_FAILED
+        }
+        return failure(reason, "ownership state did not change")
+    }
+
     @StringRes
     fun messageRes(failure: DhizukuTransferResult.Failure): Int =
         when (failure.reason) {
@@ -236,6 +397,10 @@ object DhizukuOwnershipTransfer {
                 R.string.dhizuku_transfer_rejected
             DhizukuTransferResult.Failure.Reason.TRANSFER_FAILED ->
                 R.string.dhizuku_transfer_failed
+            DhizukuTransferResult.Failure.Reason.NOT_DEVICE_OWNER ->
+                R.string.dhizuku_transfer_out_not_owner
+            DhizukuTransferResult.Failure.Reason.TARGET_UNAVAILABLE ->
+                R.string.dhizuku_transfer_out_target_unavailable
         }
 
     private fun hasDhizukuProvider(
@@ -289,7 +454,12 @@ object DhizukuOwnershipTransfer {
     ): PermissionRequestResult {
         val result = AtomicReference<PermissionRequestResult>(PermissionRequestResult.TIMEOUT)
         val latch = CountDownLatch(1)
-        val listener = PermissionResultBinder { granted ->
+        // 回调只接受来自旧 owner 应用 uid 的 binder 调用：binder 经显式 Intent 交给 owner 的
+        // 授权页，若被转发给第三方，第三方也不能伪造「用户已同意」。
+        val ownerUid = runCatching {
+            context.packageManager.getApplicationInfo(owner.packageName, 0).uid
+        }.getOrNull()
+        val listener = PermissionResultBinder(ownerUid) { granted ->
             result.set(
                 if (granted) PermissionRequestResult.GRANTED else PermissionRequestResult.DENIED
             )
@@ -417,6 +587,7 @@ object DhizukuOwnershipTransfer {
     }
 
     private class PermissionResultBinder(
+        private val expectedUid: Int?,
         private val callback: (Boolean) -> Unit,
     ) : Binder() {
         override fun getInterfaceDescriptor(): String = DHIZUKU_PERMISSION_LISTENER_DESCRIPTOR
@@ -425,6 +596,14 @@ object DhizukuOwnershipTransfer {
             data.enforceInterface(DHIZUKU_PERMISSION_LISTENER_DESCRIPTOR)
             if (code == TRANSACT_GET_VERSION) {
                 val granted = data.readInt() == PackageManager.PERMISSION_GRANTED
+                val callerUid = Binder.getCallingUid()
+                if (expectedUid == null || callerUid != expectedUid) {
+                    LOGGER.w(
+                        "Dhizuku: permission callback ignored from uid=$callerUid, " +
+                            "expected=$expectedUid"
+                    )
+                    return true
+                }
                 callback(granted)
                 return true
             }

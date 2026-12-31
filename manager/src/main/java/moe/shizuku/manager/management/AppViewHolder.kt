@@ -116,7 +116,7 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Pa
             ai.loadLabel(pm)
         }
         pkg.text = ai.packageName
-        if (moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) {
+        if (moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()) {
             val boundPackageName = packageName
             itemView.post {
                 if (itemView.isAttachedToWindow && data.packageName == boundPackageName) {

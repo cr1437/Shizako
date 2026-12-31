@@ -187,7 +187,7 @@
     <string name="about_based_on">بر پایه</string>
     <string name="about_based_on_text">پروژه متن‌باز %s</string>
     <string name="about_license">مجوز</string>
-    <string name="about_footer">Shizako — با ❤️ ساخته شده</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">وضعیت سرویس</string>
     <string name="tile_service_label">سرویس Shizako</string>
     <string name="tile_service_subtitle_running">در حال اجرا</string>

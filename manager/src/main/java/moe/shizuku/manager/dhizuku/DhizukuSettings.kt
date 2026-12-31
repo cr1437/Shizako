@@ -26,6 +26,13 @@ object DhizukuSettings {
     @Volatile
     private var applicationContext: Context? = null
 
+    /**
+     * 白名单读写锁：授权弹窗（主线程）、批量授权与列表清理（后台线程）会并发修改
+     * `granted_uids`，而 SharedPreferences 的 StringSet 是读-改-写，不加锁会互相覆盖、
+     * 悄悄丢掉一次授权或撤销。
+     */
+    private val whitelistLock = Any()
+
     fun initialize(context: Context) {
         applicationContext = context.applicationContext ?: context
         preferencesIfAvailable()
@@ -261,25 +268,58 @@ object DhizukuSettings {
     fun isActive(context: Context): Boolean = isModeEnabled() && isDeviceOwner(context)
 
     /** 本地授权白名单（uid 维度） */
-    fun isGranted(uid: Int): Boolean =
+    fun isGranted(uid: Int): Boolean = synchronized(whitelistLock) {
         preferencesIfAvailable()
             ?.getStringSet(KEY_GRANTED_UIDS, emptySet())
             ?.contains(uid.toString()) == true
+    }
 
     fun grant(uid: Int) {
-        val set = HashSet(prefs().getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
-        set.add(uid.toString())
-        prefs().edit().putStringSet(KEY_GRANTED_UIDS, set).commit()
+        synchronized(whitelistLock) {
+            val prefs = prefs()
+            val set = HashSet(prefs.getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
+            set.add(uid.toString())
+            prefs.edit().putStringSet(KEY_GRANTED_UIDS, set).commit()
+        }
     }
 
     fun revoke(uid: Int) {
-        val set = HashSet(prefs().getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
-        set.remove(uid.toString())
-        prefs().edit().putStringSet(KEY_GRANTED_UIDS, set).commit()
+        synchronized(whitelistLock) {
+            val prefs = prefs()
+            val set = HashSet(prefs.getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
+            set.remove(uid.toString())
+            prefs.edit().putStringSet(KEY_GRANTED_UIDS, set).commit()
+        }
     }
 
-    fun grantedUids(): List<Int> =
+    /**
+     * 一次写回移除多个 uid（只做一次 commit）。给批量清理已卸载应用的授权用，
+     * 避免 N 次读-改-写放大并发覆盖窗口。
+     */
+    fun revokeMany(uids: Collection<Int>) {
+        if (uids.isEmpty()) return
+        synchronized(whitelistLock) {
+            val prefs = prefs()
+            val set = HashSet(prefs.getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
+            val before = set.size
+            for (uid in uids) {
+                set.remove(uid.toString())
+            }
+            if (set.size == before) return
+            prefs.edit().putStringSet(KEY_GRANTED_UIDS, set).commit()
+        }
+    }
+
+    /** 清空本地授权白名单（转移设备所有者后调用，与 clearDeviceOwner 的收尾一致）。 */
+    fun clearGrants() {
+        synchronized(whitelistLock) {
+            runCatching { prefs().edit().remove(KEY_GRANTED_UIDS).commit() }
+        }
+    }
+
+    fun grantedUids(): List<Int> = synchronized(whitelistLock) {
         (preferencesIfAvailable()?.getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
             .mapNotNull { it.toIntOrNull() }
             .sorted()
+    }
 }

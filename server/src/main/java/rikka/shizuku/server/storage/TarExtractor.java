@@ -201,6 +201,7 @@ public final class TarExtractor {
         byte[] header = new byte[BLOCK];
         int entries = 0;
         List<DirMeta> directories = new ArrayList<>();
+        String pendingLongName = null;
 
         try (InputStream in = new BufferedInputStream(
                 new GZIPInputStream(raw, 64 * 1024), 64 * 1024)) {
@@ -243,7 +244,34 @@ public final class TarExtractor {
                 int mode = (int) (parseOctal(header, 100, 8) & 07777);
                 String name = entryName(header);
                 char type = (char) (header[156] & 0xFF);
-                String safeName = sanitize(name);
+                int padding = (int) ((BLOCK - (size % BLOCK)) % BLOCK);
+
+                // GNU/pax 扩展头是「下一条目的元数据」而不是文件，必须先于普通条目处理：
+                // 'L'（GNU longname）内容就是完整路径；'x'（pax）里只取 path= 记录；
+                // 'K'（长链接目标）和 'g'（全局 pax）不需要，跳过内容。
+                // 以前这些都被当未知类型跳过，长路径条目只能落在被截断的 100 字节名字上，
+                // 恢复后文件缺失或写到错误路径。
+                if (type == 'L') {
+                    pendingLongName = readLongName(in, size);
+                    skipFully(in, padding);
+                    continue;
+                }
+                if (type == 'x') {
+                    String paxPath = readPaxPath(in, size);
+                    if (paxPath != null) {
+                        pendingLongName = paxPath;
+                    }
+                    skipFully(in, padding);
+                    continue;
+                }
+                if (type == 'K' || type == 'g') {
+                    skipFully(in, size + padding);
+                    continue;
+                }
+
+                String effectiveName = pendingLongName != null ? pendingLongName : name;
+                pendingLongName = null;
+                String safeName = sanitize(effectiveName);
                 File target = resolveInside(rootCanonical, safeName);
 
                 if (type == '5') {
@@ -262,7 +290,6 @@ public final class TarExtractor {
                     skipFully(in, size);
                 }
 
-                int padding = (int) ((BLOCK - (size % BLOCK)) % BLOCK);
                 skipFully(in, padding);
 
                 if (entries > MAX_ENTRIES) {
@@ -381,6 +408,14 @@ public final class TarExtractor {
         if (target == null || !target.exists()) {
             return true;
         }
+        // 符号链接只删链接本身，不跟随进目标目录
+        try {
+            android.system.StructStat st = Os.lstat(target.getAbsolutePath());
+            if ((st.st_mode & android.system.OsConstants.S_IFMT) == android.system.OsConstants.S_IFLNK) {
+                return target.delete();
+            }
+        } catch (Throwable ignored) {
+        }
         if (target.isDirectory()) {
             File[] children = target.listFiles();
             if (children != null) {
@@ -390,6 +425,69 @@ public final class TarExtractor {
             }
         }
         return target.delete();
+    }
+
+    private static final long MAX_EXT_HEADER_BYTES = 64L * 1024L;
+
+    /** GNU longname（'L'）内容：完整路径 + NUL，按 NUL 截断后解码。 */
+    private static String readLongName(InputStream in, long size) throws IOException {
+        if (size <= 0 || size > MAX_EXT_HEADER_BYTES) {
+            throw new IOException("bad tar long name length: " + size);
+        }
+        byte[] bytes = new byte[(int) size];
+        if (readFully(in, bytes, 0, bytes.length) != bytes.length) {
+            throw new IOException("truncated tar long name");
+        }
+        int end = 0;
+        while (end < bytes.length && bytes[end] != 0) {
+            end++;
+        }
+        return new String(bytes, 0, end, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * pax 扩展头（'x'）：记录格式为 "&lt;len&gt; &lt;key&gt;=&lt;value&gt;\n"，只关心 path=。
+     * 解析失败或内容过大都返回 null（不影响后面条目的正常解析）。
+     */
+    private static String readPaxPath(InputStream in, long size) throws IOException {
+        if (size <= 0 || size > MAX_EXT_HEADER_BYTES) {
+            if (size > 0) {
+                skipFully(in, size);
+            }
+            return null;
+        }
+        byte[] bytes = new byte[(int) size];
+        if (readFully(in, bytes, 0, bytes.length) != bytes.length) {
+            throw new IOException("truncated tar pax header");
+        }
+        String text = new String(bytes, StandardCharsets.UTF_8);
+        String path = null;
+        int i = 0;
+        while (i < text.length()) {
+            int space = text.indexOf(' ', i);
+            if (space < 0) {
+                break;
+            }
+            int len;
+            try {
+                len = Integer.parseInt(text.substring(i, space));
+            } catch (NumberFormatException e) {
+                break;
+            }
+            if (len <= 0 || i + len > text.length()) {
+                break;
+            }
+            String record = text.substring(space + 1, i + len);
+            if (record.endsWith("\n")) {
+                record = record.substring(0, record.length() - 1);
+            }
+            int eq = record.indexOf('=');
+            if (eq > 0 && "path".equals(record.substring(0, eq))) {
+                path = record.substring(eq + 1);
+            }
+            i += len;
+        }
+        return path;
     }
 
     // ---------------- tar 头解析 ----------------

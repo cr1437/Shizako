@@ -43,13 +43,13 @@
     <string name="settings_black_night_theme_summary">夜間模式啟用時使用純黑色主題</string>
     <!-- 深色模式那幾個詞本來來自依賴庫 rikka.core，它只帶 values-zh-rCN / values-zh-rTW；
          本 App 用腳本語言標籤（values-b+zh+Hans / Hant），系統配不上就退回英文。 -->
-    <string name="dark_theme" translatable="false">深色主題</string>
-    <string name="dark_theme_off" translatable="false">總是關閉</string>
-    <string name="dark_theme_on" translatable="false">總是開啟</string>
-    <string name="dark_theme_auto_battery" translatable="false">「省電模式」啟用時開啟</string>
-    <string name="dark_theme_auto_time" translatable="false">夜晚時開啟</string>
+    <string name="dark_theme">深色主題</string>
+    <string name="dark_theme_off">總是關閉</string>
+    <string name="dark_theme_on">總是開啟</string>
+    <string name="dark_theme_auto_battery">「省電模式」啟用時開啟</string>
+    <string name="dark_theme_auto_time">夜晚時開啟</string>
     <!-- 「跟隨系統」也來自同一個庫：設定頁深色模式那一列、語言清單第一項都在用 -->
-    <string name="follow_system" translatable="false">跟隨系統</string>
+    <string name="follow_system">跟隨系統</string>
     <string name="settings_startup">啟動</string>
     <string name="app_management_dialog_adb_is_limited_title">ADB 權限受限</string>
     <string name="app_management_dialog_adb_is_limited_message">這極有可能是你的裝置製造商限制了 ADB 的權限。&lt;p&gt;&lt;b&gt;&lt;a href=\"%1$s\"&gt;此文件&lt;/a&gt;&lt;/b&gt;中可能有針對你的系統的解決方案。</string>
@@ -240,7 +240,7 @@
     <string name="about_based_on">基於</string>
     <string name="about_based_on_text">%s 開源專案二次開發</string>
     <string name="about_license">開源授權條款</string>
-    <string name="about_footer">Shizako — 為愛發電</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">服務狀態</string>
     <string name="tile_service_label">Shizako 服務</string>
     <string name="tile_service_subtitle_running">執行中</string>
@@ -510,6 +510,16 @@
 <string name="dhizuku_transfer_permission_unavailable">未能收到目前裝置擁有者的授權結果。</string>
 <string name="dhizuku_transfer_rejected">目前的裝置擁有者阻止了擁有權轉移，或轉移沒有完成。請在 Dhizuku 中允許擁有權變更後重試。</string>
 <string name="dhizuku_transfer_failed">擁有權轉移失敗。</string>
+<string name="dhizuku_transfer_out_action">轉移裝置擁有者</string>
+<string name="dhizuku_transfer_out_running">正在轉移…</string>
+<string name="dhizuku_transfer_out_title">選擇接收裝置擁有者的應用</string>
+<string name="dhizuku_transfer_out_no_target">沒有可接收裝置擁有者的應用。目標必須是已安裝的 Device Admin 應用，並宣告支援所有權轉移。</string>
+<string name="dhizuku_transfer_out_confirm_title">轉移裝置擁有者？</string>
+<string name="dhizuku_transfer_out_confirm_message">裝置擁有者將轉移給 %1$s。轉移後 Shizako 將失去裝置擁有者權限，且無法自動收回。</string>
+<string name="dhizuku_transfer_out_confirm_action">轉移</string>
+<string name="dhizuku_transfer_out_success">裝置擁有者已轉移給 %1$s</string>
+<string name="dhizuku_transfer_out_not_owner">Shizako 目前不是裝置擁有者</string>
+<string name="dhizuku_transfer_out_target_unavailable">目標應用已不存在，或不再支援接收裝置擁有者</string>
 <string name="dhizuku_device_admin_enabled">Shizako醬 目前是裝置管理員</string>
 <string name="dhizuku_device_admin_desc">裝置擁有者尚未啟用。Dhizuku 特權暫不可用；如果不再需要這層管理權限，可以在這裡關閉。</string>
 <string name="dhizuku_profile_owner_enabled">Shizako醬 目前是設定檔擁有者</string>
@@ -626,6 +636,24 @@
 <string name="dhizuku_device_owner_label">Shizako（設備所有者）</string>
 <string name="settings_nav_bar_summary">自定義入口和排序</string>
 <string name="theme_color_sakura">櫻花粉</string>
+    <string name="theme_color_red">紅色</string>
+    <string name="theme_color_pink">粉色</string>
+    <string name="theme_color_purple">紫色</string>
+    <string name="theme_color_deep_purple">深紫</string>
+    <string name="theme_color_indigo">靛藍</string>
+    <string name="theme_color_blue">藍色</string>
+    <string name="theme_color_light_blue">淺藍</string>
+    <string name="theme_color_cyan">青色</string>
+    <string name="theme_color_teal">藍綠</string>
+    <string name="theme_color_green">綠色</string>
+    <string name="theme_color_light_green">淺綠</string>
+    <string name="theme_color_lime">青檸</string>
+    <string name="theme_color_yellow">黃色</string>
+    <string name="theme_color_amber">琥珀</string>
+    <string name="theme_color_orange">橙色</string>
+    <string name="theme_color_deep_orange">深橙</string>
+    <string name="theme_color_brown">棕色</string>
+    <string name="theme_color_blue_grey">藍灰</string>
 <string name="activation_quick_start_action_repair">重新配對</string>
 <string name="activation_pairing_unconfirmed">本機存有一次配對嘗試留下的金鑰，但沒有配對成功的紀錄。若「啟動」失敗，請重新配對一次。</string>
 <string name="settings_api_log_summary">看看哪些應用通過 Shizako醬 調用了特權 API</string>
@@ -656,6 +684,7 @@
 <string name="settings_bg_clear">移除圖片</string>
 <string name="home_info_copied">已復制到剪貼板</string>
 <string name="setup_finish_summary">啟動方式：%1$s\n服務狀態：%2$s</string>
+<string name="setup_finish_owner">裝置擁有者：%1$s</string>
 <string name="update_downloading_progress">正在下載\u2026 %1$d%%</string>
 <string name="tasker_not_running">Shizako醬 未運行</string>
 <string name="download_open_failed">這個應用沒有可啟動的界面</string>

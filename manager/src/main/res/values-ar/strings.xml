@@ -179,7 +179,7 @@
     <string name="about_based_on">مبني على</string>
     <string name="about_based_on_text">مشروع %s مفتوح المصدر</string>
     <string name="about_license">الترخيص</string>
-    <string name="about_footer">Shizako — صُنع بكل ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">حالة الخدمة</string>
     <string name="tile_service_label">خدمة Shizako</string>
     <string name="tile_service_subtitle_running">يعمل</string>

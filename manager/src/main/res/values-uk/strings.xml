@@ -176,7 +176,7 @@
     <string name="about_based_on">На основі</string>
     <string name="about_based_on_text">проєкту з відкритим кодом %s</string>
     <string name="about_license">Ліцензія</string>
-    <string name="about_footer">Shizako — зроблено з ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Стан служби</string>
     <string name="tile_service_label">Служба Shizako</string>
     <string name="tile_service_subtitle_running">Працює</string>

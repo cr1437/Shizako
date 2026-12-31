@@ -2,11 +2,11 @@
 <resources>
     <string name="home_adb_button_view_command">ბრძანების ნახვა</string>
     <string name="home_adb_button_view_help">წაიკითხეთ დახმარება</string>
-    <string name="home_adb_description">არა დარუთული მოწყობილობებისთვის, Shizako რომ ჩართო შენ გჭირდება ადბ-ს გამოყენება(საჭიროებს კომპიუტერთან კავშირს). ეს პროცესი უნდა გაიმეოროთ თქვენი მოწყობილობის ყოველ გადატვირთვაზე. გთხოვთ წაიკითხოთ დახმარება.</string>
+    <string name="home_adb_description">For devices without root, you need to use adb to start Shizako (requires computer connection). This process needs to be repeated every time the device is restarted. Please &lt;b>&lt;a href=\"%1$s\">read the help&lt;/a>&lt;/b>.</string>
     <string name="home_adb_title">დაიწყე კომპიუტერთან დაკავშირებით</string>
-    <string name="home_status_service_version_update">ვერსია %2$, %1$&lt;br&gt;თავიდან ჩართე, რომ განაახლო %3$s ვერსიაზე</string>
-    <string name="home_status_service_version">ვერსია</string>
-    <string name="home_status_service_not_running">არ მუშაობს</string>
-    <string name="home_status_service_is_running">მთავარი-სტატუსი</string>
+    <string name="home_status_service_version_update"><![CDATA[Version %2$s, %1$s<br>Start again to update to version %3$s]]></string>
+    <string name="home_status_service_version">Version %2$s, %1$s</string>
+    <string name="home_status_service_not_running">%1$s is not running</string>
+    <string name="home_status_service_is_running">%1$s is running</string>
     <string name="translation_contributors">მთარგმნელები</string>
 </resources>

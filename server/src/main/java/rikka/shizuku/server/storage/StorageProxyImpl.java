@@ -4,7 +4,10 @@ import android.content.pm.ApplicationInfo;
 import android.os.Build;
 import android.os.ParcelFileDescriptor;
 import android.os.SystemClock;
+import android.system.ErrnoException;
 import android.system.Os;
+import android.system.OsConstants;
+import android.system.StructStat;
 
 import androidx.annotation.Nullable;
 
@@ -182,6 +185,11 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
         try {
             String from = StoragePaths.check(source);
             String to = StoragePaths.check(dest);
+            // 目标等于源或落在源目录里面：copyRecursive 会把新写的目标当成源的子项继续拷，
+            // 无限递归直到路径过长/写满；源文件复制到自身还会被 FileOutputStream 直接截断。
+            if (to.equals(from) || to.startsWith(from + "/")) {
+                throw new IllegalArgumentException("cannot copy into itself or its subdirectory");
+            }
             copyInternal(new File(from), new File(to));
             audit("copy", from, "ok;layer=" + lastLayer + ";dest=" + StoragePaths.digest(to), started);
         } catch (SecurityException e) {
@@ -481,12 +489,17 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
         }
 
         if (StoragePaths.isContentUri(path)) {
+            if (writing) {
+                // content:// 只有读管道（content read）；以前写请求也会落进读分支返回只读流，
+                // 调用方以为写成功。明确拒绝。
+                throw new IOException("write is only supported on direct layer: content uri is read-only");
+            }
             ParcelFileDescriptor fd = contentPipe(path);
             markLayer(LAYER_CONTENT);
             return fd;
         }
 
-        StringBuilder shellError = new StringBuilder();
+        StringBuffer shellError = new StringBuffer();
         if (shellReadable(path)) {
             ParcelFileDescriptor fd = StorageShell.pipe("cat \"$1\"", shellError, path);
             markLayer(LAYER_SHELL);
@@ -518,7 +531,7 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
     }
 
     private ParcelFileDescriptor contentPipe(String uri) throws IOException {
-        StringBuilder error = new StringBuilder();
+        StringBuffer error = new StringBuffer();
         ParcelFileDescriptor fd = StorageShell.pipe("content read --uri \"$1\"", error, uri);
         return fd;
     }
@@ -563,7 +576,7 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
             throw new IOException("not a directory: " + path);
         }
         markLayer(LAYER_SHELL);
-        StringBuilder error = new StringBuilder();
+        StringBuffer error = new StringBuffer();
         ParcelFileDescriptor shellPipe = StorageShell.pipe(
                 "tar -C \"$1\" -czf - \"$2\"", error, parent.getAbsolutePath(), dir.getName());
         // shell 管道已经是独立的 PFD，把上面自己建的 pipe 关掉，避免 fd 泄漏
@@ -594,6 +607,15 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
     }
 
     private static void copyRecursive(File source, File dest) throws IOException {
+        // 符号链接不跟随（与 TarWriter 的备份策略一致）：
+        // - 跟随源里的链接可能把白名单之外的文件复制进可读目录，或沿链接环无限递归；
+        // - 目标若是符号链接，写入会穿透到链接指向的文件（目录同理，直接拒绝覆盖）。
+        if (isSymlink(source)) {
+            return;
+        }
+        if (isSymlink(dest)) {
+            throw new IOException("refusing to copy through symlink: " + dest.getAbsolutePath());
+        }
         if (source.isDirectory()) {
             if (!dest.exists() && !dest.mkdirs() && !dest.isDirectory()) {
                 throw new IOException("cannot create " + dest.getAbsolutePath());
@@ -639,6 +661,11 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
     }
 
     private static boolean deleteRecursive(File target) {
+        // 符号链接只删链接本身：File.isDirectory() 会跟随链接，递归下去等于删掉链接指向的
+        // 目录内容（root 模式下就是任意目录删除）。
+        if (isSymlink(target)) {
+            return target.delete();
+        }
         if (target.isDirectory()) {
             File[] children = target.listFiles();
             if (children != null) {
@@ -648,6 +675,16 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
             }
         }
         return target.delete();
+    }
+
+    /** 不跟随符号链接判断；lstat 失败时返回 false（退回原有判定）。 */
+    private static boolean isSymlink(File file) {
+        try {
+            StructStat st = Os.lstat(file.getAbsolutePath());
+            return (st.st_mode & OsConstants.S_IFMT) == OsConstants.S_IFLNK;
+        } catch (ErrnoException | RuntimeException e) {
+            return false;
+        }
     }
 
     private void mkdirInternal(File dir) throws IOException {

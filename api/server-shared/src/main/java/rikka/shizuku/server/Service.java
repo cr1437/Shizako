@@ -215,11 +215,13 @@ public abstract class Service<
             LOGGER.w(tr, "appendFrom");
             return;
         }
+        long id = Binder.clearCallingIdentity();
         try {
-            long id = Binder.clearCallingIdentity();
             targetBinder.transact(targetCode, newData, reply, targetFlags);
-            Binder.restoreCallingIdentity(id);
         } finally {
+            // 身份必须无条件恢复：transact 抛异常时若跳过 restore，会让该 Binder 线程
+            // 后续工作继续带着 server 的 uid 执行。
+            Binder.restoreCallingIdentity(id);
             newData.recycle();
         }
     }

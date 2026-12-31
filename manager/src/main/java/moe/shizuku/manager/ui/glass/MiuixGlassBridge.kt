@@ -6,6 +6,7 @@ import android.graphics.RectF
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import moe.shizuku.manager.app.BackgroundHelper
+import moe.shizuku.manager.ui.style.UiStyle
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -108,6 +110,28 @@ object MiuixGlassBridge {
     @Composable
     fun Modifier.asPageBackdropSource(backdrop: LayerBackdrop?): Modifier {
         return if (backdrop != null) this.layerBackdrop(backdrop) else this
+    }
+
+    /**
+     * 页面级玻璃采样宿主：创建采样层、向内容提供 [LocalBackdrop]，并在内容背后绘制
+     * 与窗口对齐的不透明底色 / 壁纸（采样源本身不含玻璃控件，避免自采样）。
+     *
+     * [HintPage] 已内置本宿主；**不在 HintPage 内的 Compose 页面或对话框**如果要用
+     * Miuix 玻璃控件（`glassPanel` / AppSwitch / GlassTabRow），需自行用本组件包一层，
+     * 否则 `LocalBackdrop` 为 null，控件只能退化为纯色 fallback。
+     */
+    @Composable
+    fun PageBackdropHost(
+        modifier: Modifier = Modifier,
+        content: @Composable () -> Unit,
+    ) {
+        val backdrop = if (UiStyle.isMiuix) rememberPageBackdrop() else null
+        CompositionLocalProvider(LocalBackdrop provides backdrop) {
+            Box(modifier = modifier.fillMaxSize()) {
+                WindowPageBackdropSource(backdrop)
+                content()
+            }
+        }
     }
 
     /**

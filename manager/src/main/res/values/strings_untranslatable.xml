@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="translation_url" translatable="false">https://rikka.app/contribute_translation/</string>
+
+    <string name="dark_theme" translatable="false">Dark theme</string>
+    <string name="dark_theme_off" translatable="false">Always off</string>
+    <string name="dark_theme_on" translatable="false">Always on</string>
+    <string name="dark_theme_auto_battery" translatable="false">On when battery saver is on</string>
+    <string name="dark_theme_auto_time" translatable="false">On at night</string>
+    <string name="follow_system" translatable="false">Follow system</string>
 </resources>

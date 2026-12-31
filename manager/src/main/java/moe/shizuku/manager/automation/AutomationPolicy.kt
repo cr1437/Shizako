@@ -8,8 +8,9 @@ package moe.shizuku.manager.automation
  * 设计要点（为什么这么写）：
  * 1. **只做一次 shell 解析**：最终执行的是 `sh -c "<command>"`，没有第二次拼接。
  *    所以注入面 = 命令里的 shell 元字符。默认全禁，用户在白名单页逐个放行。
- * 2. **白名单只认第一个 token**：`pm install x.apk` → `pm`。按规格「等于或以白名单项
- *    开头」，`pm` 命中后整条命令都放行 —— 所以白名单项等于「允许这个二进制」。
+ * 2. **白名单只认第一个 token**：`pm install x.apk` → `pm`。第一个 token 命中白名单后整条
+ *    命令都放行 —— 所以白名单项等于「允许这个二进制」。匹配是**完全相等**，不做无边界
+ *    前缀匹配（否则白名单里的 `am` 会顺带放行 `amx` 这类前缀相同的其它可执行文件）。
  * 3. **先查元字符、再查白名单**：元字符是「绕过前缀检查」的唯一手段（`pm ; reboot`），
  *    必须先拦住；拒绝原因里带上第一个命中的元字符，日志里能看出是哪种绕过尝试。
  */
@@ -94,14 +95,14 @@ object AutomationPolicy {
             return Decision.deny("absolute_path:" + token0.take(40))
         }
 
-        // 「等于或以白名单项开头」（规格 F3）。
-        // 用 startsWith 而不是只认相等，是为了让 `amx` 这类扩展名二进制也被拦进白名单
-        // 语义里 —— 反过来并不构成提权：bin 目录里没有更长的同名程序时，shell 只会
-        // 返回 127（command not found），不会落到别的二进制上。
+        // 第一个 token 必须与白名单项完全相等。
+        // 以前用 token0.startsWith(it) 做无边界前缀匹配，白名单里的 `am` 会顺带放行任意
+        // 以 `am` 开头的可执行文件名（如 `amx`），给 PATH 里出现同名扩展二进制留了口子；
+        // 确实需要的新命令请单独加一个白名单项。
         val matched = enabledPrefixes
             .asSequence()
             .filter { it.isNotBlank() }
-            .firstOrNull { token0 == it || token0.startsWith(it) }
+            .firstOrNull { token0 == it }
             ?: return Decision.deny("not_whitelisted:" + token0.take(40))
 
         return Decision.allow(matched)

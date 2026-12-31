@@ -15,8 +15,6 @@ import android.os.ParcelFileDescriptor
 import moe.shizuku.manager.BuildConfig
 import moe.shizuku.manager.utils.Logger.LOGGER
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.TimeUnit
@@ -99,7 +97,9 @@ class DhizukuProvider : ContentProvider() {
                 data.enforceInterface(DhizukuConstants.REMOTE_BINDER_DESCRIPTOR)
                 if (!isDeviceOwnerActive() || !isCallerAuthorized()) {
                     LOGGER.w("Dhizuku: remoteTransact rejected for uid=${Binder.getCallingUid()}")
-                    return false
+                    // 抛给 Binder 框架而不是 return false：框架会把 SecurityException 写进
+                    // reply，客户端拿到明确的安全异常（空回复/未知事务码会让调用方行为不定）。
+                    throw SecurityException("Dhizuku: remoteTransact rejected")
                 }
                 val target = data.readStrongBinder() ?: return false
                 val targetCode = data.readInt()
@@ -140,7 +140,9 @@ class DhizukuProvider : ContentProvider() {
                 // boolean isPermissionGranted()
                 Binder.FIRST_CALL_TRANSACTION + 2 -> {
                     reply?.writeNoException()
-                    reply?.writeInt(if (isCallerAuthorized()) 1 else 0)
+                    // 必须和特权事务用同一套门禁：模式关闭 / 不再是 DO 时，旧 binder 也不能
+                    // 再报「已授权」，否则客户端会以为授权有效而跳过重新授权流程。
+                    reply?.writeInt(if (isDeviceOwnerActive() && isCallerAuthorized()) 1 else 0)
                     return true
                 }
 
@@ -251,11 +253,22 @@ class DhizukuProvider : ContentProvider() {
         private val stderrPipe = ParcelFileDescriptor.createPipe()
 
         init {
-            // 客户端写入 stdinPipe[1] → 桥接线程读出 → 进程 stdin
-            pump(FileInputStream(stdinPipe[0].fileDescriptor), process.outputStream)
+            // 客户端写入 stdinPipe[1] → 桥接线程读出 → 进程 stdin。
+            // 用 AutoClose 流包装 PFD：直接拿 pfd.fileDescriptor 包 FileInputStream 再 close()
+            // 会提前关掉底层 fd，而 PFD 对象之后还会再关一次，可能命中已被复用的 fd 号。
+            pump(ParcelFileDescriptor.AutoCloseInputStream(stdinPipe[0]), process.outputStream)
             // 进程 stdout → 桥接线程 → stdoutPipe[1]，客户端从 stdoutPipe[0] 读
-            pump(process.inputStream, FileOutputStream(stdoutPipe[1].fileDescriptor))
-            pump(process.errorStream, FileOutputStream(stderrPipe[1].fileDescriptor))
+            pump(process.inputStream, ParcelFileDescriptor.AutoCloseOutputStream(stdoutPipe[1]))
+            pump(process.errorStream, ParcelFileDescriptor.AutoCloseOutputStream(stderrPipe[1]))
+            // 客户端 binder 断开（进程被杀/退出）时结束子进程并释放管道端，避免残留
+            runCatching {
+                linkToDeath(IBinder.DeathRecipient {
+                    process.killCompat()
+                    runCatching { stdinPipe[1].close() }
+                    runCatching { stdoutPipe[0].close() }
+                    runCatching { stderrPipe[0].close() }
+                }, 0)
+            }
         }
 
         private fun pump(input: InputStream, output: OutputStream) {

@@ -417,7 +417,7 @@
     <string name="activation_dhizuku_warning">Προσοχή: πριν την ενεργοποίηση πρέπει να αφαιρεθούν όλοι οι λογαριασμοί της συσκευής, αλλιώς η εντολή αποτυγχάνει· μετά την ενεργοποίηση κάποιες λειτουργίες (π.χ. Εύρεση συσκευής) μπορεί να επηρεαστούν.</string>
     <string name="comput_ai_title">Εξήγηση με AI</string>
     <string name="setup_start_method_wadb_summary">Σε Android 11 ή νεότερο, χωρίς υπολογιστή</string>
-    <string name="about_footer">Shizako — φτιαγμένο με ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="about_license_text">Apache License 2.0</string>
     <string name="catalog_empty">Δεν βρέθηκε τίποτα — δοκίμασε άλλη λέξη-κλειδί</string>
     <string name="setup_start_method_wadb">Ασύρματος εντοπισμός σφαλμάτων</string>

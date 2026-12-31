@@ -29,14 +29,18 @@ import kotlin.math.min
  */
 object AdaptiveTextHelper {
 
-    /** 感知亮度阈值：> 阈值 → 背景偏亮 → 用黑字 */
-    const val DEFAULT_LUMINANCE_THRESHOLD = 0.5f
+    /**
+     * 感知亮度阈值：> 阈值 → 背景偏亮 → 用黑字。
+     * 0.46 对应 WCAG 中「黑字 / 白字对比度大致相当」的分界点；取 0.5 会让 0.46–0.5 这段
+     * 中亮背景也配白字，对比度掉到 4.5:1 以下。
+     */
+    const val DEFAULT_LUMINANCE_THRESHOLD = 0.46f
 
     /** 采样尺寸：16×16 足够代表一块区域的明暗，又便宜到可以每次 bind 都算 */
     private const val SAMPLE_SIZE = 16
 
-    /** 副标题在自适应文字上的透明度（比标题弱一档，但仍然可读） */
-    private const val BODY_ALPHA = 0.78f
+    /** 副标题在自适应文字上的透明度（比标题弱一档，但保证仍足够清楚） */
+    private const val BODY_ALPHA = 0.86f
 
     /**
      * 一组自适应文字色。

@@ -227,7 +227,12 @@ private fun TrustScreen(
     var pendingRemove by remember { mutableStateOf<TrustedInstaller?>(null) }
     var manualInput by remember { mutableStateOf("") }
 
-    HintPage(listState = listState, onCollapsedChange = onCollapsedChange) {
+    HintPage(
+        listState = listState,
+        onCollapsedChange = onCollapsedChange,
+        // 独立 Activity 没有底栏；NavUiState 是进程级残留态，不能按它有底栏来留白
+        reserveNavSpace = false,
+    ) {
         item {
             HintNote(
                 palette = palette,

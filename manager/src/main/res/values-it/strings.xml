@@ -175,7 +175,7 @@ Potrebbe essere necessario riavviare Shizako per rendere effettiva l'operazione.
     <string name="about_based_on">Basato su</string>
     <string name="about_based_on_text">il progetto open source %s</string>
     <string name="about_license">Licenza</string>
-    <string name="about_footer">Shizako — fatto con ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Stato del servizio</string>
     <string name="tile_service_label">Servizio Shizako</string>
     <string name="tile_service_subtitle_running">In esecuzione</string>

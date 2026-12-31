@@ -136,7 +136,7 @@ Eksportēšanas funkcija izmanto SAF (Storage Access Framework). Ir ziņots, ka 
     <string name="about_based_on">Pamatojas uz</string>
     <string name="about_based_on_text">atvērtā pirmkoda projektu %s</string>
     <string name="about_license">Licence</string>
-    <string name="about_footer">Shizako — Radīts ar ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Apturēt Shizako</string>
     <string name="dialog_stop_message">Shizako pakalpojums tiks apturēts.</string>
     <string name="notification_channel_service_status">Pakalpojuma startēšanas statuss</string>

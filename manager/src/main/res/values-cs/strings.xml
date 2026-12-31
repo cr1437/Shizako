@@ -176,7 +176,7 @@ Funkce exportu používá SAF (Storage Access Framework - \"Rámcový přístup 
     <string name="about_based_on">Založeno na</string>
     <string name="about_based_on_text">open source projektu %s</string>
     <string name="about_license">Licence</string>
-    <string name="about_footer">Shizako — vytvořeno s ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Stav služby</string>
     <string name="tile_service_label">Služba Shizako</string>
     <string name="tile_service_subtitle_running">Běží</string>

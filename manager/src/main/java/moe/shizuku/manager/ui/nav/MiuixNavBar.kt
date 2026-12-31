@@ -39,20 +39,37 @@ fun MiuixNavBar(
     modifier: Modifier = Modifier,
     bottomInset: Dp = 0.dp,
     showLabel: Boolean = true,
+    /** 选中 / 未选中项颜色；默认取 MiuixTheme，调用方可按实际背景明暗传入可读色。 */
+    selectedColor: androidx.compose.ui.graphics.Color? = null,
+    unselectedColor: androidx.compose.ui.graphics.Color? = null,
 ) {
-    val navItems = remember(items, selectedIndex, showLabel) {
-        items.mapIndexed { index, item ->
-            val selected = index == selectedIndex
+    // 官方组件以 GlassNavigationItem 列表为输入：选中态只影响「选中 / 未选中」两个图标变体。
+    // 这里按内容缓存两组 item 并在切换选中时复用对象，避免每次重组 / 选中都把整组
+    // GlassNavigationItem 重新创建（官方指示器过渡会因此重置闪动）。
+    val itemKeys = items.map { listOf(it.id, it.label, it.icon, it.selectedIcon, it.badgeCount) }
+    val normalItems = remember(itemKeys, showLabel) {
+        items.map { item ->
             GlassNavigationItem(
-                icon = if (selected) (item.selectedIcon ?: item.icon) else item.icon,
+                icon = item.icon,
                 label = if (showLabel) item.label else null,
                 contentDescription = item.label,
-                badge = if (item.badgeCount > 0) {
-                    { Badge { Text(text = item.badgeCount.toString(), maxLines = 1) } }
-                } else {
-                    null
-                },
+                badge = badgeOf(item),
             )
+        }
+    }
+    val selectedItems = remember(itemKeys, showLabel) {
+        items.map { item ->
+            GlassNavigationItem(
+                icon = item.selectedIcon ?: item.icon,
+                label = if (showLabel) item.label else null,
+                contentDescription = item.label,
+                badge = badgeOf(item),
+            )
+        }
+    }
+    val navItems = remember(normalItems, selectedItems, selectedIndex) {
+        List(normalItems.size) { index ->
+            if (index == selectedIndex) selectedItems[index] else normalItems[index]
         }
     }
 
@@ -75,9 +92,16 @@ fun MiuixNavBar(
                 defaultWindowInsetsPadding = false,
                 stroke = OfficialGlassNavigationBarDefaults.stroke(),
                 material = OfficialGlassNavigationBarDefaults.material(),
-                selectedColor = MiuixTheme.colorScheme.primary,
-                unselectedColor = MiuixTheme.colorScheme.onSurface,
+                selectedColor = selectedColor ?: MiuixTheme.colorScheme.primary,
+                unselectedColor = unselectedColor ?: MiuixTheme.colorScheme.onSurface,
             )
         }
     }
 }
+
+private fun badgeOf(item: LiquidGlassNavItem): (@Composable () -> Unit)? =
+    if (item.badgeCount > 0) {
+        { Badge { Text(text = item.badgeCount.toString(), maxLines = 1) } }
+    } else {
+        null
+    }

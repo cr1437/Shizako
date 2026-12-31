@@ -139,7 +139,7 @@ De exportfunctie gebruikt SAF (Storage Access Framework). Er is gemeld dat MIUI 
     <string name="about_based_on">Gebaseerd op</string>
     <string name="about_based_on_text">het opensourceproject %s</string>
     <string name="about_license">Licentie</string>
-    <string name="about_footer">Shizako — gemaakt met ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Shizako stoppen</string>
     <string name="dialog_stop_message">De Shizako-service wordt gestopt.</string>
     <string name="notification_channel_service_status">Startstatus van de service</string>

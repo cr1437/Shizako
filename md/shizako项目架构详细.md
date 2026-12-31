@@ -362,11 +362,27 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
   入口为「调教设置 → 界面外观 → 界面风格」（`SettingsScreen` 的 `AppearancePage`）
   与首次引导 `SetupScreen` 的外观步骤。旧偏好值 `m3e` 归入 `md3`；`miuix` 现在是
   正式风格值，不再像旧版那样被映射到 `md3`。
+- **MD3 使用官方 Material 3 Expressive 组件栈**（Compose Material3 1.5.0 stable +
+  Material Views 1.14.0）：
+  - `ShizakoTheme` 在 `md3` 下改用官方 `MaterialExpressiveTheme`（Expressive shapes、
+    `MotionScheme.expressive()` 与官方排印），颜色仍由 XML 主题解析注入，保留主题色与动态取色；
+  - 底栏 `ui/nav/Md3NavBar.kt` 使用官方 `ShortNavigationBar` + `ShortNavigationBarItem`
+    （M3 Expressive 短导航栏，默认高 64dp，`ksu_nav_height_md3=64dp`），只传入主题色与徽标；
+  - `HintCard`、`HintPrimaryButton`、`HintSecondaryButton` 的 MD3 分支直接使用官方
+    `Card`（`CardDefaults.shape/colors`）、`Button`、`OutlinedButton` 的默认 token，
+    不再手写圆角 / 颜色 / 禁用态；
+  - 单选分段控件改用官方 M3 Expressive `ButtonGroup` + `ToggleButton`（`ui/md3/Md3Components.kt`
+    封装单选语义），替代旧 `SegmentedButton`；状态标签改用官方 `Surface` + `MaterialTheme.shapes.small`；
+    批量安装进度使用官方 `LinearWavyProgressIndicator`。其余弹窗、输入框、`FilterChip`、
+    `Switch`、`Checkbox` 等继续使用官方 Material3 组件，不接受自绘仿制样式。
 - Miuix 官方玻璃组件与玻璃配色（`miuix-glass`）：`ui_style=miuix` 的底栏、卡片、按钮、
   开关与分段选择器全部使用官方 `miuix-glass` 控件或材质修饰符渲染（桥接收口在
   `ui/glass/MiuixGlassBridge.kt`），不再复用 Liquid Glass 的 Haze 胶囊/按钮或 M3 开关。
-  `ThemeHelper.isUsingGlass()` / `UiStyle.isGlass` 对 Miuix 仍为 true（仅保留页面透明与
-  View 主题管线），`ThemeHelper.isUsingMiuix()` / `UiStyle.isMiuix` 只对 `miuix` 为 true：
+  风格语义显式拆开：`ThemeHelper.isGlassPipeline()` / `UiStyle.isGlassPipeline` 表示走
+  玻璃材质管线（Liquid Glass 与 Miuix 均为 true，用于页面透明与 View 主题管线）；
+  `ThemeHelper.isLiquidGlass()` / `UiStyle.isLiquidGlass` 只对纯 `glass` 为 true
+  （悬浮胶囊底栏 + BlurView 磨砂底 + Haze）；`ThemeHelper.isUsingMiuix()` / `UiStyle.isMiuix`
+  只对 `miuix` 为 true。新代码按语义选用，不要再用「是否为玻璃」含糊判断：
   - **底栏**：`ui/nav/MiuixNavBar.kt` 调用官方 `GlassNavigationBar`（悬浮玻璃胶囊，
     默认胶囊高 54dp，宿主 `ksu_nav_height_miuix` 76dp、左右外边距 `ksu_nav_miuix_margin`
     20dp、底部抬起 `ksu_nav_miuix_bottom_margin` 12dp + 手势条 inset，不挂 BlurView）。
@@ -377,8 +393,15 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     作用在预乘模糊层上，若直接采样透明页背景与 8% alpha 玻璃卡会得到低 alpha + 预乘黑 RGB
     而发灰/发黑），保证采样像素 alpha=1 且与屏幕颜色一致；`nav_compose` 不在
     `blurTarget` 子树内，不会自采样。Liquid Glass 用 `LiquidGlassNavBar`，MD3 用
-    `Md3NavBar`，`MainActivity.isGlassStyle` 只对纯 `glass` 为 true，`navBottomSpace()`
-    对 Miuix 按悬浮胶囊高度与底边距留白。底栏文字标签由偏好键 `nav_show_label`
+    `Md3NavBar`，`MainActivity.isGlassStyle` 使用 `UiStyle.isLiquidGlass`（只对纯 `glass`
+    为 true）。底栏宿主尺寸、手势条避让与 `HintPage` 的底部留白统一由纯函数
+    `ui/nav/NavMetrics.kt` 计算（`NavBarLayout.kt` 负责读资源 / 风格映射），
+    `MainActivity.applyNavBarStyle()`、`setupNavInsets()`、`HintScaffold.navBottomSpace()`
+    不再各自手算，并有 `NavMetricsTest` 锁定三种风格的尺寸关系。`MainActivity` 的
+    `LaunchedEffect(glass, miuix, liveBlur)` 与 `adaptiveNav` 记忆键同时包含 `miuix`，
+    确保三种风格任意运行时切换都会重新对齐宿主；`ensureAcrylicNav()` 仅在 Liquid Glass 下
+    接线 BlurView，MD3 / Miuix 不挂监听。`MiuixNavBar` 按内容缓存未选中 / 选中两组
+    `GlassNavigationItem`，切换选中时复用对象而不是整组重建。底栏文字标签由偏好键 `nav_show_label`
     （`NavTabs.showLabel()`，默认 true，`NavTabs` 版本号可观察、即时重组不重建 Activity）
     控制：`false` 时 `GlassNavigationItem.label=null` 走官方纯图标分支（最小高度 54dp 不变），
     `contentDescription` 始终传原标签保留无障碍朗读。
@@ -391,19 +414,27 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     `AppActivity` 在 `ThemeOverlay.Glass` 之后叠 `ThemeOverlay.Miuix.Buttons` 提供
     14dp 圆角样式，不与 24dp 玻璃胶囊混用。
   - **开关与分段选择器**：`ui/style/AppSwitch.kt` 在 Miuix 下用官方 `glassPanel` 画玻璃
-    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用中性薄玻璃，外层
+    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用中性薄玻璃；禁用时
+    整控件透明度降到 0.42 且轨道与圆点转中性灰，与 MD3 的 disabled 语义一致；外层
     `toggleable(Role.Switch)` 保持无障碍语义；MD3/Liquid Glass 保持 M3 `Switch`。
     `SettingSegmentedRow` 在 Miuix 下用官方 `GlassTabRow`（胶囊玻璃标签 +
-    `primaryColors` 主题色选中），Liquid Glass 保留 `GlassOptionSlider`，MD3 用 M3
-    `SegmentedButton`。
+    `primaryColors` 主题色选中），Liquid Glass 保留 `GlassOptionSlider`，
+    MD3 用官方 Expressive `ButtonGroup` + `ToggleButton`（`Md3SingleChoiceButtonGroup`）。
+    偏好值不在候选列表时（如损坏或旧版本的深浅色值）不再错误高亮第一项：
+    `ShizukuSettings.getNightMode()` 把未知值归一为默认模式；`GlassOptionSlider` 支持
+    `selectedIndex < 0` 的无选中态（不画滑块、不高亮文字）；Miuix 的 `GlassTabRow` 只在
+    确认命中候选值时才使用（官方组件内部会把非法下标 coerce 成 0）。
   - **玻璃明暗与配色**：`GlassMaterials` 与 `GlassEdgeStrokes` 的 `isDark` 按官方约定由
     `MiuixTheme.colorScheme.background.luminance() < 0.5f` 判定；`ShizakoTheme` 的
     `MiuixTheme` 颜色从 XML 主题映射，因此玻璃材质明暗跟随浅深色/纯黑夜间，主色玻璃层
     跟随用户主题色或系统动态取色。「实时磨砂」（BlurView）开关只在纯 Liquid Glass 显示。
     「底栏显示文字」开关只在 Miuix 显示（`AppearancePage`，简单/进阶模式均可见）。
   - **背景采样 `backdrop` 规范**：页面内玻璃控件共享 `MiuixGlassBridge.LocalBackdrop`
-    （由 `HintPage` 经 `rememberPageBackdrop()` 创建 `LayerBackdrop`，源码 Box 由
-    `MiuixGlassBridge.WindowPageBackdropSource` 提供）。采样 Box 按 `.layerBackdrop` 在前、
+    （由 `MiuixGlassBridge.PageBackdropHost` 统一创建 `LayerBackdrop`、提供
+    `LocalBackdrop` 并由 `WindowPageBackdropSource` 提供源码 Box；`HintPage` 已内置该宿主）。
+    不在 `HintPage` 内的页面 / 对话框若使用 Miuix 玻璃控件，必须自行用
+    `PageBackdropHost` 包一层，否则 `LocalBackdrop` 为 null 只能走纯色 fallback
+    （`GlassTabRow` 此时会把轨道底色换成不透明卡片色以保证可见）。采样 Box 按 `.layerBackdrop` 在前、
     `drawBehind` 在后的官方顺序绘制**不透明底色 + 与窗口逐像素对齐的真实处理后壁纸位图**
     （`BackgroundHelper.loadWindowBitmap` / `cachedWindowBitmap`，经 `GlassBackdropGeometry`
     按窗口 centerCrop 与 Box 在窗口中的位置偏移计算目标矩形，后台 IO 监听 `imageVersion`
@@ -411,6 +442,29 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     缓冲 alpha 恒为 1 且包含真实壁纸颜色，玻璃卡片/按钮/开关模糊后透出背景图。采样 Box 不含
     任何玻璃控件，不会自采样；低版本（无 RuntimeShader）`backdrop` 为 null，`glassPanel`
     走半透明 `fallback` 直接透出窗口背景。
+- 文字可读性（对比度）统一约束：
+  - `ui/theme/Contrast.kt`（纯 JVM 可测）提供 WCAG 相对亮度、对比度、半透明前景/背景合成
+    （`compositeOver` / `flatten`）与 `ensureReadable`（不足 4.5:1 时保持色相向白/黑调整，
+    再退回黑白）。`resolveHintPalette` 里所有文字/强调色都以**实际卡片有效底色**
+    `cardSurface = flatten(glassFillTop, colorSurface)` 为基准做 ≥5:1 兜底，`onAccent`
+    对 `accent` 同样兜底，因此按钮、标签、状态徽章、底部栏在动态取色/主题色/自定义背景
+    变化时都不会出现撞色；`HintPalette.card` 在玻璃风格下也等于 `cardSurface`，
+    Compose `AlertDialog` 等用 `palette.card` 做底时与 `onCard`/`variant` 天然成对。
+  - **自定义背景明暗翻转**（`app/GlassTextAdaptation.kt`，纯逻辑可测）：只有玻璃管线 +
+    自定义背景且「背景明暗与主题深浅相反」时才叠 Overlay——
+    浅色主题 + 深色背景 → `ThemeOverlay.Glass.OnDarkBackground`（亮字、淡白卡片、深色
+    surface 容器、`colorPrimary/colorError` 翻到 `*Container` 那对亮色 accent）；
+    深色主题 + 浅色背景 → `ThemeOverlay.Glass.OnLightBackground`（暗字、淡黑卡片、浅色
+    surface 容器、accent 同样翻转）。Overlay 同时覆盖 View 的 `colorOnSurface*` /
+    `colorSurface*` / `colorPrimary` / `colorError` 与 Compose `ShizakoTheme` 解析出的
+    `ColorScheme` / `MiuixTheme`，因此标题、卡片、按钮、输入框、弹窗一起保持一致；
+    `GlassWindow` 在翻转模式下改用与主题一致的不透明圆角表面，避免固定的浅/深玻璃底
+    与翻转后的文字撞色；MD3 风格不使用自定义壁纸（`AppActivity.applyCustomBackground`
+    直接回落 `android:windowBackground`），防止独立页面透明区域透出图片。
+  - 状态栏 / 导航栏图标明暗、顶栏标题 `color/appbar_title`、Miuix 底栏选中/未选中色、
+    Miuix `GlassTabRow` 选中/未选中文字色都按当前实际生效的底色选取或由调色板提供，
+    不再写死纯白/纯黑；`AdaptiveTextHelper` 阈值取 0.46（黑/白对比度分界），
+    副标题 alpha 0.86。非 HintPage 页面的玻璃控件仍按 `PageBackdropHost` 规范接入。
 - Miuix 的 View/XML 主题（`AppActivity.onApplyUserThemeResource`）：在动态取色 /
   基础主题 / 用户色板之后、`ThemeOverlay.Glass` 之前应用 Miuix Overlay——非纯黑
   夜间应用 `ThemeOverlay.Miuix`（`colors.xml` 与 `values-night/colors.xml` 的
@@ -421,8 +475,9 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
   surface 容器压成纯黑）。不能写成 `Miuix_Black` / `Miuix` 二选一，否则会丢掉 16dp
   `shapeAppearance*` 与 `miuix_*` 描边 / 文字色。随后叠加的 `ThemeOverlay.Glass`
   把卡片与对话框指向玻璃样式（本身不覆盖 `shapeAppearance*`），因此纯黑夜间下背景
-  为纯黑而卡片仍保留玻璃材质；自定义背景偏暗时叠 `ThemeOverlay.Glass.OnDarkBackground`；
-  最后在 `ThemeOverlay.Glass` 之后叠加 `ThemeOverlay.Miuix.Buttons` 覆盖 View 按钮为
+  为纯黑而卡片仍保留玻璃材质；自定义背景明暗与主题相反时、在 `ThemeOverlay.Glass` 之后叠
+  对应方向的 `ThemeOverlay.Glass.OnDarkBackground` / `OnLightBackground`；
+  最后再叠 `ThemeOverlay.Miuix.Buttons` 覆盖 View 按钮为
   14dp 圆角矩形样式。
   圆角落点：View 卡片（`Widget.Ksu.Card` 未写死 `cardCornerRadius`）与 Compose
   `HintScaffold` 卡片（`palette.cardCorner`）均读取
@@ -503,6 +558,13 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 - `remoteProcess`、`setDelegatedScopes`、`remoteTransact` 共用调用方授权检查。
 - 委派 scope 需要 API 26 守卫；软件模式关闭或不是 DO 时应返回不可用。
 
+当 Shizako 自己持有 Device Owner（Android 9+）时，Dhizuku 页面提供「转移设备所有者」：
+候选目标只从已安装、exported 且受 `BIND_DEVICE_ADMIN` 保护、其 device_admin XML 声明了
+`<support-transfer-ownership />` 的 Device Admin 应用里选取（排除本应用）；确认后调用系统
+`DevicePolicyManager.transferOwnership(admin, target, bundle)`，并轮询
+`isDeviceOwnerApp(target)` 确认结果。成功后关闭 Dhizuku 软开关并清空本地授权白名单；
+失败按原因提示，状态不变。目标枚举与转移都在后台线程执行。
+
 如果设备已有其它兼容 Dhizuku 的 Device Owner，激活入口可通过 Dhizuku 协议接管：
 
 - 只接受当前真实 DO、且 `<owner>.dhizuku_server.provider` 实际解析到同一包的服务；
@@ -517,7 +579,12 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 - 转移成功后等待系统真实状态变为 Shizako Device Owner，且重启后由系统继续持有；
   `DhizukuOwnershipTransfer` 负责协议与状态确认，`DhizukuTransferPolicy` 负责纯协议映射。
 
-授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。
+授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。`granted_uids` 的所有读改写
+必须经同一把锁（授权弹窗、批量授权、列表清理会并发修改）。已卸载应用残留授权的清理
+只在 `PackageManager` 明确返回无包时批量执行，不得在列表读取里隐式 revoke。
+`isPermissionGranted` 必须与特权事务共用 `isDeviceOwnerActive()` 门禁；所有权转移的权限
+回调只接受旧 owner 应用 uid；`DhizukuProvider` 的远程进程 IO 用 AutoClose 流，并在客户端
+binder 死亡时结束子进程。
 用户解锁前，`DhizukuProvider` 的全部 Device Owner 能力必须 fail closed；
 CE prefs 延迟到解锁后初始化，解锁后的同一进程可直接恢复读取，无需重启。
 `DhizukuPermissionActivity` 用真实启动方 UID 校验 extras 中的 uid。Android 16 起系统默认
@@ -539,6 +606,13 @@ CE prefs 延迟到解锁后初始化，解锁后的同一进程可直接恢复�
 - 模板导入是版本化 JSON，冲突支持重命名、跳过、覆盖。
 
 批次记录含处理前快照。没有快照的旧记录不能猜测“原本没有权限”，否则可能误撤销。
+缺少快照（或旧快照没有 scopes 字段）的撤销项按 `SKIPPED` 处理，不写白名单也不写 scopes。
+
+Dhizuku scopes 写回保留“目录内已知”或“系统当前已有”的 scope；只有既不在目录、系统
+当前也没有的字符串才丢弃，避免批量/模板写回顺手清掉系统新增或目录未收录的委派。
+
+模板套用需按应用补 Dhizuku 白名单：已有全部 scopes 但没有本地白名单的应用也要纳入
+执行（只看 `addScopes` 会漏掉）；Shizuku 段失败不阻断 Dhizuku 段，只有用户取消才整体停。
 
 关键类：`BatchExecutor`、`BatchFlow`、`BatchStore`、`TemplateStore`、
 `DhizukuScopes`。
@@ -698,7 +772,12 @@ direct
   -> content://
 ```
 
-写操作只走可靠直连层。`run-as` 不得绕过硬性 debuggable 检查。
+写操作只走可靠直连层。`run-as` 不得绕过硬性 debuggable 检查。`content://` 只支持读，
+写模式直接拒绝（不再返回只读流）。
+
+复制（copy）拒绝目标等于源路径或位于源目录内（防止复制进自身子目录无限递归、以及
+文件复制到自身被截断）；复制和删除都不跟随符号链接：复制跳过源里的链接并拒绝覆盖
+链接目标，删除只删链接本身（`lstat` 判定），避免链接指向的白名单外内容被读写。
 
 tar：
 
@@ -706,6 +785,8 @@ tar：
 - 仅普通文件和目录。
 - 拒绝绝对路径、`..`、反斜杠、控制字符、符号链接和设备文件。
 - 校验 checksum。
+- 长路径：ustar 的 prefix(155)+name(100) 拆不下时，写入端写 GNU longname（'L'）扩展
+  条目；恢复端同时支持 GNU 'L' 与 pax（'x'）的 `path=` 记录，'K'/'g' 跳过。
 - 条目数上限 20 万。
 - 单文件超过 8 GiB 直接失败。
 - 恢复 mtime；权限 best-effort。
@@ -810,18 +891,20 @@ API 日志轮转大小
 
 ## 17. 已知高风险项
 
-以下属于软件架构风险，不是开发环境经验。改相关模块前必须重新查证代码和测试：
+以下属于软件架构风险，不是开发环境经验。改相关模块前必须重新查证代码和测试。
+状态只允许「已修复-已验证 / 已修复-待验证 / 待验证 / 待真机确认」；修复或完成设备
+验证后必须同步更新本表，并写明对应的自动化测试或验证手段。
 
-1. `DhizukuProvider.isCallerAuthorized()` 已通过 `DhizukuAuthorizationPolicy` 只认
-   `dhizukuGranted`，不要退回混入普通 Shizuku 授权（保留现有测试）。
-2. `DhizukuScopes.writeInternal()` 可能过滤系统上未知委派 scope，批量写回有数据丢失风险。
-3. 模板套用可能漏掉“已有全部 scopes，但没有 Dhizuku 白名单”的应用。
-4. 批量快照缺失时若按“原本无权限”处理，会误撤销非本批新增授权。
-5. API 34+ 自动化的发送方校验和真机 Tasker 调用缺少完整验证。
-6. Android 13+ 存储代理降级和真实 content URI 缺少完整设备验证。
-7. release/R8 包没有完成与 debug 等价的设备回归。
-8. Android 16 默认隐藏未共享身份的 `launchedFromUid`；依赖它的调用方鉴权需兼容处理
-   （`DhizukuPermissionActivity` 已有旧客户端弹窗路径，`InstallCaller` 等仍需后续核查）。
+| # | 风险 | 状态 | 验证 |
+|---|------|------|------|
+| 1 | `DhizukuProvider.isCallerAuthorized()` 已通过 `DhizukuAuthorizationPolicy` 只认 `dhizukuGranted`，不得退回混入普通 Shizuku 授权 | 已修复-已验证 | `DhizukuAuthorizationPolicyTest` |
+| 2 | `DhizukuScopes.writeInternal()` 过滤系统上未知委派 scope，批量写回会丢数据 | 已修复-已验证 | `DhizukuScopesTest`（保留“系统已有但目录未收录”的 scope） |
+| 3 | 模板套用漏掉“已有全部 scopes，但没有 Dhizuku 白名单”的应用 | 已修复-待验证 | `AppDiff.needsDhizukuWhitelist` 纳入预览与执行；待 UI 回归 |
+| 4 | 批量快照缺失时按“原本无权限”处理，误撤销非本批新增授权 | 已修复-待验证 | 缺快照项记 `SKIPPED`；待设备流程回归 |
+| 5 | API 34+ 自动化的发送方校验和真机 Tasker/MacroDroid 调用缺少完整验证 | 待验证 | 只有 JVM 策略单测，需真机回归 |
+| 6 | Android 13+ 存储代理降级和真实 content URI 缺少完整设备验证 | 待验证 | 写模式已拒绝；`run-as` / content 读链路待真机验证 |
+| 7 | release/R8 包没有完成与 debug 等价的设备回归 | 待验证 | debug 构建与单测已通过，发版前补 release 设备回归 |
+| 8 | Android 16 默认隐藏未共享身份的 `launchedFromUid`；依赖它的调用方鉴权需兼容处理 | 待真机确认 | `DhizukuPermissionActivity` 已有旧客户端弹窗路径（`DhizukuPermissionPolicyTest`）；`InstallCaller` 收到无效 UID 时当前直接拒绝，需真机确认后决定是否补降级路径 |
 
 ## 18. 构建
 
@@ -842,6 +925,10 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profi
 powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Module
 powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Full
 ```
+
+Linux / macOS / CI 使用等价脚本：`bash tools/agent/agent-gate.sh --profile <档位>`；
+`bash tools/agent/agent-context.sh` 等价于 `Test-AgentContext.ps1`。`.github/workflows/checks.yml`
+在 push / PR 时运行文档门禁与 `Module` 档位（debug 构建 + 全部 JVM 单测）。
 
 档位：
 

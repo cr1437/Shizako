@@ -115,10 +115,57 @@
         <item name="ksuSectionBackground">@color/glass_card_fill_top_dark_bg</item>
         <item name="materialCardViewFilledStyle">@style/Widget.Ksu.Card.Glass.OnDarkBackground</item>
         <item name="materialButtonOutlinedStyle">@style/Widget.Ksu.Button.Outlined.Glass.OnDarkBackground</item>
-        <item name="colorOnBackground">@color/glass_text_on_dark_bg</item>
-        <item name="colorOnSurface">@color/glass_text_on_dark_bg</item>
-        <item name="colorOnSurfaceVariant">@color/glass_text_variant_on_dark_bg</item>
-        <item name="colorOutline">@color/glass_outline_on_dark_bg</item>
+        <!-- 背景变暗后主题色调也翻到亮色 accent（浅色主题 → 用 primaryContainer 这对浅色底/深字反向组合），
+             同时保证按钮、文字按钮、图标在深背景上都有足够对比度。 -->
+        <item name="colorPrimary">?attr/colorPrimaryContainer</item>
+        <item name="colorOnPrimary">?attr/colorOnPrimaryContainer</item>
+        <item name="colorError">?attr/colorErrorContainer</item>
+        <item name="colorOnError">?attr/colorOnErrorContainer</item>
+        <item name="android:colorBackground">@color/glass_flip_dark_surface</item>
+        <item name="colorSurface">@color/glass_flip_dark_surface</item>
+        <item name="colorSurfaceDim">@color/glass_flip_dark_surface</item>
+        <item name="colorSurfaceBright">@color/glass_flip_dark_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/glass_flip_dark_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/glass_flip_dark_surface</item>
+        <item name="colorSurfaceContainerLow">@color/glass_flip_dark_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/glass_flip_dark_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_flip_dark_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_flip_dark_surface_container_highest</item>
+        <item name="colorOnBackground">@color/glass_flip_dark_on_surface</item>
+        <item name="colorOnSurface">@color/glass_flip_dark_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/glass_flip_dark_on_surface_variant</item>
+        <item name="colorOutline">@color/glass_flip_dark_outline</item>
+        <item name="colorOutlineVariant">@color/glass_flip_dark_outline_variant</item>
+    </style>
+
+    <!-- ══════════ 文字自适应（深色主题 + 浅色自定义背景）══════════
+         与上一节对称：深色主题配一张明亮照片时，主题原本的亮字/亮强调色会糊进浅色壁纸。
+         这层 Overlay 把 surface 换成浅色、文字换成暗字、accent 翻到深色（primaryContainer 那对），
+         卡片罩层改回淡黑罩，所有 View/Compose 控件重新有足够对比度。 -->
+    <style name="ThemeOverlay.Glass.OnLightBackground" parent="">
+        <item name="ksuCardStyle">@style/Widget.Ksu.Card.Glass.OnLightBackground</item>
+        <item name="ksuSectionBackground">@color/glass_card_fill_top_light_bg</item>
+        <item name="materialCardViewFilledStyle">@style/Widget.Ksu.Card.Glass.OnLightBackground</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.Ksu.Button.Outlined.Glass.OnLightBackground</item>
+        <item name="colorPrimary">?attr/colorPrimaryContainer</item>
+        <item name="colorOnPrimary">?attr/colorOnPrimaryContainer</item>
+        <item name="colorError">?attr/colorErrorContainer</item>
+        <item name="colorOnError">?attr/colorOnErrorContainer</item>
+        <item name="android:colorBackground">@color/glass_flip_light_surface</item>
+        <item name="colorSurface">@color/glass_flip_light_surface</item>
+        <item name="colorSurfaceDim">@color/glass_flip_light_surface</item>
+        <item name="colorSurfaceBright">@color/glass_flip_light_surface_container_high</item>
+        <item name="colorSurfaceVariant">@color/glass_flip_light_surface_variant</item>
+        <item name="colorSurfaceContainerLowest">@color/glass_flip_light_surface</item>
+        <item name="colorSurfaceContainerLow">@color/glass_flip_light_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/glass_flip_light_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_flip_light_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_flip_light_surface_container_highest</item>
+        <item name="colorOnBackground">@color/glass_flip_light_on_surface</item>
+        <item name="colorOnSurface">@color/glass_flip_light_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/glass_flip_light_on_surface_variant</item>
+        <item name="colorOutline">@color/glass_flip_light_outline</item>
+        <item name="colorOutlineVariant">@color/glass_flip_light_outline_variant</item>
     </style>
 
     <!-- ══════════ Miuix / HyperOS 玻璃风格（设置 → 界面风格 = Miuix）══════════

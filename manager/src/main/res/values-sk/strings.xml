@@ -136,7 +136,7 @@ Funkcia exportu používa SAF (Storage Access Framework). Podľa hlásení MIUI 
     <string name="about_based_on">Založené na</string>
     <string name="about_based_on_text">open source projekte %s</string>
     <string name="about_license">Licencia</string>
-    <string name="about_footer">Shizako — Vytvorené s ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Zastaviť Shizako</string>
     <string name="dialog_stop_message">Služba Shizako bude zastavená.</string>
     <string name="notification_channel_service_status">Stav spustenia služby</string>

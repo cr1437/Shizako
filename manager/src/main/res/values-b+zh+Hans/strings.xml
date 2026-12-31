@@ -10,7 +10,7 @@
     <string name="home_root_button_restart">再次狠狠地蹂躏注入</string>
     <string name="home_root_title">用 root 工具来蹂躏Shizako酱</string>
     <string name="home_adb_title">用电脑来狠狠调教Shizako酱</string>
-    <string name="home_adb_description">主人～电脑这个东西，很大，我很喜欢，快点填满我吧 我真的....忍了很久了</string>
+    <string name="home_adb_description">没有 Root 的设备需要通过 ADB 启动 Shizako（需要与电脑连接）。每次重启设备后都需要重新执行。请&lt;b>&lt;a href=\"%1$s\">阅读帮助&lt;/a>&lt;/b>。</string>
     <string name="home_root_description">另外，Shizako酱可以在你开机时迎接你。如果没有，请检查主人的系统或是第三方工具是否限制了 Shizako酱的启动。&lt;br>你可以参考 %s。</string>
     <string name="home_adb_dialog_view_command_copy_button">复制</string>
     <string name="home_adb_dialog_view_command_button_send">发送</string>
@@ -37,6 +37,16 @@
     <string name="dhizuku_transfer_permission_unavailable">未能收到当前设备所有者的授权结果。</string>
     <string name="dhizuku_transfer_rejected">当前设备所有者阻止了所有权转移，或转移没有完成。请在 Dhizuku 中允许所有权变更后重试。</string>
     <string name="dhizuku_transfer_failed">所有权转移失败。</string>
+    <string name="dhizuku_transfer_out_action">转移设备所有者</string>
+    <string name="dhizuku_transfer_out_running">正在转移…</string>
+    <string name="dhizuku_transfer_out_title">选择接收设备所有者的应用</string>
+    <string name="dhizuku_transfer_out_no_target">没有可接收设备所有者的应用。目标必须是已安装的 Device Admin 应用，并声明支持所有权转移。</string>
+    <string name="dhizuku_transfer_out_confirm_title">转移设备所有者？</string>
+    <string name="dhizuku_transfer_out_confirm_message">设备所有者将转移给 %1$s。转移后 Shizako 将失去设备所有者权限，且无法自动收回。</string>
+    <string name="dhizuku_transfer_out_confirm_action">转移</string>
+    <string name="dhizuku_transfer_out_success">设备所有者已转移给 %1$s</string>
+    <string name="dhizuku_transfer_out_not_owner">Shizako 当前不是设备所有者</string>
+    <string name="dhizuku_transfer_out_target_unavailable">目标应用已不存在，或不再支持接收设备所有者</string>
     <string name="dhizuku_device_admin_enabled">Shizako酱 当前是设备管理员</string>
     <string name="dhizuku_device_admin_desc">设备所有者未激活。Dhizuku 特权暂不可用；如果不再需要这层管理权限，可以在这里关闭。</string>
     <string name="dhizuku_device_admin_disabled">设备管理员已关闭</string>
@@ -93,7 +103,7 @@
     <string name="about_based_on_text"><![CDATA[%s 开源项目]]></string>
     <string name="about_license">开源协议</string>
     <string name="about_license_text">Apache License 2.0</string>
-    <string name="about_footer">Shizako — 为爱发电</string>
+    <string name="about_footer">Shizako</string>
     <string name="settings_title">调教设置</string>
     <string name="start_with_root_failed">未授予 root 权限或是该设备没有 root，因此无法启动服务。</string>
     <string name="notification_channel_service_status">服务启动状态</string>
@@ -109,20 +119,20 @@
     <!-- 深色模式那几个词本来来自依赖库 rikka.core，它只带 values-zh-rCN / values-zh-rTW；
          本 App 用脚本语言标签（values-b+zh+Hans / Hant），系统匹配不上就退回英文。
          这里显式覆盖一份，中文界面才不会冒出英文。 -->
-    <string name="dark_theme" translatable="false">深色主题</string>
-    <string name="dark_theme_off" translatable="false">总是关闭</string>
-    <string name="dark_theme_on" translatable="false">总是开启</string>
-    <string name="dark_theme_auto_battery" translatable="false">「省电模式」启用时开启</string>
-    <string name="dark_theme_auto_time" translatable="false">夜晚时开启</string>
+    <string name="dark_theme">深色主题</string>
+    <string name="dark_theme_off">总是关闭</string>
+    <string name="dark_theme_on">总是开启</string>
+    <string name="dark_theme_auto_battery">「省电模式」启用时开启</string>
+    <string name="dark_theme_auto_time">夜晚时开启</string>
     <!-- 「跟随系统」也来自同一个库：设置页深色模式那一行、语言列表第一项都在用 -->
-    <string name="follow_system" translatable="false">跟随系统</string>
+    <string name="follow_system">跟随系统</string>
     <string name="settings_startup">狠狠地蹂躏注入</string>
     <string name="app_management_dialog_adb_is_limited_title">adb 权限受限</string>
     <string name="app_management_dialog_adb_is_limited_message">这极有可能是你的设备制造商限制了 adb 的权限。&lt;p&gt;&lt;b&gt;&lt;a href=\"%1$s\"&gt;此文档&lt;/a&gt;&lt;/b&gt;中可能有针对你的系统的解决方案。</string>
     <string name="home_adb_button_view_help">阅读帮助</string>
     <string name="dialog_cannot_open_browser_title">无法启动浏览器</string>
     <string name="toast_copied_to_clipboard_with_text"><![CDATA[<b>%s</b> 已被复制到剪贴板。]]></string>
-    <string name="home_learn_more_title">深入了解Shizako❤️</string>
+    <string name="home_learn_more_title">深入了解Shizako</string>
     <string name="home_learn_more_description">了解如何正确调教 Shizako酱</string>
     <string name="app_management_item_summary_requires_root">* 需要用 root 这个工具来调教Shizako酱！</string>
     <string name="settings_translation_contributors">翻译贡献者</string>
@@ -236,7 +246,7 @@
     <string name="settings_watchdog_summary">Shizako酱 崩溃或被杀后自动重启 / 拉回。开启后显示常驻通知（通知上有「杀后台」按钮）。</string>
     <string name="settings_keepalive">后台保活</string>
     <string name="settings_keepalive_summary">把 Shizako酱加入电池优化白名单：划掉卡片后不被系统杀死，服务会被自动拉回。</string>
-    <string name="settings_keepalive_added">已在白名单 ✓</string>
+    <string name="settings_keepalive_added">已在白名单 </string>
     <string name="settings_auto_update">自动更新</string>
 
     <!-- API 调用日志 -->
@@ -358,7 +368,7 @@
     <string name="grant_dialog_button_allow_always">永远允许</string>
     <string name="grant_dialog_button_deny">残忍拒绝</string>
     <string name="home_terminal_title">在终端应用中调教 Shizako酱</string>
-    <string name="home_terminal_description">在终端里调教我吧，人家真的很想要❤️</string>
+    <string name="home_terminal_description">在终端里调教我吧，人家真的很想要</string>
 
     <string name="terminal_tutorial_1">首先，将文件导出到任何您想要的位置。您将找到两个文件，%1$s 和 %2$s。</string>
     <string name="terminal_tutorial_1_description">"若选择的文件夹中已有同名文件，它们会被删除。
@@ -399,7 +409,7 @@
     <string name="adb_pairing_tutorial_content_network">Shizako酱需要访问本地网络。它由网络权限控制。</string>
     <string name="adb_pairing_tutorial_content_network_limation_not_foreground">某些系统（例如 MIUI）不允许应用在不可见时访问网络，即使应用已按标准使用前台服务。请在此类系统上为 Shizako 禁用电池优化功能。</string>
     <string name="settings_use_system_color">使用系统主题颜色</string>
-    <string name="home_app_management_empty">要调教我的应用都在这里，我听主人的❤️</string>
+    <string name="home_app_management_empty">要调教我的应用都在这里，我听主人的</string>
     <!-- 未激活时：应用列表页只提示激活 -->
     <string name="apps_need_activation_title">Shizako酱 还没醒过来</string>
     <string name="apps_need_activation_body">服务没在跑，现在看不到应用列表。先去激活页把 Shizako酱 叫醒吧～</string>
@@ -597,13 +607,32 @@
     <!-- 引导：完成步骤 -->
     <string name="setup_finish_title">一切就绪</string>
     <string name="setup_finish_detail">到这里就完成了。四件值得知道的事：\n\n1 · 应用要逐个授权。每次都是当面问你，不会有谁偷偷拿到特权。\n2 · 重启手机后主 Shizuku 兼容服务会停：打开 App 再叫醒她一次。Dhizuku 设备所有者模式重启后仍有效，但只服务于使用 Dhizuku API 的应用。\n3 · 刚才选的东西都在「调教设置」里：外观、底栏、自动化……随时能改。\n4 · 还有一座「工具箱」：模块、控制台、无障碍管理器、实验室功能都在那里，慢慢逛。</string>
-    <string name="setup_finish_summary">启动方式：%1$s\n服务状态：%2$s\n设备所有者：%3$s</string>
+    <string name="setup_finish_summary">启动方式：%1$s\n服务状态：%2$s</string>
+    <string name="setup_finish_owner">设备所有者：%1$s</string>
     <string name="overview">首页</string>
     <string name="search">搜索</string>
 
     <string name="settings_theme_color">主题色</string>
     <string name="theme_color_default">默认（樱花粉）</string>
     <string name="theme_color_sakura">樱花粉</string>
+    <string name="theme_color_red">红色</string>
+    <string name="theme_color_pink">粉色</string>
+    <string name="theme_color_purple">紫色</string>
+    <string name="theme_color_deep_purple">深紫</string>
+    <string name="theme_color_indigo">靛蓝</string>
+    <string name="theme_color_blue">蓝色</string>
+    <string name="theme_color_light_blue">浅蓝</string>
+    <string name="theme_color_cyan">青色</string>
+    <string name="theme_color_teal">蓝绿</string>
+    <string name="theme_color_green">绿色</string>
+    <string name="theme_color_light_green">浅绿</string>
+    <string name="theme_color_lime">青柠</string>
+    <string name="theme_color_yellow">黄色</string>
+    <string name="theme_color_amber">琥珀</string>
+    <string name="theme_color_orange">橙色</string>
+    <string name="theme_color_deep_orange">深橙</string>
+    <string name="theme_color_brown">棕色</string>
+    <string name="theme_color_blue_grey">蓝灰</string>
 
     <string name="settings_ui_style">界面风格</string>
 <string name="ui_style_md3">Material 3</string>

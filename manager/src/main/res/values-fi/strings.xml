@@ -138,7 +138,7 @@ Vientitoiminto käyttää SAF-kehystä (Storage Access Framework). On raportoitu
     <string name="about_based_on">Perustuu</string>
     <string name="about_based_on_text">avoimen lähdekoodin projektiin %s</string>
     <string name="about_license">Lisenssi</string>
-    <string name="about_footer">Shizako — tehty ❤️:llä</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Pysäytä Shizako</string>
     <string name="dialog_stop_message">Shizakon palvelu pysäytetään.</string>
     <string name="notification_channel_service_status">Palvelun käynnistystila</string>

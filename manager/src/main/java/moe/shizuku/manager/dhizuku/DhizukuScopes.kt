@@ -92,14 +92,28 @@ object DhizukuScopes {
         }
     }
 
+    /**
+     * 写回前过滤：保留目录内已知 scope，以及**系统当前已有**的 scope。
+     *
+     * 系统升级后可能新增 `DELEGATION_*` 常量（目录里没有），其它入口也可能授予目录外的
+     * scope；它们不能在一次 write 里被静默丢掉，否则批量/模板操作会顺手清掉用户原有的
+     * 委派。既不在目录、系统当前也没有的字符串才丢弃（setDelegatedScopes 会拒绝非法值）。
+     */
+    internal fun filterScopesForWrite(
+        scopes: List<String>,
+        known: Set<String>,
+        current: Set<String>,
+    ): List<String> = scopes.distinct().filter { it in known || it in current }
+
     @RequiresApi(Build.VERSION_CODES.O)
     private fun writeInternal(context: Context, packageName: String, scopes: List<String>) {
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as? DevicePolicyManager
             ?: throw IllegalStateException("DevicePolicyManager unavailable")
-        // 去重 + 过滤掉目录里没有的项：非法 scope 会让 setDelegatedScopes 抛
-        // IllegalArgumentException，一条坏数据不该让整个批次失败。
         val known = ALL.mapTo(HashSet()) { it.id }
-        val clean = scopes.distinct().filter { it in known }
+        val current = runCatching {
+            dpm.getDelegatedScopes(DhizukuSettings.adminComponent, packageName)
+        }.getOrNull()?.toSet().orEmpty()
+        val clean = filterScopesForWrite(scopes, known, current)
         dpm.setDelegatedScopes(DhizukuSettings.adminComponent, packageName, clean)
     }
 }

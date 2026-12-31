@@ -140,7 +140,7 @@ class ActivationFragment : Fragment() {
 
     private fun applyActivationToolbarColors() {
         val shell = shell ?: return
-        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        if (!moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()) return
         val color = AdaptiveTextHelper.resolveBehind(shell.appBar)?.colors?.title ?: return
         shell.toolbar.setTitleTextColor(color)
         shell.toolbar.navigationIcon?.setTint(color)

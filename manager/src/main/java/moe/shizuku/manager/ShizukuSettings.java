@@ -226,7 +226,15 @@ public class ShizukuSettings {
         if (EnvironmentUtils.isWatch(ActivityThread.currentActivityThread().getApplication())) {
             defValue = AppCompatDelegate.MODE_NIGHT_YES;
         }
-        return getPreferences().getInt(NIGHT_MODE, defValue);
+        int value = getPreferences().getInt(NIGHT_MODE, defValue);
+        if (value == AppCompatDelegate.MODE_NIGHT_NO
+                || value == AppCompatDelegate.MODE_NIGHT_YES
+                || value == AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) {
+            return value;
+        }
+        // 损坏 / 旧版本写入的未知值（如 0 = MODE_NIGHT_UNSPECIFIED）按默认处理：
+        // 否则设置页的分段控件找不到匹配项，会错误地高亮第一项。
+        return defValue;
     }
 
     /**

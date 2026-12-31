@@ -378,6 +378,8 @@ fun AccessibilityManagerScreen(
             listState = listState,
             onCollapsedChange = onCollapsedChange,
             modifier = Modifier.fillMaxSize(),
+            // 独立 Activity 没有底栏；NavUiState 是进程级残留态，不能按它有底栏来留白
+            reserveNavSpace = false,
         ) {
             // ① 常驻总开关 + 开机自启 + 系统设置入口
             item {

@@ -285,16 +285,16 @@ dependencies {
     implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.9.0'
     implementation 'androidx.preference:preference-ktx:1.2.1'
 
-    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.google.android.material:material:1.14.0'
 
     // Jetpack Compose：仅用于底部 Liquid Glass 导航栏（ComposeView 宿主在 activity_main.xml）
-    implementation platform('androidx.compose:compose-bom:2025.10.01')
+    implementation platform('androidx.compose:compose-bom:2026.12.00')
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.ui:ui-graphics'
     implementation 'androidx.compose.foundation:foundation'
-    // Material 3 1.4 起带官方运动方案 MaterialTheme.motionScheme（spatial/effects 弹簧参数），
-    // 全部动画都取它，不再自己写时长/曲线 token。
-    implementation 'androidx.compose.material3:material3:1.4.0'
+    // Material 3 1.5.0（M3 Expressive 稳定版）：提供 MaterialExpressiveTheme、
+    // 官方运动方案 MaterialTheme.motionScheme、形状系统与 Expressive 组件。
+    implementation 'androidx.compose.material3:material3:1.5.0'
     // 底栏图标库：Material Icons Extended（每个图标都有 Outlined/Filled 成对，
     // 正好对上「描边常驻 + 实心泛光」的选中动效）。库很大但 release 会被 R8 裁掉未用图标。
     implementation 'androidx.compose.material:material-icons-extended:1.7.8'

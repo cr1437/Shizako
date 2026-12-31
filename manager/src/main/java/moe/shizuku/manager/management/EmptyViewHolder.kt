@@ -35,7 +35,7 @@ class EmptyViewHolder(private val binding: AppListEmptyBinding) : BaseViewHolder
     override fun onBind() {
         itemView.post {
             if (!itemView.isAttachedToWindow ||
-                !moe.shizuku.manager.app.ThemeHelper.isUsingGlass()
+                !moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()
             ) return@post
             val sample = AdaptiveTextHelper.resolveBehind(itemView) ?: return@post
             binding.emptyText.setTextColor(sample.colors.body)

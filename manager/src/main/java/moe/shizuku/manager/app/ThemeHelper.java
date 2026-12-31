@@ -128,9 +128,14 @@ public class ThemeHelper {
      * 是否走玻璃材质管线：Liquid Glass 与 Miuix 都透明化页面、卡片与按钮，
      * 并使用 Haze / BlurView 的玻璃渲染。Miuix 只在此之上保留 16dp 圆角与中性配色。
      */
-    public static boolean isUsingGlass() {
+    public static boolean isGlassPipeline() {
         String style = getUiStyle();
         return UI_STYLE_GLASS.equals(style) || UI_STYLE_MIUIX.equals(style);
+    }
+
+    /** 仅 Liquid Glass（悬浮胶囊 + BlurView 实时磨砂）；Miuix 走自己的官方玻璃组件，不算在内。 */
+    public static boolean isLiquidGlass() {
+        return UI_STYLE_GLASS.equals(getUiStyle());
     }
 
     /** 标准 Material 3 风格 */

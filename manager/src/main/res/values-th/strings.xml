@@ -173,7 +173,7 @@
     <string name="about_based_on">พัฒนาต่อจาก</string>
     <string name="about_based_on_text">โปรเจกต์โอเพนซอร์ส %s</string>
     <string name="about_license">สัญญาอนุญาต</string>
-    <string name="about_footer">Shizako — สร้างด้วย ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">สถานะบริการ</string>
     <string name="tile_service_label">บริการ Shizako</string>
     <string name="tile_service_subtitle_running">กำลังทำงาน</string>

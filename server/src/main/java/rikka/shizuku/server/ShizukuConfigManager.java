@@ -124,15 +124,6 @@ public class ShizukuConfigManager extends ConfigManager {
                 continue;
             }
 
-            boolean packagesChanged = true;
-
-            for (String packageName : entry.packages) {
-                if (packages.contains(packageName)) {
-                    packagesChanged = false;
-                    break;
-                }
-            }
-
             final int rawSize = entry.packages.size();
             Set<String> s = new LinkedHashSet<>(entry.packages);
             entry.packages.clear();
@@ -140,9 +131,23 @@ public class ShizukuConfigManager extends ConfigManager {
             final int shrunkSize = entry.packages.size();
             if (shrunkSize < rawSize) {
                 LOGGER.w("entry.packages has duplicate! Shrunk. (%d -> %d)", rawSize, shrunkSize);
+                changed = true;
             }
 
-            if (packagesChanged) {
+            // 空 packages 是合法状态（旧记录 / 仅能力位授权）：getApplications 将其视为
+            // 「不限定包名」，这里不能再把它当「包变了」整条删掉，否则会连带丢掉 flags。
+            if (entry.packages.isEmpty()) {
+                continue;
+            }
+
+            boolean anyStillInstalled = false;
+            for (String packageName : entry.packages) {
+                if (packages.contains(packageName)) {
+                    anyStillInstalled = true;
+                    break;
+                }
+            }
+            if (!anyStillInstalled) {
                 LOGGER.i("remove config for uid %d since the packages for it changed", entry.uid);
                 config.packages.remove(entry);
                 changed = true;
@@ -183,16 +188,9 @@ public class ShizukuConfigManager extends ConfigManager {
                 int permissionFlags = ShizukuPermissionStartupPolicy.permissionFlagsForStartup(
                         persistedFlags, allowed);
 
-                // 自有权限已由 Shizako 定义；若用户曾授权但系统层在升级/维护后丢了 grant，
-                // 按持久化决定补回。上游权限属于另一个管理器，不能在这里代授。
-                if (permissionFlags == ConfigManager.FLAG_ALLOWED
-                        && ArraysKt.contains(pi.requestedPermissions, PERMISSION)) {
-                    try {
-                        PermissionManagerApis.grantRuntimePermission(pi.packageName, PERMISSION, userId);
-                    } catch (Throwable e) {
-                        LOGGER.w(e, "restoreRuntimePermission: " + pi.packageName);
-                    }
-                }
+                // 不在这里自动 grantRuntimePermission：那会把用户在系统设置里主动撤销的
+                // 权限在下次服务启动时悄悄补回来。持久化的 ALLOWED 才是 server 的授权依据
+                // （attach 时 addClient 读它），运行时权限缺失不会让已授权应用失效。
 
                 List<String> packages = new ArrayList<>();
                 packages.add(pi.packageName);
@@ -236,25 +234,31 @@ public class ShizukuConfigManager extends ConfigManager {
 
     private void updateLocked(int uid, List<String> packages, int mask, int values) {
         ShizukuConfig.PackageEntry entry = findLocked(uid);
+        boolean changed = false;
         if (entry == null) {
             entry = new ShizukuConfig.PackageEntry(uid, mask & values);
             config.packages.add(entry);
+            changed = true;
         } else {
             int newValue = (entry.flags & ~mask) | (mask & values);
-            if (newValue == entry.flags) {
-                return;
+            if (newValue != entry.flags) {
+                entry.flags = newValue;
+                changed = true;
             }
-            entry.flags = newValue;
         }
+        // packages 的更新与 flags 是否变化无关：flags 没变不代表新出现的包名不用补进来。
         if (packages != null) {
             for (String packageName : packages) {
                 if (entry.packages.contains(packageName)) {
                     continue;
                 }
                 entry.packages.add(packageName);
+                changed = true;
             }
         }
-        scheduleWriteLocked();
+        if (changed) {
+            scheduleWriteLocked();
+        }
     }
 
     public void update(int uid, List<String> packages, int mask, int values) {

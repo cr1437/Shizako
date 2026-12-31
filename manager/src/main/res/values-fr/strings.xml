@@ -170,7 +170,7 @@ Vous devrez sûrement redémarrer Shizako pour que l'opération prenne effet."</
     <string name="about_based_on">Basé sur</string>
     <string name="about_based_on_text">le projet open source %s</string>
     <string name="about_license">Licence</string>
-    <string name="about_footer">Shizako — fait avec ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">État du service</string>
     <string name="tile_service_label">Service Shizako</string>
     <string name="tile_service_subtitle_running">En cours d\'exécution</string>

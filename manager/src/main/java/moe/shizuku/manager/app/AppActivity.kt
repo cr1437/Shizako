@@ -53,19 +53,29 @@ abstract class AppActivity : MaterialActivity() {
         @JvmStatic
         fun needsTextAdaptationRefresh(activity: android.app.Activity?): Boolean {
             val a = activity as? AppActivity ?: return false
-            val wanted = wantsTextAdaptation(a)
-            return wanted != a.textAdapted
+            return textAdaptationMode(a) != a.appliedTextAdaptationMode
         }
 
-        /** 玻璃风格 + 自定义背景偏暗 → 叠「亮字 + 淡白卡片」那层 Overlay */
-        private fun wantsTextAdaptation(context: android.content.Context): Boolean =
-            ThemeHelper.isUsingGlass() &&
-                BackgroundHelper.isEnabled(context) &&
-                BackgroundHelper.isBackgroundDark(context)
+        /**
+         * 当前应叠加哪一层文字自适应 Overlay：
+         * 玻璃管线 + 自定义背景 + 背景明暗与主题深浅相反时才翻转。
+         */
+        @JvmStatic
+        fun textAdaptationMode(context: android.content.Context): Int {
+            val night = (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            return GlassTextAdaptation.mode(
+                glassPipeline = ThemeHelper.isGlassPipeline(),
+                hasCustomBackground = BackgroundHelper.isEnabled(context),
+                backgroundDark = BackgroundHelper.isBackgroundDark(context),
+                nightMode = night,
+            )
+        }
     }
 
-    /** 本 Activity 的主题里是否已经叠过「文字自适应」Overlay */
-    private var textAdapted = false
+    /** 本 Activity 的主题里已经叠过哪一层文字自适应 Overlay */
+    private var appliedTextAdaptationMode = GlassTextAdaptation.MODE_NONE
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,7 +88,7 @@ abstract class AppActivity : MaterialActivity() {
         // （整屏背景抖 / 卡片边缘拖影都来自这里）。
         // 另外非玻璃风格下根本没有磨砂底要喂，同样别开着录。
         moe.shizuku.blurview.BlurTarget.snapshotEnabled =
-            ThemeHelper.isUsingGlass() &&
+            ThemeHelper.isGlassPipeline() &&
                 moe.shizuku.manager.ui.glass.GlassMaterials.isLiveBlurEnabled()
         applyEdgeToEdge()
         moe.shizuku.manager.utils.StartupTrace.since(this, t0, "AppActivity.applyEdgeToEdge")
@@ -136,6 +146,16 @@ abstract class AppActivity : MaterialActivity() {
      */
     internal fun applyCustomBackground() {
         val window = window ?: return
+        // 自定义壁纸只用于玻璃管线（Liquid Glass / Miuix）：页面是透明的才需要它做底。
+        // MD3 是不透明标准外观，铺了壁纸会让独立页面（引导/模板/安装历史等）的透明区域
+        // 透出图片、与本主题固定的深/浅文字撞色，所以 MD3 固定用主题自己的 windowBackground。
+        if (!ThemeHelper.isGlassPipeline()) {
+            val attrs = theme.obtainStyledAttributes(intArrayOf(android.R.attr.windowBackground))
+            val defaultBg = attrs.getDrawable(0)
+            attrs.recycle()
+            window.setBackgroundDrawable(defaultBg)
+            return
+        }
 
         // 【性能】解码底图（1600px 左右的 PNG，约 20MB 位图）以前是在 onCreate 主线程上做的，
         // 冷启动那几百毫秒里它占一块。现在：命中缓存就直接用，没命中就丢到后台线程解码，
@@ -189,10 +209,15 @@ abstract class AppActivity : MaterialActivity() {
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
 
         val controller = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
-        // 顶部遮罩是深色的 → 状态栏图标固定用浅色，保证可见
-        controller.isAppearanceLightStatusBars = false
-        // 自定义背景偏暗时，导航栏图标也得转浅（否则浅色主题 + 夜景照片 = 手势条看不见）
-        controller.isAppearanceLightNavigationBars = !resources.configuration.isNight() && !textAdapted
+        // 图标明暗跟随「实际生效的背景明暗」：夜间主题 / 深色背景图用浅色图标，
+        // 浅色主题 / 浅色背景图用深色图标（不能写死，否则浅底白图标会看不见）。
+        val darkEffective = when (appliedTextAdaptationMode) {
+            GlassTextAdaptation.MODE_ON_DARK_BACKGROUND -> true
+            GlassTextAdaptation.MODE_ON_LIGHT_BACKGROUND -> false
+            else -> resources.configuration.isNight()
+        }
+        controller.isAppearanceLightStatusBars = !darkEffective
+        controller.isAppearanceLightNavigationBars = !darkEffective
     }
 
     override fun onResume() {
@@ -272,7 +297,7 @@ abstract class AppActivity : MaterialActivity() {
         // Miuix（HyperOS）风格：先叠 16dp 圆角与 Miuix 中性色；纯黑夜间激活时再叠
         // Miuix.Black 把 background / surface 压回纯黑（Miuix.Black 的 parent=""，
         // 不能二选一替换 Miuix，否则会丢掉 16dp shapeAppearance 与 miuix_* 描边/文字色）。
-        // 它同样走下面的玻璃材质管线（isUsingGlass() 对 miuix 也为 true），所以这里
+        // 它同样走下面的玻璃材质管线（isGlassPipeline() 对 miuix 也为 true），所以这里
         // 不能放在玻璃之后，否则实心卡片 / 按钮的 Overlay 会把玻璃样式覆盖回去。
         if (ThemeHelper.isUsingMiuix()) {
             theme.applyStyle(R.style.ThemeOverlay_Miuix, true)
@@ -283,14 +308,17 @@ abstract class AppActivity : MaterialActivity() {
 
         // 玻璃材质（Liquid Glass / Miuix）：叠加主题 Overlay，
         // 让对话框容器透明，好让窗口自己的圆角玻璃底 + Android 12 窗口模糊透出来。
-        if (ThemeHelper.isUsingGlass()) {
+        if (ThemeHelper.isGlassPipeline()) {
             theme.applyStyle(R.style.ThemeOverlay_Glass, true)
 
-            // 文字自适应：自定义背景图偏暗（浅色主题配夜景照片那种）时，
-            // 再叠一层「亮字 + 淡白卡片」的 Overlay，否则正文和卡片会一起沉进照片里。
-            textAdapted = wantsTextAdaptation(this)
-            if (textAdapted) {
-                theme.applyStyle(R.style.ThemeOverlay_Glass_OnDarkBackground, true)
+            // 文字自适应：自定义背景图明暗与主题深浅相反时（浅色主题配夜景图，
+            // 或深色主题配明亮照片），叠一层翻转 Overlay，让卡片、文字、按钮与弹窗一起翻转。
+            appliedTextAdaptationMode = textAdaptationMode(this)
+            when (appliedTextAdaptationMode) {
+                GlassTextAdaptation.MODE_ON_DARK_BACKGROUND ->
+                    theme.applyStyle(R.style.ThemeOverlay_Glass_OnDarkBackground, true)
+                GlassTextAdaptation.MODE_ON_LIGHT_BACKGROUND ->
+                    theme.applyStyle(R.style.ThemeOverlay_Glass_OnLightBackground, true)
             }
         }
 

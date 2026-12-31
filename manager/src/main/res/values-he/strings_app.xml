@@ -419,7 +419,7 @@
     <string name="activation_dhizuku_warning">שימו לב: יש להסיר את כל החשבונות במכשיר לפני ההפעלה, אחרת הפקודה תיכשל. אחרי ההפעלה ייתכן שתכונות מסוימות (למשל איתור המכשיר) ייפגעו.</string>
     <string name="comput_ai_title">הסבר AI</string>
     <string name="setup_start_method_wadb_summary">ב-Android 11 ומעלה, בלי צורך במחשב</string>
-    <string name="about_footer">Shizako — נבנתה באהבה ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="about_license_text">Apache License 2.0</string>
     <string name="catalog_empty">לא נמצא כלום — נסו מילת מפתח אחרת</string>
     <string name="setup_start_method_wadb">ניפוי באגים אלחוטי</string>

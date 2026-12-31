@@ -1047,6 +1047,10 @@ private fun SetupPermissionStatusRow(
             )
         }
         Spacer(Modifier.width(10.dp))
+        val statusBadgeBg = moe.shizuku.manager.ui.theme.Contrast.flatten(
+            statusColor.copy(alpha = 0.14f),
+            palette.cardSurface,
+        )
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(999.dp))
@@ -1062,7 +1066,7 @@ private fun SetupPermissionStatusRow(
                     },
                 ),
                 style = MaterialTheme.typography.labelSmall,
-                color = statusColor,
+                color = ensureReadable(statusColor, statusBadgeBg),
             )
         }
     }
@@ -1558,6 +1562,8 @@ private fun FinishPage(palette: HintPalette, state: SetupUiState) {
                             R.string.setup_finish_summary,
                             methodText,
                             serviceText,
+                        ) + "\n" + stringResource(
+                            R.string.setup_finish_owner,
                             dhizukuText,
                         ),
                         style = MaterialTheme.typography.bodyMedium,
@@ -1710,7 +1716,13 @@ fun UpdateWelcomeScreen(
                                 Text(
                                     text = stringResource(R.string.update_welcome_badge, versionName),
                                     style = MaterialTheme.typography.labelMedium,
-                                    color = palette.accent,
+                                    color = ensureReadable(
+                                        palette.accent,
+                                        moe.shizuku.manager.ui.theme.Contrast.flatten(
+                                            palette.accent.copy(alpha = 0.16f),
+                                            palette.cardSurface,
+                                        ),
+                                    ),
                                 )
                             }
                             Spacer(Modifier.height(10.dp))

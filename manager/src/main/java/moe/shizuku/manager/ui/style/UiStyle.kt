@@ -25,9 +25,21 @@ object UiStyle {
     var current: String by mutableStateOf(ThemeHelper.getUiStyle())
         private set
 
-    val isGlass: Boolean
+    /**
+     * 是否走玻璃材质管线（Liquid Glass 与 Miuix 都为 true）。
+     * 需要区分「仅 Liquid Glass」时请用 [isLiquidGlass]，不要拿这个属性硬比。
+     */
+    val isGlassPipeline: Boolean
         get() = current == ThemeHelper.UI_STYLE_GLASS || current == ThemeHelper.UI_STYLE_MIUIX
+
+    /** 仅 Liquid Glass（悬浮胶囊底栏 + BlurView 实时磨砂）。 */
+    val isLiquidGlass: Boolean
+        get() = current == ThemeHelper.UI_STYLE_GLASS
+
     val isMiuix: Boolean get() = current == ThemeHelper.UI_STYLE_MIUIX
+
+    /** 标准 Material 3（Material 3 Expressive）风格。 */
+    val isMd3: Boolean get() = current == ThemeHelper.UI_STYLE_MD3
 
     /** 设置里改了风格：更新状态（不重建 Activity）。 */
     fun apply(value: String) {

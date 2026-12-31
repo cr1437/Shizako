@@ -964,6 +964,21 @@ private fun MethodCard(
 /** 右上角标签：MD3 = secondaryContainer；玻璃 = 主题色薄纱。 */
 @Composable
 private fun TagChip(@StringRes textRes: Int, palette: HintPalette) {
+    if (palette.style == moe.shizuku.manager.ui.hint.HintStyle.MD3) {
+        // MD3：官方 Surface 容器 + 主题 shape（由 MaterialExpressiveTheme 提供）
+        androidx.compose.material3.Surface(
+            shape = MaterialTheme.shapes.small,
+            color = palette.tagBackground,
+            contentColor = palette.onTagBackground,
+        ) {
+            Text(
+                text = stringResource(textRes),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
+        return
+    }
     val glass = palette.style == moe.shizuku.manager.ui.hint.HintStyle.GLASS
     Box(
         modifier = Modifier
@@ -974,9 +989,15 @@ private fun TagChip(@StringRes textRes: Int, palette: HintPalette) {
         Text(
             text = stringResource(textRes),
             style = MaterialTheme.typography.labelSmall,
-            // 自适应：标签底是强调色薄纱（玻璃）或 secondaryContainer（MD3），字按对比度挑色
+        // 自适应：标签底是强调色薄纱（玻璃）或 secondaryContainer（MD3），字按合成后的实际底色挑可读色
         color = if (glass) {
-            moe.shizuku.manager.ui.hint.ensureReadable(palette.accent, palette.glassFillTop)
+            moe.shizuku.manager.ui.hint.ensureReadable(
+                palette.accent,
+                moe.shizuku.manager.ui.theme.Contrast.flatten(
+                    palette.accent.copy(alpha = 0.18f),
+                    palette.cardSurface,
+                ),
+            )
         } else {
             moe.shizuku.manager.ui.hint.ensureReadable(palette.onTagBackground, palette.tagBackground)
         },

@@ -137,7 +137,7 @@
     <string name="about_based_on">ভিত্তি</string>
     <string name="about_based_on_text">%s ওপেন সোর্স প্রকল্পের উপর</string>
     <string name="about_license">লাইসেন্স</string>
-    <string name="about_footer">Shizako — ❤️ দিয়ে তৈরি</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Shizako বন্ধ করুন</string>
     <string name="dialog_stop_message">Shizako পরিষেবা বন্ধ করা হবে।</string>
     <string name="notification_channel_service_status">পরিষেবা শুরুর অবস্থা</string>

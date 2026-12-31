@@ -46,7 +46,9 @@ import moe.shizuku.manager.dhizuku.DhizukuAppsScreen
 import moe.shizuku.manager.dhizuku.DhizukuOwnershipTransfer
 import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.dhizuku.DhizukuTransferResult
+import moe.shizuku.manager.dhizuku.DhizukuTransferTarget
 import moe.shizuku.manager.dhizuku.loadDhizukuApps
+import moe.shizuku.manager.dhizuku.pruneUninstalledDhizukuGrants
 import moe.shizuku.manager.ui.glass.GlassOptionSlider
 import moe.shizuku.manager.ui.hint.HintStyle
 import moe.shizuku.manager.ui.hint.resolveHintPalette
@@ -279,7 +281,7 @@ class AppsFragment : Fragment() {
      */
     private fun applyActivationPromptTextColors() {
         val binding = binding ?: return
-        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        if (!moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()) return
         val sample = AdaptiveTextHelper.resolveBehind(binding.activationPrompt) ?: return
         binding.activationPromptTitle.setTextColor(sample.colors.title)
         binding.activationPromptBody.setTextColor(sample.colors.body)
@@ -290,7 +292,7 @@ class AppsFragment : Fragment() {
     /** 玻璃顶栏直接透出背景，标题和菜单图标也要按顶栏区域明暗切换。 */
     private fun applyAppsToolbarColors() {
         val binding = binding ?: return
-        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        if (!moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()) return
         val color = AdaptiveTextHelper.resolveBehind(binding.appBar)?.colors?.title ?: return
         val tint = ColorStateList.valueOf(color)
         binding.toolbar.setTitleTextColor(color)
@@ -334,7 +336,7 @@ class AppsFragment : Fragment() {
         // 悬浮胶囊底栏：MD3 用不透明 surface；玻璃风格只铺一层淡玻璃，
         // 不能继续使用 colorSurface，否则会在壁纸上留下整块实色。
         val radius = 18f * resources.displayMetrics.density
-        val glass = moe.shizuku.manager.app.ThemeHelper.isUsingGlass()
+        val glass = moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()
         val fill = if (glass) {
             requireContext().getColor(R.color.glass_card_fill_top)
         } else {
@@ -421,7 +423,7 @@ class AppsFragment : Fragment() {
 
     private fun applyBatchBarTextColors() {
         val binding = binding ?: return
-        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        if (!moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()) return
         val color = AdaptiveTextHelper.resolveBehind(binding.batchBar)?.colors?.title ?: return
         listOf(
             binding.batchSelectAll,
@@ -548,32 +550,13 @@ class AppsFragment : Fragment() {
                     edgeColor = glassEdge,
                 )
             } else {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    labels.forEachIndexed { index, label ->
-                        SegmentedButton(
-                            selected = index == selectedPage,
-                            onClick = { onSelected(index) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = labels.size,
-                            ),
-                            colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = palette.accent,
-                                activeContentColor = palette.onAccent,
-                                inactiveContainerColor = Color.Transparent,
-                                inactiveContentColor = palette.variant,
-                                activeBorderColor = Color.Transparent,
-                                inactiveBorderColor = palette.variant.copy(alpha = 0.4f),
-                            ),
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelMedium,
-                            )
-                        }
-                    }
-                }
+                // MD3：官方 Material 3 Expressive 单选 ButtonGroup（替代旧版 SegmentedButton）
+                moe.shizuku.manager.ui.md3.Md3SingleChoiceButtonGroup(
+                    labels = labels,
+                    selectedIndex = selectedPage.coerceIn(0, labels.lastIndex),
+                    onSelected = onSelected,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -589,6 +572,8 @@ class AppsFragment : Fragment() {
     private var dhizukuClearingOwner by mutableStateOf(false)
     /** 正在撤销普通 Device Admin（非 Device Owner） */
     private var dhizukuClearingAdmin by mutableStateOf(false)
+    /** 正在把 Shizako 的设备所有者转出给其它应用 */
+    private var dhizukuTransferringOut by mutableStateOf(false)
     private val dhizukuListState = LazyListState()
 
     /** 刷新序号：后台加载完成后只有"最新一次"的结果会被采用 */
@@ -662,6 +647,8 @@ class AppsFragment : Fragment() {
                 onClearDeviceOwner = ::clearDhizukuOwner,
                 onClearDeviceAdmin = ::clearDhizukuAdmin,
                 onClearProfileOwner = ::clearDhizukuProfileOwner,
+                transferringOut = dhizukuTransferringOut,
+                onTransferOut = ::chooseDhizukuTransferTarget,
                 onCollapsedChange = { expanded -> binding.appBar.setExpanded(expanded, true) },
                 // F1：Dhizuku 页的多选（与 Shizako 页独立维护）
                 selectionMode = dhizukuSelectionMode,
@@ -701,6 +688,8 @@ class AppsFragment : Fragment() {
             // 用真实管理身份而不是 isActive：软开关关掉后仍要能从这里退出（issue #12）
             val adminState = DhizukuSettings.adminState(appContext)
             val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(appContext)
+            // 先一次性清掉已卸载应用的残留授权，再读列表（纯查询）；清理只在确认无包时发生
+            pruneUninstalledDhizukuGrants(appContext.packageManager)
             val apps = loadDhizukuApps(appContext.packageManager)
             activity?.runOnUiThread {
                 // 期间又刷新过 / 页面已销毁：丢弃这次结果
@@ -748,30 +737,38 @@ class AppsFragment : Fragment() {
             return
         }
         if (dhizukuActivating) return
-        val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(context)
-        if (externalOwner != null) {
-            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) {
-                Toast.makeText(
-                    context,
-                    R.string.dhizuku_transfer_unsupported,
-                    Toast.LENGTH_LONG,
-                ).show()
-                return
-            }
-            dhizukuActivating = true
-            Thread {
-                val result = DhizukuOwnershipTransfer.transfer(context, externalOwner)
+        dhizukuActivating = true
+        val appContext = context.applicationContext ?: context
+        // 外部 owner 发现（activeAdmins / isDeviceOwnerApp / resolveContentProvider）与
+        // 所有权转移都是 Binder IPC，不能在主线程做（与 refreshDhizuku 的教训一致）。
+        Thread {
+            val externalOwner = DhizukuOwnershipTransfer.findExternalDeviceOwner(appContext)
+            if (
+                externalOwner != null &&
+                android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P
+            ) {
+                activity?.runOnUiThread {
+                    dhizukuActivating = false
+                    refreshDhizuku()
+                    Toast.makeText(
+                        appContext,
+                        R.string.dhizuku_transfer_unsupported,
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            } else if (externalOwner != null) {
+                val result = DhizukuOwnershipTransfer.transfer(appContext, externalOwner)
                 activity?.runOnUiThread {
                     dhizukuActivating = false
                     refreshDhizuku()
                     when (result) {
                         DhizukuTransferResult.Success -> Toast.makeText(
-                            context,
+                            appContext,
                             R.string.dhizuku_transfer_success,
                             Toast.LENGTH_LONG,
                         ).show()
                         is DhizukuTransferResult.Failure -> Toast.makeText(
-                            context,
+                            appContext,
                             getString(
                                 R.string.home_dhizuku_activate_failed,
                                 getString(DhizukuOwnershipTransfer.messageRes(result)),
@@ -780,23 +777,98 @@ class AppsFragment : Fragment() {
                         ).show()
                     }
                 }
-            }.start()
-            return
-        }
-        dhizukuActivating = true
+            } else {
+                val result = ActivationRunner.run(DhizukuSettings.setDeviceOwnerCommand)
+                activity?.runOnUiThread {
+                    dhizukuActivating = false
+                    refreshDhizuku()
+                    if (result.success || DhizukuSettings.isActive(appContext)) {
+                        Toast.makeText(appContext, R.string.home_dhizuku_activate_success, Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(
+                            appContext,
+                            getString(
+                                R.string.home_dhizuku_activate_failed,
+                                result.output.ifEmpty { "unknown error" }.lineSequence().firstOrNull() ?: "",
+                            ),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    /**
+     * 选择接收设备所有者的应用：后台枚举候选（Binder / PackageManager 查询），主线程弹选择框。
+     */
+    private fun chooseDhizukuTransferTarget() {
+        val context = context ?: return
+        if (dhizukuTransferringOut) return
+        val appContext = context.applicationContext ?: context
         Thread {
-            val result = ActivationRunner.run(DhizukuSettings.setDeviceOwnerCommand)
+            val targets = DhizukuOwnershipTransfer.findTransferTargets(appContext)
             activity?.runOnUiThread {
-                dhizukuActivating = false
-                refreshDhizuku()
-                if (result.success || DhizukuSettings.isActive(context)) {
-                    Toast.makeText(context, R.string.home_dhizuku_activate_success, Toast.LENGTH_SHORT).show()
-                } else {
+                if (!isAdded) return@runOnUiThread
+                if (targets.isEmpty()) {
                     Toast.makeText(
-                        context,
+                        appContext,
+                        R.string.dhizuku_transfer_out_no_target,
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    return@runOnUiThread
+                }
+                val labels = targets
+                    .map { "${it.label} - ${it.packageName}" }
+                    .toTypedArray()
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.dhizuku_transfer_out_title)
+                    .setItems(labels) { _, which ->
+                        confirmDhizukuTransferOut(targets[which])
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+                    .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
+            }
+        }.start()
+    }
+
+    private fun confirmDhizukuTransferOut(target: DhizukuTransferTarget) {
+        val context = context ?: return
+        if (dhizukuTransferringOut) return
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.dhizuku_transfer_out_confirm_title)
+            .setMessage(getString(R.string.dhizuku_transfer_out_confirm_message, target.label))
+            .setPositiveButton(R.string.dhizuku_transfer_out_confirm_action) { _, _ ->
+                startDhizukuTransferOut(target)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+            .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
+    }
+
+    private fun startDhizukuTransferOut(target: DhizukuTransferTarget) {
+        val context = context ?: return
+        if (dhizukuTransferringOut) return
+        dhizukuTransferringOut = true
+        val appContext = context.applicationContext ?: context
+        val targetLabel = target.label
+        Thread {
+            val result = DhizukuOwnershipTransfer.transferTo(appContext, target)
+            activity?.runOnUiThread {
+                dhizukuTransferringOut = false
+                refreshDhizuku()
+                when (result) {
+                    DhizukuTransferResult.Success -> Toast.makeText(
+                        appContext,
+                        getString(R.string.dhizuku_transfer_out_success, targetLabel),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    is DhizukuTransferResult.Failure -> Toast.makeText(
+                        appContext,
                         getString(
                             R.string.home_dhizuku_activate_failed,
-                            result.output.ifEmpty { "unknown error" }.lineSequence().firstOrNull() ?: "",
+                            getString(DhizukuOwnershipTransfer.messageRes(result)),
                         ),
                         Toast.LENGTH_LONG,
                     ).show()

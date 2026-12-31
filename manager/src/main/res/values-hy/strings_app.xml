@@ -380,7 +380,7 @@
     <string name="activation_dhizuku_warning">Ուշադրություն՝ ակտիվացումից առաջ սարքից պետք է հանել բոլոր հաշիվները, այլապես հրահանգը կձախողվի։ Հետո «Գտնել սարքը» և մի քանի այլ գործառույթներ կարող են ազդվել։</string>
     <string name="comput_ai_title">AI բացատրություն</string>
     <string name="setup_start_method_wadb_summary">Android 11-ում և բարձր՝ համակարգիչ պետք չէ</string>
-    <string name="about_footer">Shizako — ստեղծված ❤️-ով</string>
+    <string name="about_footer">Shizako</string>
     <string name="about_license_text">Apache License 2.0</string>
     <string name="catalog_empty">Ոչինչ չգտնվեց — փորձիր այլ բանալի բառ</string>
     <string name="setup_start_method_wadb">Անլար վրիպազերծում</string>
@@ -507,7 +507,7 @@
     <string name="lab_connectors_unsafe_title">Միացնե՞նք Shizuku Connectors-ը</string>
     <string name="comput_settings_save">Պահպանել</string>
     <string name="comput_output_truncated">\u2026 ելքը կտրված է, ցուցադրվում է միայն վերջին 64 KB-ը։</string>
-    <string name="home_app_management_empty">Ովքեր ուզում են ինձ հետ խաղալ, այստեղ կհայտնվեն, տեր❤️</string>
+    <string name="home_app_management_empty">Ովքեր ուզում են ինձ հետ խաղալ, այստեղ կհայտնվեն, տեր</string>
     <string name="dhizuku_device_owner_disabled">Սարքի Սեփականատիրոջ ռեժիմն անջատված է</string>
     <string name="activation_wadb_desc_detail">Android 11-ից բարձր դու կարող ես մեկնարկել Shizako-ին առանց համակարգչի։ Զուգավորման կոդը գրվում է ծանուցման մեջ, այնպես որ հավելվածից դուրս չես գալիս։</string>
     <string name="setup_activate_dhizuku_not_running">Նախ մեկնարկիր Shizaku ծառայությունը</string>

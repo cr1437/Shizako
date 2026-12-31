@@ -158,10 +158,9 @@ public final class TarWriter {
 
     private static void writeHeader(OutputStream out, String name, char type, long size,
                                     int mode, long mtime) throws IOException {
-        byte[] header = new byte[BLOCK];
-
         String prefix = "";
         String base = name;
+        boolean useLongName = false;
         if (utf8Length(name) > 100) {
             int slash = name.lastIndexOf('/');
             boolean split = false;
@@ -177,9 +176,37 @@ public final class TarWriter {
                 slash = name.lastIndexOf('/', slash - 1);
             }
             if (!split) {
-                throw new IOException("tar entry name too long: " + name);
+                // ustar 的 prefix+name 拆不出来：写一个 GNU longname（'L'）扩展条目携带完整
+                // 路径，真实头里的 name 只放 UTF-8 安全截断的占位（GNU tar / toybox / 7-Zip
+                // 都优先使用 'L' 条目）。以前这里直接抛异常，深层目录备份会失败。
+                useLongName = true;
+                base = truncateUtf8(name, 100);
             }
         }
+
+        if (useLongName) {
+            writeLongNameEntry(out, name);
+        }
+
+        out.write(buildHeader(base, prefix, type, size, mode, mtime));
+    }
+
+    /** GNU longname 扩展条目：类型 'L'，内容为完整路径 + NUL，按 512 字节对齐。 */
+    private static void writeLongNameEntry(OutputStream out, String name) throws IOException {
+        byte[] nameBytes = name.getBytes(StandardCharsets.UTF_8);
+        long dataSize = nameBytes.length + 1L;
+        out.write(buildHeader("././@LongLink", "", 'L', dataSize, 0644, 0));
+        out.write(nameBytes);
+        out.write(0);
+        int padding = (int) ((BLOCK - (dataSize % BLOCK)) % BLOCK);
+        if (padding > 0) {
+            out.write(new byte[padding]);
+        }
+    }
+
+    private static byte[] buildHeader(String base, String prefix, char type, long size,
+                                      int mode, long mtime) {
+        byte[] header = new byte[BLOCK];
 
         putString(header, 0, 100, base);
         putOctal(header, 100, 8, mode & 07777);
@@ -213,7 +240,21 @@ public final class TarWriter {
         header[154] = 0;
         header[155] = ' ';
 
-        out.write(header);
+        return header;
+    }
+
+    /** UTF-8 安全截断到不超过 maxBytes 字节，且不把一个多字节字符劈成两半。 */
+    private static String truncateUtf8(String value, int maxBytes) {
+        byte[] bytes = value.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length <= maxBytes) {
+            return value;
+        }
+        int end = maxBytes;
+        // 回退到字符起始字节（UTF-8 续字节形如 10xxxxxx）
+        while (end > 0 && (bytes[end] & 0xC0) == 0x80) {
+            end--;
+        }
+        return new String(bytes, 0, end, StandardCharsets.UTF_8);
     }
 
     private static void putString(byte[] header, int offset, int length, String value) {

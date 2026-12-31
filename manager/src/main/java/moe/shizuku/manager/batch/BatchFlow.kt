@@ -18,6 +18,7 @@ import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.dhizuku.DhizukuScopes
+import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.ui.glass.GlassWindow
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -397,6 +398,8 @@ object BatchFlow {
         val addScopes: List<String>,
         val keepScopes: List<String>,
         val untouchedScopes: List<String>,
+        /** 模板带 Dhizuku scopes，但应用还没有本地白名单（即便 scopes 已齐全也要补授权） */
+        val needsDhizukuWhitelist: Boolean = false,
     )
 
     private fun computeDiff(
@@ -416,7 +419,11 @@ object BatchFlow {
             val addScopes = template.dhizukuScopes.filter { it !in existingScopes }
             val keepScopes = template.dhizukuScopes.filter { it in existingScopes }
             val untouched = existingScopes.filter { it !in template.dhizukuScopes }
-            AppDiff(app, addPerms, keepPerms, addScopes, keepScopes, untouched)
+            // 已有全部 scopes 但没有 Dhizuku 白名单的应用：addScopes 为空，若只看 scopes
+            // 会把它当「已存在」跳过，白名单永远补不上（模板套用漏应用）。
+            val needsWhitelist = template.dhizukuScopes.isNotEmpty() &&
+                !DhizukuSettings.isGranted(app.uid)
+            AppDiff(app, addPerms, keepPerms, addScopes, keepScopes, untouched, needsWhitelist)
         }
     }
 
@@ -449,7 +456,8 @@ object BatchFlow {
                 context,
                 "${diff.app.label}\n" + context.getString(
                     R.string.template_apply_per_app,
-                    diff.addPerms.size + diff.addScopes.size,
+                    diff.addPerms.size + diff.addScopes.size +
+                        (if (diff.needsDhizukuWhitelist) 1 else 0),
                     diff.keepPerms.size + diff.keepScopes.size,
                     diff.untouchedScopes.size,
                 ),
@@ -458,8 +466,13 @@ object BatchFlow {
             content.addView(header)
             val details = column(context)
             details.visibility = View.GONE
-            if (diff.addPerms.isNotEmpty() || diff.addScopes.isNotEmpty()) {
+            if (diff.addPerms.isNotEmpty() || diff.addScopes.isNotEmpty() || diff.needsDhizukuWhitelist) {
                 details.addView(text(context, context.getString(R.string.template_apply_add), 12f))
+                if (diff.needsDhizukuWhitelist) {
+                    details.addView(
+                        bullet(context, context.getString(R.string.template_apply_add_whitelist))
+                    )
+                }
                 diff.addPerms.forEach { details.addView(bullet(context, permLabel(context, it))) }
                 diff.addScopes.forEach { details.addView(bullet(context, scopeLabel(context, it))) }
             }
@@ -504,7 +517,8 @@ object BatchFlow {
     ) {
         val appContext = activity.applicationContext
         val runShizuku = diffs.any { it.addPerms.isNotEmpty() }
-        val runDhizuku = template.dhizukuScopes.isNotEmpty() && diffs.any { it.addScopes.isNotEmpty() }
+        val runDhizuku = template.dhizukuScopes.isNotEmpty() &&
+            diffs.any { it.addScopes.isNotEmpty() || it.needsDhizukuWhitelist }
         if (!runShizuku && !runDhizuku) {
             Toast.makeText(activity, R.string.batch_reason_already, Toast.LENGTH_SHORT).show()
             return
@@ -550,7 +564,9 @@ object BatchFlow {
                 BatchStore.append(appContext, records.last())
             }
 
-            if (runDhizuku && !aborted && !cancelled.get()) {
+            // Shizuku 段被中止（例如服务停止）不应连坐 Dhizuku 段：两段目标不同，
+            // 只有用户取消才整体停止。
+            if (runDhizuku && !cancelled.get()) {
                 val batchId = UUID.randomUUID().toString()
                 val apps = diffs.map { it.app }
                 val snapshot = BatchExecutor.snapshotDhizuku(appContext, apps)
@@ -726,7 +742,7 @@ object BatchFlow {
 
     private fun errorColor(context: Context): Int? = runCatching {
         val tv = TypedValue()
-        if (!context.theme.resolveAttribute(com.google.android.material.R.attr.colorError, tv, true)) {
+        if (!context.theme.resolveAttribute(androidx.appcompat.R.attr.colorError, tv, true)) {
             return null
         }
         if (tv.resourceId != 0) ContextCompat.getColor(context, tv.resourceId) else tv.data

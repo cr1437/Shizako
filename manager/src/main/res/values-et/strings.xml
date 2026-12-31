@@ -137,7 +137,7 @@ Eksportimisfunktsioon kasutab SAF-i (Storage Access Framework). On teatatud, et 
     <string name="about_based_on">Põhineb</string>
     <string name="about_based_on_text">avaldatud lähtekoodiga projektil %s</string>
     <string name="about_license">Litsents</string>
-    <string name="about_footer">Shizako — Loodud ❤️-ga</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Peata Shizako</string>
     <string name="dialog_stop_message">Shizako teenus peatatakse.</string>
     <string name="notification_channel_service_status">Teenuse käivitamise olek</string>

@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -131,7 +132,7 @@ class MainActivity : AppActivity() {
     /** 当前风格：读运行时可观察状态（设置里切换立即生效，不需要重建 Activity） */
     /** 是否使用 Liquid Glass 悬浮胶囊底栏（仅纯 Liquid Glass，Miuix 有独立原生底栏）。 */
     private val isGlassStyle: Boolean
-        get() = moe.shizuku.manager.ui.style.UiStyle.current == moe.shizuku.manager.app.ThemeHelper.UI_STYLE_GLASS
+        get() = moe.shizuku.manager.ui.style.UiStyle.isLiquidGlass
 
     /**
      * 老用户升级后的「更新欢迎页」：确实被更新过（lastUpdateTime > firstInstallTime）才弹；
@@ -286,22 +287,15 @@ class MainActivity : AppActivity() {
      */
     private fun applyNavBarStyle() {
         val binding = binding ?: return
-        val glass = isGlassStyle
-        val miuix = moe.shizuku.manager.ui.style.UiStyle.isMiuix
-
-        val targetHeight = resources.getDimensionPixelSize(
-            when {
-                glass -> R.dimen.ksu_nav_height_outer
-                miuix -> R.dimen.ksu_nav_height_miuix
-                else -> R.dimen.ksu_nav_height_md3
-            }
+        val style = moe.shizuku.manager.ui.nav.NavBarLayout.styleOf(
+            moe.shizuku.manager.ui.style.UiStyle.current,
         )
-        val targetMargin = when {
-            glass -> resources.getDimensionPixelSize(R.dimen.ksu_nav_outer_margin)
-            miuix -> resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_margin)
-            else -> 0
-        }
-        val bottomInset = navBottomInsetPx
+        val glass = style == moe.shizuku.manager.ui.nav.NavBarStyle.LIQUID_GLASS
+        val metrics = moe.shizuku.manager.ui.nav.NavMetrics.hostMetrics(
+            moe.shizuku.manager.ui.nav.NavBarLayout.dimens(resources),
+            style,
+            navBottomInsetPx,
+        )
 
         binding.navCapsule.isVisible = true
         binding.navCompose.isVisible = true
@@ -310,31 +304,25 @@ class MainActivity : AppActivity() {
         binding.navBlur.isVisible = glass && moe.shizuku.manager.ui.glass.GlassMaterials.isLiveBlurEnabled()
 
         binding.navCapsule.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-            val floating = glass || miuix
-            val bottomOuter = when {
-                glass -> targetMargin
-                miuix -> resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_bottom_margin)
-                else -> 0
-            }
-            height = if (floating) targetHeight else targetHeight + bottomInset
-            marginStart = targetMargin
-            marginEnd = targetMargin
-            bottomMargin = if (floating) bottomOuter + bottomInset else 0
+            height = metrics.height
+            marginStart = metrics.marginStart
+            marginEnd = metrics.marginEnd
+            bottomMargin = metrics.bottomMargin
         }
 
         // ComposeView 在玻璃下比宿主高（多出来的就是滑块泛光的溢出区）：
         // 它居中溢出到宿主之外（宿主 clipChildren=false），胶囊位置不变，
         // 但光晕有地方淡出去，不会在 ComposeView 边界被硬切。
         binding.navCompose.updateLayoutParams<android.widget.FrameLayout.LayoutParams> {
-            if (glass) {
-                height = resources.getDimensionPixelSize(R.dimen.ksu_nav_compose_height_glass)
+            val composeHeight = metrics.composeHeight
+            if (composeHeight != null) {
+                height = composeHeight
                 gravity = android.view.Gravity.CENTER
-                width = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
             } else {
                 height = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
                 gravity = android.view.Gravity.FILL
-                width = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
             }
+            width = android.widget.FrameLayout.LayoutParams.MATCH_PARENT
         }
     }
 
@@ -346,27 +334,19 @@ class MainActivity : AppActivity() {
             navBottomInsetPx = bottom
             // Compose 页面用同一个手势条高度算底部留白
             NavUiState.bottomInsetPx = bottom
-            // 两个分支都补全尺寸与边距，避免从另一种风格切过来时留下脏参数
+            // 与 applyNavBarStyle 共用同一套计算，避免两种风格切来切去后留下脏参数
             view.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                val outerMargin = resources.getDimensionPixelSize(R.dimen.ksu_nav_outer_margin)
-                if (isGlassStyle) {
-                    height = resources.getDimensionPixelSize(R.dimen.ksu_nav_height_outer)
-                    marginStart = outerMargin
-                    marginEnd = outerMargin
-                    bottomMargin = outerMargin + bottom
-                } else if (moe.shizuku.manager.ui.style.UiStyle.isMiuix) {
-                    val mm = resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_margin)
-                    val bm = resources.getDimensionPixelSize(R.dimen.ksu_nav_miuix_bottom_margin)
-                    height = resources.getDimensionPixelSize(R.dimen.ksu_nav_height_miuix)
-                    marginStart = mm
-                    marginEnd = mm
-                    bottomMargin = bm + bottom
-                } else {
-                    height = resources.getDimensionPixelSize(R.dimen.ksu_nav_height_md3) + bottom
-                    marginStart = 0
-                    marginEnd = 0
-                    bottomMargin = 0
-                }
+                val metrics = moe.shizuku.manager.ui.nav.NavMetrics.hostMetrics(
+                    moe.shizuku.manager.ui.nav.NavBarLayout.dimens(resources),
+                    moe.shizuku.manager.ui.nav.NavBarLayout.styleOf(
+                        moe.shizuku.manager.ui.style.UiStyle.current,
+                    ),
+                    bottom,
+                )
+                height = metrics.height
+                marginStart = metrics.marginStart
+                marginEnd = metrics.marginEnd
+                bottomMargin = metrics.bottomMargin
             }
             insets
         }
@@ -380,6 +360,9 @@ class MainActivity : AppActivity() {
      */
     private fun ensureAcrylicNav() {
         val binding = binding ?: return
+        // 只有 Liquid Glass 使用 BlurView 磨砂底；MD3 / Miuix 下不接线，
+        // 否则会白挂一套 BlurTarget 监听并提前把 acrylicReady 锁死。
+        if (!isGlassStyle) return
         if (!moe.shizuku.manager.ui.glass.GlassMaterials.isLiveBlurEnabled()) return
         if (acrylicReady) return
         val radius = 20f * resources.displayMetrics.density
@@ -399,10 +382,9 @@ class MainActivity : AppActivity() {
 
             // 风格状态：设置里切换后立即重组 → 宿主尺寸对齐 + 底栏形变过渡
             // glass 在此只代表 Liquid Glass 悬浮胶囊（Miuix 底栏使用官方 Miuix 组件，不挂玻璃磨砂底）
-            val glass = moe.shizuku.manager.ui.style.UiStyle.current ==
-                moe.shizuku.manager.app.ThemeHelper.UI_STYLE_GLASS
+            val glass = moe.shizuku.manager.ui.style.UiStyle.isLiquidGlass
             val miuix = moe.shizuku.manager.ui.style.UiStyle.isMiuix
-            var adaptiveNav by androidx.compose.runtime.remember(glass) {
+            var adaptiveNav by androidx.compose.runtime.remember(glass, miuix) {
                 mutableStateOf<AdaptiveTextHelper.RegionSample?>(null)
             }
             val adaptiveNavValue = adaptiveNav
@@ -415,7 +397,9 @@ class MainActivity : AppActivity() {
             // 实时磨砂也作为依赖读进来（isLiveBlurEnabled 内部订阅了 version 状态）：
             // 以前只在 AppActivity.onCreate 里读一次，所以开关拨完必须退出重进才生效。
             val liveBlur = moe.shizuku.manager.ui.glass.GlassMaterials.isLiveBlurEnabled()
-            androidx.compose.runtime.LaunchedEffect(glass, liveBlur) {
+            // miuix 必须作为 key：MD3 ↔ Miuix / Liquid Glass ↔ Miuix 运行时切换时
+            // 需要重新对齐宿主尺寸（边距 & 高度不同），只在 glass 变化时会漏掉 Miuix→MD3 之外的方向。
+            androidx.compose.runtime.LaunchedEffect(glass, miuix, liveBlur) {
                 // 快照层跟着「玻璃 + 开关」走：两者任一关掉都别再每帧重录整屏
                 val active = glass && liveBlur
                 moe.shizuku.blurview.BlurTarget.snapshotEnabled = active
@@ -426,7 +410,7 @@ class MainActivity : AppActivity() {
                 binding.navBlur.setBlurEnabled(active)
                 // onCreate 首次组合时底栏尚未完成测量，延后一帧再按实际区域取色。
                 binding.navCapsule.doOnLayout {
-                    adaptiveNav = if (glass) {
+                    adaptiveNav = if (glass || miuix) {
                         AdaptiveTextHelper.resolveBehind(binding.navCapsule)
                     } else {
                         null
@@ -436,18 +420,26 @@ class MainActivity : AppActivity() {
 
             // 入口与顺序来自用户自定义（设置 → 底部栏），改完立即重组，不重建 Activity
             val tabs = moe.shizuku.manager.ui.nav.NavTabs.visible()
-            val items = tabs.map { tab ->
-                LiquidGlassNavItem(
-                    id = tab.destinationId.toString(),
-                    label = resources.getString(tab.titleRes),
-                    icon = tab.icon,
-                    selectedIcon = tab.selectedIcon,
-                    badgeCount = if (tab.destinationId == R.id.apps_fragment) appsBadgeCount else 0,
-                )
+            // NavTabs.visible() 返回缓存列表；徽标数 / 资源不变时复用同一组 items，
+            // 避免每次重组都造新列表导致底栏（尤其 Miuix 官方组件）重建项。
+            val items = androidx.compose.runtime.remember(tabs, appsBadgeCount, resources) {
+                tabs.map { tab ->
+                    LiquidGlassNavItem(
+                        id = tab.destinationId.toString(),
+                        label = resources.getString(tab.titleRes),
+                        icon = tab.icon,
+                        selectedIcon = tab.selectedIcon,
+                        badgeCount = if (tab.destinationId == R.id.apps_fragment) appsBadgeCount else 0,
+                    )
+                }
             }
+            // 当前目的地不在底栏可见项里时底栏已由 applyNavVisibility 隐藏，highlight 不可见；
+            // 这里保持 0 作为组件要求的合法下标，同时 onSelected 做越界保护。
             val selectedIndex = tabs.indexOfFirst { it.destinationId == currentDestinationId }
                 .coerceAtLeast(0)
-            val onSelected: (Int) -> Unit = { index -> navigateToTab(tabs[index].destinationId) }
+            val onSelected: (Int) -> Unit = { index ->
+                tabs.getOrNull(index)?.let { navigateToTab(it.destinationId) }
+            }
 
             // 照搬原版用法：不套 shared-element / AnimatedContent，直接组合底栏。
             // 风格切换靠重组 + 宿主尺寸瞬时对齐，不再叠一层共享元素动画（那层是「动效打架」的来源）。
@@ -477,6 +469,22 @@ class MainActivity : AppActivity() {
                 // API < 33 无 RuntimeShader 时传 null，官方组件自动回退为主题纯色填充。
                 val navBaseColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.background.toArgb()
                 val navShowLabel = moe.shizuku.manager.ui.nav.NavTabs.showLabel()
+                // 底栏压在玻璃/壁纸上：选中与未选中项都按实际背景明暗挑可读色，
+                // 否则自定义背景明暗与主题相反时 Miuix 底栏文字会糊进背景。
+                val navGlassBgDark = adaptiveNavValue?.let {
+                    it.luminance <= AdaptiveTextHelper.DEFAULT_LUMINANCE_THRESHOLD
+                } ?: (Color(navSurfaceContainer).luminance() < 0.5f)
+                val navGlassBgRef = if (navGlassBgDark) Color.Black else Color.White
+                val miuixSelectedColor = moe.shizuku.manager.ui.theme.Contrast.ensureReadable(
+                    Color(navAccent),
+                    navGlassBgRef,
+                    4.5f,
+                )
+                val miuixUnselectedColor = if (adaptiveNavValue != null) {
+                    adaptiveOnSurfaceVariant
+                } else {
+                    Color(navOnSurfaceVariant)
+                }
                 val backdrop = if (moe.shizuku.manager.ui.glass.MiuixGlassBridge.shaderSupported()) {
                     val sourceView = binding.blurTarget
                     androidx.compose.runtime.remember(sourceView, navBaseColor) {
@@ -497,6 +505,8 @@ class MainActivity : AppActivity() {
                     modifier = barModifier,
                     bottomInset = 0.dp,
                     showLabel = navShowLabel,
+                    selectedColor = miuixSelectedColor,
+                    unselectedColor = miuixUnselectedColor,
                 )
             } else {
                 Md3NavBar(
@@ -514,7 +524,7 @@ class MainActivity : AppActivity() {
                         badgeText = Color(navOnAccent),
                     ),
                     modifier = barModifier,
-                    // Material 3 规范：带文字标签的底栏高 80dp
+                    // Material 3 Expressive ShortNavigationBar 规范：带文字标签的底栏高 64dp
                     barHeight = with(density) {
                         resources.getDimension(R.dimen.ksu_nav_height_md3).toDp()
                     },
@@ -525,7 +535,7 @@ class MainActivity : AppActivity() {
     }
 
     private fun resolveNavColors() {
-        navAccent = ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorPrimary)
+        navAccent = ResourceUtils.resolveColor(theme, androidx.appcompat.R.attr.colorPrimary)
         navOnAccent = ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorOnPrimary)
         navOnSurfaceVariant =
             ResourceUtils.resolveColor(theme, com.google.android.material.R.attr.colorOnSurfaceVariant)

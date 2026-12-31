@@ -1190,7 +1190,13 @@ private fun AboutPage(
                         Text(
                             text = "v" + state.versionName,
                             style = MaterialTheme.typography.labelMedium,
-                            color = palette.accent,
+                            color = moe.shizuku.manager.ui.hint.ensureReadable(
+                                palette.accent,
+                                moe.shizuku.manager.ui.theme.Contrast.flatten(
+                                    palette.accent.copy(alpha = 0.16f),
+                                    palette.cardSurface,
+                                ),
+                            ),
                         )
                     }
                 }
@@ -1327,7 +1333,7 @@ private fun AboutPage(
                     Text(
                         text = stringResource(R.string.settings_tap_version_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = palette.variant.copy(alpha = 0.7f),
+                        color = palette.variant,
                         modifier = Modifier.padding(top = 6.dp),
                     )
                 }
@@ -1662,30 +1668,49 @@ private fun SettingSegmentedRow(
         Text(text = title, style = MaterialTheme.typography.bodyLarge, color = palette.onCard)
         Spacer(Modifier.height(8.dp))
 
-        if (moe.shizuku.manager.ui.style.UiStyle.isMiuix) {
-            // Miuix 官方玻璃标签栏（miuix-glass GlassTabRow）：独立玻璃胶囊选项 + 主题色选中块 + 边缘光。
+        // 偏好里可能是旧值或损坏值：indexOf 为 -1 时不能当第一项高亮。
+        val selectedIndex = values.indexOf(selected)
+        val backdrop = moe.shizuku.manager.ui.glass.MiuixGlassBridge.LocalBackdrop.current
+
+        if (moe.shizuku.manager.ui.style.UiStyle.isMiuix && selectedIndex >= 0) {
+            // Miuix 官方玻璃标签栏（miux-glass GlassTabRow）：独立玻璃胶囊选项 + 主题色选中块 + 边缘光。
+            // 官方组件内部会把非法下标 coerce 成 0，所以只有确认命中候选值时才走这里；
+            // 没有 backdrop（对话框 / 非 HintPage 宿主）时给轨道一个可见的兜底色。
+            val tabContainerColor = if (backdrop == null) {
+                palette.card.copy(alpha = 0.55f)
+            } else {
+                androidx.compose.ui.graphics.Color.Transparent
+            }
+            val baseTabColors = top.yukonga.miuix.kmp.glass.GlassTabRowDefaults.primaryColors(
+                selectedContainerColor = palette.accent,
+                containerColor = tabContainerColor,
+            )
+            // 官方 primaryColors 的选中/未选中文字固定为白/黑（按 MiuixTheme 明暗），
+            // 自定义背景翻转或与主题相反时会撞色 —— 显式覆盖为调色板里已校验过的可读色。
+            val tabColors = baseTabColors.copy(
+                selectedContentColor = palette.onAccent,
+                contentColor = palette.onCard,
+            )
             top.yukonga.miuix.kmp.glass.GlassTabRow(
                 tabs = labels,
-                selectedIndex = values.indexOf(selected).coerceAtLeast(0),
-                onSelect = { index -> onSelect(values[index]) },
-                backdrop = moe.shizuku.manager.ui.glass.MiuixGlassBridge.LocalBackdrop.current,
+                selectedIndex = selectedIndex,
+                onSelect = { index -> values.getOrNull(index)?.let(onSelect) },
+                backdrop = backdrop,
                 modifier = Modifier.fillMaxWidth(),
                 height = 42.dp,
                 tabGap = 8.dp,
-                colors = top.yukonga.miuix.kmp.glass.GlassTabRowDefaults.primaryColors(
-                    selectedContainerColor = palette.accent,
-                    containerColor = androidx.compose.ui.graphics.Color.Transparent,
-                ),
+                colors = tabColors,
             )
             return@Column
         }
 
         if (palette.style == moe.shizuku.manager.ui.hint.HintStyle.GLASS) {
-            // 和底部导航同一套滑块设计（拖动 + 点击 + 弹簧吸附），尺寸收小
+            // 和底部导航同一套滑块设计（拖动 + 点击 + 弹簧吸附），尺寸收小。
+            // selectedIndex 允许为 -1：无匹配项时不画滑块、不高亮任何一项。
             moe.shizuku.manager.ui.glass.GlassOptionSlider(
                 options = labels,
-                selectedIndex = values.indexOf(selected).coerceAtLeast(0),
-                onSelected = { onSelect(values[it]) },
+                selectedIndex = selectedIndex,
+                onSelected = { index -> values.getOrNull(index)?.let(onSelect) },
                 modifier = Modifier.padding(horizontal = 2.dp),
                 thumbColor = palette.accent,
                 thumbContentColor = palette.onAccent,
@@ -1696,26 +1721,13 @@ private fun SettingSegmentedRow(
             return@Column
         }
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-            labels.forEachIndexed { index, label ->
-                SegmentedButton(
-                    selected = values[index] == selected,
-                    onClick = { onSelect(values[index]) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = labels.size),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = palette.accent,
-                        activeContentColor = palette.onAccent,
-                        inactiveContainerColor = Color.Transparent,
-                        inactiveContentColor = palette.variant,
-                        activeBorderColor = Color.Transparent,
-                        inactiveBorderColor = palette.variant.copy(alpha = 0.4f),
-                    ),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(text = label, style = MaterialTheme.typography.labelMedium)
-                }
-            }
-        }
+        // MD3：官方 Material 3 Expressive 单选 ButtonGroup（替代旧版 SegmentedButton）
+        moe.shizuku.manager.ui.md3.Md3SingleChoiceButtonGroup(
+            labels = labels,
+            selectedIndex = selectedIndex,
+            onSelected = { index -> values.getOrNull(index)?.let(onSelect) },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

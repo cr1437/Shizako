@@ -125,7 +125,7 @@ class ServerStatusViewHolder(private val binding: HomeServerStatusBinding, root:
         val card = binding.root as com.google.android.material.card.MaterialCardView
         val content = MaterialColors.getColor(card, contentAttr)
 
-        if (ThemeHelper.isUsingGlass()) {
+        if (ThemeHelper.isGlassPipeline()) {
             // 玻璃风格：和首页其它卡片同一套观感 —— 半透明底、无边框、无高光。
             // 只把状态色当薄薄一层染色，别把卡片刷成不透明色块。
             val tint = MaterialColors.getColor(card, containerAttr)

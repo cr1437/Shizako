@@ -120,6 +120,15 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profi
 powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profile Full
 ```
 
+Linux / macOS / CI 使用等价脚本，档位、日志路径与输出字段一致：
+
+```bash
+bash tools/agent/agent-gate.sh --profile Fast
+bash tools/agent/agent-gate.sh --profile Compile
+bash tools/agent/agent-gate.sh --profile Module
+bash tools/agent/agent-gate.sh --profile Full
+```
+
 选择规则：
 
 - Fast：编辑过程中跑相关纯逻辑单测。
@@ -132,6 +141,12 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 -Profi
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 `
   -Profile Fast -Tests "*TargetTest*"
+```
+
+定向测试（Linux / macOS / CI）：
+
+```bash
+bash tools/agent/agent-gate.sh --profile Fast --tests "*TargetTest*"
 ```
 
 证据位于 `build/agent-gate/`。报告必须包含档位、退出码、耗时和日志/JSON 路径。
@@ -158,6 +173,7 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 `
 ### 人工审查门（强制）
 
 - 每个非平凡编码任务结束时状态必须是 `等待人工审查`，不能自行宣告最终完成。
+  门禁摘要与终端输出里的对应状态是 `AGENT_STATE=AWAITING_HUMAN_REVIEW`。
 - Agent 可以完成实现、静态检查、构建、单测和设备验证，但这些结果只代表“可进入人工审查”，
   不代表已经验收。
 - 未经用户明确确认，不 commit、不 push、不 tag、不发 release、不上传产物。
@@ -169,6 +185,7 @@ powershell -ExecutionPolicy Bypass -File tools/agent/Invoke-AgentGate.ps1 `
 
 - 当用户宣布任务将要完成、要求收尾或准备提交时，必须对全部 Markdown 运行：
   `powershell -ExecutionPolicy Bypass -File tools/agent/Test-AgentContext.ps1`
+  （Linux / macOS / CI 用等价脚本 `bash tools/agent/agent-context.sh`）。
 - 该检查会继续调用 `tools/agent/Test-ProjectDocs.py`，扫描项目内全部 Markdown 的
   UTF-8、乱码、相对链接、重复标题、受控文档数量与结构、架构分区、经验文档分区，
   以及版本草稿的完整分区、顺序、`STATUS: ACCUMULATING` 和实际可写性。

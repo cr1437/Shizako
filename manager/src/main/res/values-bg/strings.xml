@@ -137,7 +137,7 @@
     <string name="about_based_on">Базирано на</string>
     <string name="about_based_on_text">проекта с отворен код %s</string>
     <string name="about_license">Лиценз</string>
-    <string name="about_footer">Shizako — Създадено с ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Спиране на Shizako</string>
     <string name="dialog_stop_message">Услугата Shizako ще бъде спряна.</string>
     <string name="notification_channel_service_status">Статус на стартиране на услугата</string>

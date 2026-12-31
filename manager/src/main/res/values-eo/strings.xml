@@ -141,7 +141,7 @@ La eksporta funkcio uzas SAF (Storage Access Framework). Oni raportas, ke MIUI r
     <string name="about_based_on">Bazita sur</string>
     <string name="about_based_on_text">la malfermitkoda projekto %s</string>
     <string name="about_license">Permesilo</string>
-    <string name="about_footer">Shizako — Farita kun ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Haltigi Shizako</string>
     <string name="dialog_stop_message">La servo de Shizako estos haltigita.</string>
     <string name="notification_channel_service_status">Stato de servisstartigo</string>

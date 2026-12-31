@@ -363,8 +363,13 @@ object BatchExecutor {
         item: BatchItemResult,
     ): BatchItemResult {
         val snap = record.snapshotOf(item.packageName)
+        // 快照缺失时无法判断「原本有没有权限」：不能按原本无授权处理去撤销，
+        // 否则会误撤用户自己早已授予、并非本批次新增的授权。跳过并说明原因。
+        if (snap == null) {
+            return skipped(item, str(context, R.string.batch_reason_no_snapshot))
+        }
         // 快照里本来就有权限 → 不是本批次新增的，不动
-        if (snap?.hadPermission == true) {
+        if (snap.hadPermission) {
             return skipped(item, str(context, R.string.batch_reason_already))
         }
         if (!isInstalled(context, item.packageName)) {
@@ -390,15 +395,20 @@ object BatchExecutor {
         record: BatchOperationRecord,
         item: BatchItemResult,
     ): BatchItemResult {
-        val snap = record.snapshotOf(item.packageName)
         if (!isInstalled(context, item.packageName)) {
             // 应用已卸载：白名单条目顺手清掉，但按「已不存在」记 SKIPPED（不计失败）
             runCatching { DhizukuSettings.revoke(item.uid) }
             return skipped(item, str(context, R.string.batch_reason_gone))
         }
-        val oldScopes = snap?.existingScopes ?: emptyList()
+        // 快照缺失（或旧快照没记录 scopes）时不能按 emptyList 写回：那会把应用当前的
+        // 所有委派清空，包括用户原有、并非本批次新增的 scopes；也不撤白名单。
+        val snap = record.snapshotOf(item.packageName)
+        val oldScopes = snap?.existingScopes
+        if (snap == null || oldScopes == null) {
+            return skipped(item, str(context, R.string.batch_reason_no_snapshot))
+        }
         return try {
-            if (snap?.hadPermission != true) {
+            if (!snap.hadPermission) {
                 // 本批次新加的白名单：撤掉
                 DhizukuSettings.revoke(item.uid)
             }
@@ -408,7 +418,7 @@ object BatchExecutor {
                 val error = DhizukuScopes.write(context, item.packageName, oldScopes)
                 if (error != null) return failed(item, error)
             }
-            val grantedOk = snap?.hadPermission == true || !DhizukuSettings.isGranted(item.uid)
+            val grantedOk = snap.hadPermission || !DhizukuSettings.isGranted(item.uid)
             val scopesOk = !DhizukuScopes.isSupported() ||
                 DhizukuScopes.read(context, item.packageName).sorted() == oldScopes.sorted()
             if (grantedOk && scopesOk) {

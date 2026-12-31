@@ -55,7 +55,7 @@ object GlassWindow {
      */
     @JvmStatic
     fun applyIfGlass(dialog: Dialog?) {
-        if (!moe.shizuku.manager.app.ThemeHelper.isUsingGlass()) return
+        if (!moe.shizuku.manager.app.ThemeHelper.isGlassPipeline()) return
         applyTo(dialog)
     }
 
@@ -70,6 +70,15 @@ object GlassWindow {
     /** 给任意窗口套上玻璃窗口效果。 */
     @JvmStatic
     fun applyTo(window: Window, background: Drawable?) {
+        // 自定义背景图明暗与主题相反时，主题里的文字已经翻成亮/暗字：
+        // 此时窗口底不能再是固定的浅/深玻璃色，而是用与主题一致的实色表面，保证弹窗内文字可读。
+        if (moe.shizuku.manager.app.AppActivity.textAdaptationMode(window.context) !=
+            moe.shizuku.manager.app.GlassTextAdaptation.MODE_NONE
+        ) {
+            applyFlippedSurface(window)
+            return
+        }
+
         val bg = background
             ?: window.context.getDrawable(R.drawable.window_background_glass)
             ?: return
@@ -84,6 +93,27 @@ object GlassWindow {
             return
         }
         applyBlurApi31(window, bg)
+    }
+
+    /** 背景明暗与主题相反时的弹窗底：使用主题里已翻转的有效表面色（不透明，配对应文字色）。 */
+    private fun applyFlippedSurface(window: Window) {
+        val context = window.context
+        val color = com.google.android.material.color.MaterialColors.getColor(
+            context,
+            com.google.android.material.R.attr.colorSurface,
+            android.graphics.Color.rgb(28, 27, 31),
+        )
+        val radius = 28f * context.resources.displayMetrics.density
+        val bg = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(color)
+        }
+        window.setBackgroundDrawable(bg)
+        window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        window.setDimAmount(DIM_NO_BLUR)
+        if (isSupported) {
+            window.setBackgroundBlurRadius(0)
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.S)

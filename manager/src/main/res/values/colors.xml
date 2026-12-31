@@ -47,7 +47,6 @@
     <!-- 顶部（状态栏 + 标题栏）渐变遮罩的起始色：让白色标题在任何壁纸上都看得清 -->
     <color name="appbar_scrim_top">#00000000</color>
     <!-- 顶部标题文字：纯白 + 阴影 -->
-    <color name="appbar_title">#FFFFFFFF</color>
     <!-- 分段切换条（应用页两个 Tab）：指示器 = 选中那一格的胶囊底；未选中文字单独一档灰 -->
     <color name="segmented_indicator_md3">#1F000000</color>
     <color name="segmented_indicator_glass">#14000000</color>
@@ -66,4 +65,34 @@
     <color name="miuix_on_surface_variant">#99000000</color>
     <color name="miuix_outline">#FFD9D9D9</color>
     <color name="miuix_divider">#FFE0E0E0</color>
+
+    <!-- ══════════ 自定义背景图的「明暗翻转」配色 ══════════
+         背景图明暗与主题深浅相反时（浅色主题 + 夜景图 / 深色主题 + 浅色图），
+         文字、卡片与对话框统一翻到与背景一致的方向：深背景用亮字，浅背景用暗字。
+         这组颜色不随 night 资源变化，只由 Overlay 显式叠加。 -->
+    <color name="glass_flip_dark_surface">#FF101014</color>
+    <color name="glass_flip_dark_surface_container_low">#FF16161B</color>
+    <color name="glass_flip_dark_surface_container">#FF1B1B21</color>
+    <color name="glass_flip_dark_surface_container_high">#FF22222A</color>
+    <color name="glass_flip_dark_surface_container_highest">#FF2A2A33</color>
+    <color name="glass_flip_dark_surface_variant">#FF23232B</color>
+    <color name="glass_flip_dark_on_surface">#FFF2F2F5</color>
+    <color name="glass_flip_dark_on_surface_variant">#FFCFCFD6</color>
+    <color name="glass_flip_dark_outline">#FF9A9AA3</color>
+    <color name="glass_flip_dark_outline_variant">#FF4A4A55</color>
+
+    <color name="glass_flip_light_surface">#FFF7F7FA</color>
+    <color name="glass_flip_light_surface_container_low">#FFF1F1F6</color>
+    <color name="glass_flip_light_surface_container">#FFFAFAFD</color>
+    <color name="glass_flip_light_surface_container_high">#FFFFFFFF</color>
+    <color name="glass_flip_light_surface_container_highest">#FFECECF2</color>
+    <color name="glass_flip_light_surface_variant">#FFE9E9EF</color>
+    <color name="glass_flip_light_on_surface">#FF16161C</color>
+    <color name="glass_flip_light_on_surface_variant">#FF45454F</color>
+    <color name="glass_flip_light_outline">#FF74747E</color>
+    <color name="glass_flip_light_outline_variant">#FFC8C8D0</color>
+
+    <!-- 浅色背景下自定义背景图用的卡片罩层（不随 night 变化） -->
+    <color name="glass_card_fill_top_light_bg">#14000000</color>
+    <color name="glass_card_fill_bottom_light_bg">#0D000000</color>
 </resources>

@@ -145,7 +145,7 @@ fun BackgroundCropDialog(
                     )
                     Text(
                         text = stringResource(R.string.settings_bg_crop_locked, ratioLabel(image)),
-                        color = Color(0x66FFFFFF),
+                        color = Color(0x99FFFFFF),
                         textAlign = TextAlign.Center,
                         style = androidx.compose.material3.MaterialTheme.typography.labelSmall,
                     )

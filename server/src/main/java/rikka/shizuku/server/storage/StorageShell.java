@@ -104,7 +104,7 @@ final class StorageShell {
      * 起一个进程，把它的 stdout 通过 {@link ParcelFileDescriptor} 管道流式交给客户端。
      * stderr 收到 {@code errorSink}（失败时用来给出可读原因）。
      */
-    static ParcelFileDescriptor pipe(String script, StringBuilder errorSink, String... args) throws IOException {
+    static ParcelFileDescriptor pipe(String script, StringBuffer errorSink, String... args) throws IOException {
         final Process process = start(false, script, args);
         final ParcelFileDescriptor[] fds = ParcelFileDescriptor.createPipe();
 
@@ -133,8 +133,13 @@ final class StorageShell {
             try (InputStream in = process.getErrorStream()) {
                 int n;
                 while ((n = in.read(buf)) > 0) {
-                    if (errorSink != null && errorSink.length() < 4096) {
-                        errorSink.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                    if (errorSink != null) {
+                        // errorSink 由本线程写、调用线程随后读：容量判断与 append 必须在同一把锁内
+                        synchronized (errorSink) {
+                            if (errorSink.length() < 4096) {
+                                errorSink.append(new String(buf, 0, n, StandardCharsets.UTF_8));
+                            }
+                        }
                     }
                 }
             } catch (IOException ignored) {

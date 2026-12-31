@@ -175,7 +175,7 @@ Poate fi necesar să repornești Shizako pentru ca operațiunea să intre în vi
     <string name="about_based_on">Bazat pe</string>
     <string name="about_based_on_text">proiectul open source %s</string>
     <string name="about_license">Licență</string>
-    <string name="about_footer">Shizako — făcut cu ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Starea serviciului</string>
     <string name="tile_service_label">Serviciul Shizako</string>
     <string name="tile_service_subtitle_running">Rulează</string>

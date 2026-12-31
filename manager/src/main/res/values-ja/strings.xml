@@ -173,7 +173,7 @@
     <string name="about_based_on">ベース</string>
     <string name="about_based_on_text">%s オープンソースプロジェクト</string>
     <string name="about_license">ライセンス</string>
-    <string name="about_footer">Shizako — ❤️ を込めて作りました</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">サービスの状態</string>
     <string name="tile_service_label">Shizako サービス</string>
     <string name="tile_service_subtitle_running">実行中</string>

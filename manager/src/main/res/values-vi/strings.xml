@@ -167,7 +167,7 @@ Chức năng xuất sử dụng SAF (Khung Truy cập Bộ nhớ). Có báo cáo
     <string name="about_based_on">Dựa trên</string>
     <string name="about_based_on_text">dự án mã nguồn mở %s</string>
     <string name="about_license">Giấy phép</string>
-    <string name="about_footer">Shizako — làm bằng ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="notification_channel_status">Trạng thái dịch vụ</string>
     <string name="tile_service_label">Dịch vụ Shizako</string>
     <string name="tile_service_subtitle_running">Đang chạy</string>

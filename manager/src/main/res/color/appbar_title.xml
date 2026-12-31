@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 顶栏标题色：跟随当前实际生效的 onSurface（主题 / 自定义背景明暗翻转后的结果），
+     不再写死纯白导致浅色主题或浅色背景上白字发虚。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorOnSurface" />
+</selector>

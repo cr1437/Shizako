@@ -138,7 +138,7 @@ Exportfunktionen använder SAF (Storage Access Framework). Det har rapporterats 
     <string name="about_based_on">Baserad på</string>
     <string name="about_based_on_text">open source-projektet %s</string>
     <string name="about_license">Licens</string>
-    <string name="about_footer">Shizako — skapat med ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="action_stop">Stoppa Shizako</string>
     <string name="dialog_stop_message">Shizako-tjänsten kommer att stoppas.</string>
     <string name="notification_channel_service_status">Tjänstens startstatus</string>

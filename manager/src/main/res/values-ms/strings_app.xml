@@ -409,7 +409,7 @@
     <string name="toolbox_summary_terminal">Guna Shizako dari aplikasi terminal kegemaran anda</string>
     <string name="activation_dhizuku_warning">Nota: semua akaun pada peranti mesti dibuang sebelum pengaktifan, jika tidak arahan akan gagal. Sesetengah ciri (cth. Cari Peranti) mungkin terjejas selepas itu.</string>
     <string name="comput_ai_title">Penjelasan AI</string>
-    <string name="about_footer">Shizako — Dibuat dengan ❤️</string>
+    <string name="about_footer">Shizako</string>
     <string name="about_license_text">Apache License 2.0</string>
     <string name="catalog_empty">Tiada apa ditemui — cuba kata kunci lain</string>
     <string name="settings_module_catalog_summary">Layari modul yang diterbitkan di GitHub</string>
