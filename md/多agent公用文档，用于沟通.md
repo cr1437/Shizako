@@ -212,6 +212,30 @@
   均完整通过。
 - 遗留：本机当前 AGP 9.1.1 未改，因此本机 release 构建在转换前会卡在该任务。
 
+### dl.google.com DNS 被墙时 Gradle 构建失败（2026-12-31）
+
+- 触发：依赖升级（如 miuix 0.9.5-rc08）后首次构建，`Could not GET 'https://dl.google.com/...'`、
+  `Repository Google is disabled due to earlier error`、`不知道这样的主机`。
+- 根因：本机 DNS 解析不了 dl.google.com；Maven Central 直连可用，但 google() 仓库
+  连接错误会拖垮整个依赖解析。`GRADLE_OPTS` 里的 `-Dhttps.proxyHost` 不会传进构建
+  daemon，加了也不生效。
+- 处理：在 `E:/build-env/gradle-home/gradle.properties`（用户级，不进仓库）写
+  `systemProp.https.proxyHost=127.0.0.1`、`systemProp.https.proxyPort=7890`（http 同理，
+  nonProxyHosts=localhost|127.0.0.1），走本机代理后 dl.google.com 可达（404 会被正常
+  跳过），构件从 Maven Central 拉取。该文件已落盘，后续构建无需再配。
+- 验证：2026-12-31 加配置后 Module 档完整通过（含 miuix 0.9.5-rc08 首次下载）。
+
+### prefab 中文临时路径复现同类乱码，ASCII TEMP 可规避（2026-12-31）
+
+- 触发：`:rish:configureCMakeDebug[arm64-v8a]` 报 `[CXX1429]`，症状与上面 LF 条目相同
+  （`'-enable-native-access' 不是内部或外部命令`、`om.google.prefab...`）。
+- 本轮实测：不转 CRLF，改为把 `TMP/TEMP` 指到纯 ASCII 目录
+  （`export TMP=E:\\build-env\\tmp TEMP=E:\\build-env\\tmp`，目录先建好）后重跑同一
+  任务即通过——`java.io.tmpdir` 里的 `agp-prefab-staging*` 路径不再含中文用户名，bat
+  内路径可正确解析。与 LF 转换两种修复可叠加；若 ASCII TEMP 无效再按 LF 条目处理。
+- 验证：2026-12-31 Module 档在 ASCII TEMP + 代理下全量通过（rish/manager 四 ABI
+  CMake 全部成功）。
+
 ## ADB
 
 ### adb 调用可能挂住工具进程
@@ -438,6 +462,34 @@
   `getApplications`、StorageProxy 删除/恢复与 `DhizukuPermissionActivity` 伪造 UID 测试。
 - 遗留：`build/` 临时探针默认不进仓库；构建临时模块时要临时提供 settings include，
   并在构建前关闭模拟器，构建完成后恢复设置。
+
+### API 37.2 镜像无法截屏/录屏，UI 验证只能用 API 36（2026-12-31）
+
+- 触发：在 `ShizakoNoGoogleAPI37`（API 37.2 x86_64）上做 UI 验证。
+- 根因：guest 侧 `screencap` 直接 abort（`Assertion failed: !rcEnc->featureInfo()
+  ->hasReadColorBufferDma`），`-gpu auto`/`swiftshader_indirect`、`-feature
+  -ReadColorBufferDma` 均无效；`screenrecord` 也报 `Encoder failed (err=-38)`。
+  模拟器 37.3.10 与该镜像组合的 goldfish/DMA 特性不匹配。
+- 处理：UI 验证用 API 36 AVD（`ShizakoNoGoogleAPI36`，Android 16，满足 Android 13+
+  主路径与 E1 需求）；API 37.2 只能跑构建/单测级验证。
+- 验证：2026-12-31 API 36 上 screencap 正常，完成全部截图验证。
+
+### shell 用户不能 kill 应用进程（2026-12-31）
+
+- 触发：C1 类场景需要强杀管理器进程。
+- 根因：API 36 AOSP 镜像上 `adb shell kill <app_pid>` 返回 `Operation not permitted`。
+- 处理：用 `am force-stop <pkg>` 等效强杀；server 进程（`shizako_server`，shell uid）
+  可直接 kill，重启由应用 watchdog/广播自动拉起。
+- 验证：2026-12-31 force-stop 后重新发起授权流程，回调正常。
+
+### 设备所有者转移给非 testOnly 应用后无法收回（2026-12-31）
+
+- 触发：D5/D6 验证把 DO 转给 com.example.dotarget 后想切回 Shizako 继续测 Dhizuku。
+- 根因：接收端非 testOnly 时 `dpm remove-active-admin` 报 non-test admin、卸载报
+  `DELETE_FAILED_DEVICE_POLICY_MANAGER`、设置 UI 停用也被拒；重装 testOnly 版也救不回。
+- 处理：DO 转移测试放最后做，或者接受 wipe-data 重置（`emulator -wipe-data`，注意
+  之后要走一遍应用引导向导，免责声明必须滚到底才能勾选）。测试接收端 APK 在
+  `E:/build-env/dotarget/`（未提交仓库）。
 
 ## 手机 / 测试数据
 
