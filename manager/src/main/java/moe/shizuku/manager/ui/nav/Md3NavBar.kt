@@ -58,7 +58,11 @@ fun Md3NavBar(
             .height(barHeight + bottomInset),
     ) {
         ShortNavigationBar(
-            modifier = Modifier.fillMaxSize(),
+            // 不能传 fillMaxSize / fillMaxWidth：Material 3 1.5.0 的 EqualWeight 测量在
+            // 「minWidth 紧约束」下会用 constraints.constrain(Constraints.fixed(itemWidth))，
+            // 把每个 item 都撑成整条宽度，最后只有第一个可见（上游已知问题）。
+            // 只固定高度、不固定宽度，让内部 Layout 收到 minWidth=0，再按 maxWidth 均分四项。
+            modifier = Modifier.height(barHeight + bottomInset),
             containerColor = colors.container,
             contentColor = colors.unselectedText,
             windowInsets = WindowInsets(bottom = bottomInset),

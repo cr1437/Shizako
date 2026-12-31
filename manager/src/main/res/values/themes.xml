@@ -136,6 +136,13 @@
         <item name="colorOnSurfaceVariant">@color/glass_flip_dark_on_surface_variant</item>
         <item name="colorOutline">@color/glass_flip_dark_outline</item>
         <item name="colorOutlineVariant">@color/glass_flip_dark_outline_variant</item>
+        <!-- AppCompat / 平台 AlertDialog 的正文与标题走 ?android:textColorPrimary（基主题里是
+             具体色值，不会被 colorOnSurface 覆盖）：不翻的话「浅色底 + 白字」的弹窗会看不清。 -->
+        <item name="android:textColorPrimary">@color/glass_flip_dark_on_surface</item>
+        <item name="android:textColorSecondary">@color/glass_flip_dark_on_surface_variant</item>
+        <item name="android:textColorTertiary">@color/glass_flip_dark_on_surface_variant</item>
+        <item name="android:textColorAlertDialogListItem">@color/glass_flip_dark_on_surface</item>
+        <item name="android:textColorHint">@color/glass_flip_dark_outline</item>
     </style>
 
     <!-- ══════════ 文字自适应（深色主题 + 浅色自定义背景）══════════
@@ -166,6 +173,13 @@
         <item name="colorOnSurfaceVariant">@color/glass_flip_light_on_surface_variant</item>
         <item name="colorOutline">@color/glass_flip_light_outline</item>
         <item name="colorOutlineVariant">@color/glass_flip_light_outline_variant</item>
+        <!-- 同 OnDarkBackground：AppCompat / 平台 AlertDialog 用 ?android:textColorPrimary，
+             深色主题 + 浅色壁纸时它仍是浅色，会与翻转后的浅色弹窗底撞色。 -->
+        <item name="android:textColorPrimary">@color/glass_flip_light_on_surface</item>
+        <item name="android:textColorSecondary">@color/glass_flip_light_on_surface_variant</item>
+        <item name="android:textColorTertiary">@color/glass_flip_light_on_surface_variant</item>
+        <item name="android:textColorAlertDialogListItem">@color/glass_flip_light_on_surface</item>
+        <item name="android:textColorHint">@color/glass_flip_light_outline</item>
     </style>
 
     <!-- ══════════ Miuix / HyperOS 玻璃风格（设置 → 界面风格 = Miuix）══════════

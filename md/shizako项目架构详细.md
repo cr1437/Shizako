@@ -367,7 +367,11 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
   - `ShizakoTheme` 在 `md3` 下改用官方 `MaterialExpressiveTheme`（Expressive shapes、
     `MotionScheme.expressive()` 与官方排印），颜色仍由 XML 主题解析注入，保留主题色与动态取色；
   - 底栏 `ui/nav/Md3NavBar.kt` 使用官方 `ShortNavigationBar` + `ShortNavigationBarItem`
-    （M3 Expressive 短导航栏，默认高 64dp，`ksu_nav_height_md3=64dp`），只传入主题色与徽标；
+    （M3 Expressive 短导航栏，默认高 64dp，`ksu_nav_height_md3=64dp`），只传入主题色与徽标。
+    **不要给 `ShortNavigationBar` 传 `fillMaxSize()` / `fillMaxWidth()`**：Material3 1.5.0 的
+    `EqualWeightContentMeasurePolicy` 在紧宽度约束（`minWidth == maxWidth`）下用
+    `constraints.constrain(Constraints.fixed(itemWidth))` 会把每个 item 撑成整条宽度、只显示第一项
+    （上游 issue #41）。只固定高度、让内部 Layout 收到 `minWidth = 0` 才会按 `maxWidth` 均分；
   - `HintCard`、`HintPrimaryButton`、`HintSecondaryButton` 的 MD3 分支直接使用官方
     `Card`（`CardDefaults.shape/colors`）、`Button`、`OutlinedButton` 的默认 token，
     不再手写圆角 / 颜色 / 禁用态；
@@ -473,6 +477,9 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     surface 容器、accent 同样翻转）。Overlay 同时覆盖 View 的 `colorOnSurface*` /
     `colorSurface*` / `colorPrimary` / `colorError` 与 Compose `ShizakoTheme` 解析出的
     `ColorScheme` / `MiuixTheme`，因此标题、卡片、按钮、输入框、弹窗一起保持一致；
+    两层 Overlay 同时覆盖 `android:textColorPrimary` / `textColorSecondary` / `textColorTertiary` /
+    `textColorAlertDialogListItem` / `textColorHint` —— AppCompat / 平台 `AlertDialog` 的正文与
+    标题读的是 `?android:textColorPrimary`（基主题里是具体色值），不翻会出现「浅底白字」；
     `GlassWindow` 在翻转模式下改用与主题一致的不透明圆角表面，避免固定的浅/深玻璃底
     与翻转后的文字撞色；MD3 风格不使用自定义壁纸（`AppActivity.applyCustomBackground`
     直接回落 `android:windowBackground`），防止独立页面透明区域透出图片。

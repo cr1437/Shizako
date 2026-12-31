@@ -223,18 +223,21 @@ bash tools/agent/agent-gate.sh --profile Full     # 追加 assembleRelease / R8
 复验环境：Windows 11 + JDK 21（E:/build-env/sdk/jdk/jdk-21.0.2）+ Android SDK（platform 37.2、build-tools 37.0.0、NDK 29.0.14206865）、AVD `ShizakoNoGoogleAPI36`（Android 16 / API 36，x86_64，1080x2400，host GPU）。目标提交 b138c53。
 本机构建补充：dl.google.com DNS 被墙，需在 GRADLE_USER_HOME 的 gradle.properties 写 systemProp 代理；AGP prefab 生成的 bat 含中文用户名临时路径会编码错乱，需把 `TMP/TEMP` 指到纯 ASCII 目录（如 E:/build-env/tmp）。上述两项已固化在本机 gradle-home，不影响仓库。
 
-### 5.1 失败项（产品缺陷，待修复）
+### 5.1 失败项（产品缺陷，已修复待复验）
 
 1. **MD3 风格底栏只渲染 1 个 Tab**（A1/A2，高危：MD3 下无法导航到其他页面）
    - 现象：`ui_style=md3` 时底栏仅剩居中的「首页」item（uiautomator 确认底栏只有 1 个 item 节点）；`miuix`/`glass` 下 4 个 Tab 正常。可稳定复现（风格切换与重启均复现）。
    - 线索：偏好 `nav_tab_hidden=logs,modules,comput`、`feature_mode=advanced`，`NavTabs.visible()` 理应返回 4 项（manager/src/main/java/moe/shizuku/manager/ui/nav/NavTabs.kt:222-225）；官方 material3 1.5.0 `ShortNavigationBar` 对传入 item 无折叠逻辑；`Md3NavBar`（manager/src/main/java/moe/shizuku/manager/ui/nav/Md3NavBar.kt:66-113）按 `items.forEachIndexed` 渲染。数据源与组件源码均无明显问题，需在真机/调试器下进一步定位（怀疑 `items` 列表在该组合路径下实际只有 1 项，或 Expressive 组件在 4 项 + 长标签下测量异常）。
    - 复现：设置偏好 `ui_style=md3` 重启应用即可。
+   - **修复**：根因是 Material3 1.5.0 `ShortNavigationBar` 的 `EqualWeightContentMeasurePolicy` 在父级传入紧宽度约束（`fillMaxSize` 导致 `minWidth == maxWidth`）时，用 `constraints.constrain(Constraints.fixed(itemWidth))` 会把每个 item 撑成整条宽度、后续 item 被裁到视口外（上游 known issue）。`Md3NavBar` 改为只给 `ShortNavigationBar` 固定高度、不再传 `fillMaxSize/fillMaxWidth`，让内部 Layout 收到 `minWidth = 0` 后按 `maxWidth` 均分四项。待复验。
 2. **深色主题 + 浅色自定义壁纸下，Miuix 弹窗文字沉底**（B5）
    - 现象：深色主题配浅色壁纸时，「停止服务」等 Miuix 弹窗为浅色底 + 浅灰标题文字，几乎不可读；与「黑色夜间主题」开关无关。深色主题+深色壁纸、浅色主题各组合均正常。
    - 推断：弹窗底色按背景图明暗自适应、文字色按主题深浅取值，两者在该组合下方向相反。相关：弹窗配色自适应链路（AppActivity.kt / GlassTextAdaptation.kt / HintScaffold palette）。
+   - **修复**：该弹窗走平台 / AppCompat `AlertDialog`，正文使用 `?android:textColorPrimary`，基主题里是具体色值，不会被翻转 Overlay 的 `colorOnSurface` 覆盖。`ThemeOverlay.Glass.OnDarkBackground` / `OnLightBackground` 补上 `android:textColorPrimary`、`textColorSecondary`、`textColorTertiary`、`textColorAlertDialogListItem`、`textColorHint`，与翻转后的弹窗底一致。待复验。
 3. **Miuix 风格错误卡片无淡红错误底色**（A6）
    - 现象：无障碍管理器的错误提示卡（服务未运行时）在浅色主题下背景 (240,238,232)、深色壁纸下 (23,23,37)，与普通卡几乎同色，仅靠警告图标区分；Liquid Glass 风格下同一错误态有清晰淡红底。
    - 相关：manager/src/main/java/moe/shizuku/manager/ui/hint/HintScaffold.kt:452、591、745（errorTone 分支在 Miuix palette 下未取到 errorContainer 色）。
+   - **修复**：问题不在 `HintCard`（Miuix 分支已支持 `errorTone` 叠层），而是设置 / 工具箱进入的 `AccessibilityPage` 调用 `HintNote` 时漏传 `errorTone = true`（独立的 `AccessibilityManagerActivity` 已传）。已补上，错误卡片在 Miuix 下与 Liquid Glass 一致显示淡红错误底。待复验。
 
 ### 5.2 可疑项（需人工确认，非确定性缺陷）
 

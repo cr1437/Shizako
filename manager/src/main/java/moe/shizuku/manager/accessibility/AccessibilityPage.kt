@@ -137,6 +137,7 @@ fun AccessibilityPage(
                     iconRes = R.drawable.ic_warning_24,
                     text = stringResource(R.string.accessibility_manager_shizuku_required),
                     modifier = Modifier.itemEntrance(1),
+                    errorTone = true,
                 )
             }
         }
