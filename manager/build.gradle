@@ -308,7 +308,7 @@ dependencies {
     // 按官方 Glass Surfaces 文档：minSdk 24 应用需在 Manifest 配置
     // tools:overrideLibrary="top.yukonga.miuix.kmp.blur"，并在无 RuntimeShader 的设备上回退为纯色/半透明填充
     // （玻璃组件内部已通过 isRuntimeShaderSupported() 守卫，页面采样层也仅在该检查为 true 时挂载）。
-    def miuixVersion = '0.9.5-beta01'
+    def miuixVersion = '0.9.5-rc08'
     implementation "top.yukonga.miuix.kmp:miuix-ui:${miuixVersion}"
     implementation "top.yukonga.miuix.kmp:miuix-material:${miuixVersion}"
     implementation "top.yukonga.miuix.kmp:miuix-glass:${miuixVersion}"

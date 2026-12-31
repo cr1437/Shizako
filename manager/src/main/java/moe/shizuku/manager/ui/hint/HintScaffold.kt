@@ -483,6 +483,9 @@ fun HintCard(
         val shaderOk = MiuixGlassBridge.shaderSupported()
         val glassShape = remember { GlassShape(16.dp) }
         val mat = MiuixGlassBridge.cardMaterial()
+        // 无 shader / 无 backdrop 时保持 Miuix 的实色卡片（surfaceContainer），
+        // 不退回玻璃管线的 8% 黑罩 —— 那在浅色页面是块灰底，不是 Miuix 卡片。
+        val fallbackBase = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
         Box(
             modifier = modifier
                 .fillMaxWidth()
@@ -496,9 +499,19 @@ fun HintCard(
                     shading = false,
                     fallback = Modifier
                         .clip(RoundedCornerShape(16.dp))
-                        .background(if (errorTone) palette.error.copy(alpha = 0.25f) else palette.glassFillTop),
+                        .background(fallbackBase),
                 ),
         ) {
+            // errorTone 叠在玻璃之上：shader 路径不会走 fallback，只在 fallback 里着色的话，
+            // Android 13+ 上错误卡片会完全看不出错误色。
+            if (errorTone) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(palette.error.copy(alpha = 0.25f)),
+                )
+            }
             Column(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -805,22 +818,44 @@ fun HintPrimaryButton(
         // Miuix 玻璃主按钮：官方 glassPanel + 主题色玻璃着色材质（模糊 + 主色玻璃层 + 边缘光）
         val isDark = MiuixGlassBridge.isDarkGlassTheme()
         val shaderOk = MiuixGlassBridge.shaderSupported()
+        val backdrop = MiuixGlassBridge.LocalBackdrop.current
         val shape = remember { GlassShape(16.dp) }
-        val mat = MiuixGlassBridge.accentGlassMaterial(palette.accent, alphaScale = 0.95f)
+        // 禁用态换中性薄玻璃（保持强调色材质会看起来仍然可点），整体玻璃透明度也降低
+        val mat = if (enabled) {
+            MiuixGlassBridge.accentGlassMaterial(palette.accent, alphaScale = 0.95f)
+        } else {
+            MiuixGlassBridge.softGlassMaterial()
+        }
+        // 无 shader / 无 backdrop 的实色回退：启用态用实心强调色（Miuix 主按钮观感），
+        // 禁用态用低对比中性底；文字按真正生效的那块底校验对比度。
+        val fallbackColor = if (enabled) {
+            palette.accent
+        } else {
+            palette.onCard.copy(alpha = 0.10f)
+        }
+        val buttonBg = if (shaderOk && backdrop != null) {
+            Contrast.flatten(palette.accent.copy(alpha = 0.55f), palette.cardSurface)
+        } else {
+            Contrast.flatten(fallbackColor, palette.cardSurface)
+        }
         Box(
             modifier = modifier
                 .heightIn(min = 46.dp)
                 .glassPanel(
-                    backdrop = MiuixGlassBridge.LocalBackdrop.current,
+                    backdrop = backdrop,
                     shape = shape,
                     material = mat,
+                    alpha = if (enabled) 1f else 0.6f,
                     stroke = if (shaderOk) GlassEdgeStrokes.forTheme(isDark) else null,
                     shadow = GlassShadows.Regular,
                     shading = true,
                     fallback = Modifier
                         .clip(RoundedCornerShape(16.dp))
-                        .background(palette.accent.copy(alpha = if (enabled) 0.35f else 0.12f)),
+                        .background(fallbackColor),
                 )
+                // 点击反馈（MiuixIndication 画的是整块矩形）必须在 clickable 之前裁成 16dp 圆角，
+                // 否则按下的方块会盖出圆角外。裁剪放在 glassPanel 之后，不会切掉玻璃投影 / 描边。
+                .clip(RoundedCornerShape(16.dp))
                 .clickable(
                     enabled = enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
@@ -829,13 +864,12 @@ fun HintPrimaryButton(
                 .padding(horizontal = 22.dp, vertical = 13.dp),
             contentAlignment = Alignment.Center,
         ) {
-            val buttonBg = Contrast.flatten(palette.accent.copy(alpha = 0.55f), palette.cardSurface)
             Text(
                 text = text,
                 color = if (enabled) {
                     readableTextOn(buttonBg, preferred = palette.onAccent)
                 } else {
-                    ensureReadable(palette.onCard.copy(alpha = 0.65f), buttonBg)
+                    ensureReadable(palette.onCard.copy(alpha = 0.62f), buttonBg)
                 },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
@@ -942,22 +976,32 @@ fun HintSecondaryButton(
         // Miuix 玻璃次按钮：官方玻璃材质（中性薄玻璃）+ 边缘光描边，16dp 圆角
         val isDark = MiuixGlassBridge.isDarkGlassTheme()
         val shaderOk = MiuixGlassBridge.shaderSupported()
+        val backdrop = MiuixGlassBridge.LocalBackdrop.current
         val shape = remember { GlassShape(16.dp) }
         val mat = MiuixGlassBridge.softGlassMaterial()
+        // 回退底用 Miuix 的 surfaceContainer（白 / #242424），不写死白色半透明
+        val fallbackColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surfaceContainer
+        val textBg = if (shaderOk && backdrop != null) {
+            palette.cardSurface
+        } else {
+            Contrast.flatten(fallbackColor, palette.cardSurface)
+        }
         Box(
             modifier = modifier
                 .heightIn(min = 46.dp)
                 .glassPanel(
-                    backdrop = MiuixGlassBridge.LocalBackdrop.current,
+                    backdrop = backdrop,
                     shape = shape,
                     material = mat,
+                    alpha = if (enabled) 1f else 0.55f,
                     stroke = if (shaderOk) GlassEdgeStrokes.forTheme(isDark) else null,
                     shadow = GlassShadows.Low,
                     shading = true,
                     fallback = Modifier
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = if (isDark) 0.12f else 0.4f)),
+                        .background(fallbackColor),
                 )
+                .clip(RoundedCornerShape(16.dp))
                 .clickable(
                     enabled = enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
@@ -968,7 +1012,12 @@ fun HintSecondaryButton(
         ) {
             Text(
                 text = text,
-                color = palette.onCard,
+                color = if (enabled) {
+                    ensureReadable(palette.onCard, textBg)
+                } else {
+                    // 禁用态：文字压暗，同时保留对比度下限（不能直接叠 38% 透明度）
+                    ensureReadable(palette.onCard.copy(alpha = 0.6f), textBg)
+                },
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Medium,
             )

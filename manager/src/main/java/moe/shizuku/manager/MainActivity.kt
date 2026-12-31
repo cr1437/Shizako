@@ -485,6 +485,14 @@ class MainActivity : AppActivity() {
                 } else {
                     Color(navOnSurfaceVariant)
                 }
+                // 指示器（选中项背后的胶囊）：官方在动态取色时用 primary 12%/6%，
+                // 非动态时是中性黑白。我们的色板来自用户主题色 / 动态取色，统一跟 primary。
+                val miuixIndicatorColor = Color(navAccent).copy(
+                    alpha = if (navGlassBgDark) 0.12f else 0.06f,
+                )
+                val miuixIndicatorPressedColor = Color(navAccent).copy(
+                    alpha = if (navGlassBgDark) 0.26f else 0.16f,
+                )
                 val backdrop = if (moe.shizuku.manager.ui.glass.MiuixGlassBridge.shaderSupported()) {
                     val sourceView = binding.blurTarget
                     androidx.compose.runtime.remember(sourceView, navBaseColor) {
@@ -507,6 +515,8 @@ class MainActivity : AppActivity() {
                     showLabel = navShowLabel,
                     selectedColor = miuixSelectedColor,
                     unselectedColor = miuixUnselectedColor,
+                    indicatorColor = miuixIndicatorColor,
+                    indicatorPressedColor = miuixIndicatorPressedColor,
                 )
             } else {
                 Md3NavBar(

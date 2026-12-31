@@ -43,11 +43,13 @@ import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLightColorScheme
 fun ShizakoTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
     val night = isNightMode(context)
+    // 风格也是配色解析的输入：运行期切风格（如引导页）时不能沿用旧的 scheme
+    val uiStyle = UiStyle.current
     val miuix = UiStyle.isMiuix
     val md3 = UiStyle.isMd3
 
-    // 解析要刷二十来个 TypedArray，只在 context / 深浅色变了时重算一次
-    val colorScheme = remember(context, night) { resolveShizakoColorScheme(context, night) }
+    // 解析要刷二十来个 TypedArray，只在 context / 深浅色 / 风格变了时重算一次
+    val colorScheme = remember(context, night, uiStyle) { resolveShizakoColorScheme(context, night) }
 
     if (md3) {
         // 官方 Material 3 Expressive 主题：默认启用 Expressive shapes / MotionScheme.expressive()
@@ -197,5 +199,7 @@ private fun resolveMiuixColors(scheme: ColorScheme, night: Boolean): MiuixColors
         windowDimming = Color.Black.copy(alpha = if (night) 0.6f else 0.3f),
         sliderKeyPoint = scheme.primary.copy(alpha = 0.30f),
         sliderKeyPointForeground = scheme.primary,
+        // Miuix 默认方案里浅色是 6% 黑、深色是 15% 白；沿用它但跟随当前 onSurface
+        sliderBackground = scheme.onSurface.copy(alpha = if (night) 0.15f else 0.06f),
     )
 }

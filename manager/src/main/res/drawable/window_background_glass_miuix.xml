@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Miuix 风格对话框窗口底：矩形 + 16dp 圆角（与 Miuix 卡片 / 按钮的 16dp 形状一致）。
+     圆角轮廓同样决定 Android 12 窗口背景模糊的模糊区域；底色用 Miuix 卡片色
+     （浅色纯白 / 深色 #242424，见 values/colors.xml 的 miuix_card_background）。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="16dp" />
+    <solid android:color="@color/miuix_card_background" />
+</shape>

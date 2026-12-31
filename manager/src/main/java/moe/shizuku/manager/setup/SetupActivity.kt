@@ -405,8 +405,12 @@ class SetupActivity : AppActivity() {
         ShizukuSettings.getPreferences().edit()
             .putString(ThemeHelper.KEY_UI_STYLE, style)
             .apply()
-        // 运行时状态：Compose 页面 / 调色板立刻按新风格重组，不需要重建 Activity
+        // 运行时状态：Compose 页面 / 调色板按新风格重组
         UiStyle.apply(style)
+        // Miuix 的 16dp 形状 / 中性色、Glass 的透明页面与卡片样式全都写在 XML 主题 Overlay 里，
+        // 只在 Activity 创建时解析 —— 不重建的话引导页会停留在旧主题配色与旧 View 样式，
+        // 和完成引导后进入主界面的样子不一致。和设置页切换风格一样重建一次。
+        recreate()
     }
 
     private fun applyLanguage(tag: String) {

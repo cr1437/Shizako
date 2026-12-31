@@ -1674,22 +1674,20 @@ private fun SettingSegmentedRow(
 
         if (moe.shizuku.manager.ui.style.UiStyle.isMiuix && selectedIndex >= 0) {
             // Miuix 官方玻璃标签栏（miux-glass GlassTabRow）：独立玻璃胶囊选项 + 主题色选中块 + 边缘光。
-            // 官方组件内部会把非法下标 coerce 成 0，所以只有确认命中候选值时才走这里；
-            // 没有 backdrop（对话框 / 非 HintPage 宿主）时给轨道一个可见的兜底色。
-            val tabContainerColor = if (backdrop == null) {
-                palette.card.copy(alpha = 0.55f)
-            } else {
-                androidx.compose.ui.graphics.Color.Transparent
-            }
+            // 官方组件内部会把非法下标 coerce 成 0，所以只有确认命中候选值时才走这里。
             val baseTabColors = top.yukonga.miuix.kmp.glass.GlassTabRowDefaults.primaryColors(
                 selectedContainerColor = palette.accent,
-                containerColor = tabContainerColor,
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
             )
             // 官方 primaryColors 的选中/未选中文字固定为白/黑（按 MiuixTheme 明暗），
             // 自定义背景翻转或与主题相反时会撞色 —— 显式覆盖为调色板里已校验过的可读色。
+            // 无 backdrop（API<33 / 非 HintPage 宿主）时官方组件画的是 restingContainerColor
+            // （不是传入的 containerColor）：浅色下默认是纯白胶囊，这里一并换成校验过的卡片实色，
+            // 与 onCard 文字保持配对对比度。
             val tabColors = baseTabColors.copy(
                 selectedContentColor = palette.onAccent,
                 contentColor = palette.onCard,
+                restingContainerColor = palette.cardSurface,
             )
             top.yukonga.miuix.kmp.glass.GlassTabRow(
                 tabs = labels,

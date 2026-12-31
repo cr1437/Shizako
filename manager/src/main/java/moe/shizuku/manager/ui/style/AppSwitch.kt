@@ -49,17 +49,24 @@ fun AppSwitch(
         val accent = MiuixTheme.colorScheme.primary
         val backdrop = MiuixGlassBridge.LocalBackdrop.current
         val shaderOk = MiuixGlassBridge.shaderSupported()
-        val shape = remember { GlassShape(15.dp, smoothing = 0f) }
+        // Miuix rc08 把 smoothing 换成 extension（1 = 圆弧，1.1 = 默认超椭圆）；
+        // 开关轨道要高 30dp 的半圆胶囊，所以显式取圆弧而不是默认超椭圆
+        val shape = remember { GlassShape(15.dp, extension = 1f) }
+        // 只读开关（onCheckedChange == null）与 disabled 一样按不可交互处理：
+        // 不该给 TalkBack 一个点了没反应的 Switch，也不该画按下的反馈。
+        val interactive = enabled && onCheckedChange != null
 
-        val trackMaterial = if (checked && enabled) {
+        val trackMaterial = if (checked && interactive) {
             MiuixGlassBridge.accentGlassMaterial(accent, alphaScale = 1.05f)
         } else {
             GlassMaterials.puredThinGlass(isDark)
         }
-        val fallbackColor = if (checked && enabled) {
-            accent.copy(alpha = 0.55f)
-        } else {
-            Color.White.copy(alpha = if (isDark) 0.16f else 0.5f)
+        // 回退底（API<33 / 无 backdrop）：开启态用实心主色（不是 55% 淡薄纱），
+        // 关闭态用中性灰（白色 50% 在浅色页几乎看不见轨道）
+        val fallbackColor = when {
+            checked && interactive -> accent
+            isDark -> Color.White.copy(alpha = 0.20f)
+            else -> Color.Black.copy(alpha = 0.16f)
         }
         val thumbOffset by animateDpAsState(
             targetValue = if (checked) 23.dp else 4.dp,
@@ -72,11 +79,11 @@ fun AppSwitch(
                 .wrapContentSize(Alignment.Center)
                 .size(50.dp, 30.dp)
                 // 与 MD3/Glass 分支的 disabled 语义对齐：整体明显变淡，一眼能看出不可交互
-                .alpha(if (enabled) 1f else 0.42f)
+                .alpha(if (interactive) 1f else 0.42f)
                 .toggleable(
                     value = checked,
                     onValueChange = { v -> onCheckedChange?.invoke(v) },
-                    enabled = enabled,
+                    enabled = interactive,
                     role = Role.Switch,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -106,7 +113,7 @@ fun AppSwitch(
                     .clip(CircleShape)
                     .background(
                         when {
-                            !enabled -> Color(0xFFD6D6D6)
+                            !interactive -> Color(0xFFD6D6D6)
                             // 开启态圆点压在强调色轨道上：按轨道明暗挑深/浅圆点，避免浅色轨道上白圆点看不见
                             checked -> moe.shizuku.manager.ui.theme.Contrast.readableTextOn(
                                 accent,

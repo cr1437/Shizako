@@ -42,6 +42,9 @@ fun MiuixNavBar(
     /** 选中 / 未选中项颜色；默认取 MiuixTheme，调用方可按实际背景明暗传入可读色。 */
     selectedColor: androidx.compose.ui.graphics.Color? = null,
     unselectedColor: androidx.compose.ui.graphics.Color? = null,
+    /** 选中指示器填充色（默认由官方按 MiuixTheme 取中性黑白；传入主题色即跟随应用强调色）。 */
+    indicatorColor: androidx.compose.ui.graphics.Color? = null,
+    indicatorPressedColor: androidx.compose.ui.graphics.Color? = null,
 ) {
     // 官方组件以 GlassNavigationItem 列表为输入：选中态只影响「选中 / 未选中」两个图标变体。
     // 这里按内容缓存两组 item 并在切换选中时复用对象，避免每次重组 / 选中都把整组
@@ -94,6 +97,10 @@ fun MiuixNavBar(
                 material = OfficialGlassNavigationBarDefaults.material(),
                 selectedColor = selectedColor ?: MiuixTheme.colorScheme.primary,
                 unselectedColor = unselectedColor ?: MiuixTheme.colorScheme.onSurface,
+                indicatorColor = indicatorColor
+                    ?: OfficialGlassNavigationBarDefaults.indicatorColor(),
+                indicatorPressedColor = indicatorPressedColor
+                    ?: OfficialGlassNavigationBarDefaults.indicatorPressedColor(),
             )
         }
     }

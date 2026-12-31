@@ -412,23 +412,38 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     主按钮与开启态开关轨道使用 `MiuixGlassBridge.accentGlassMaterial`：以主题色玻璃层
     作为 `first` 叠在模糊背景与官方柔光层之间，实现主色玻璃着色。View/XML 按钮由
     `AppActivity` 在 `ThemeOverlay.Glass` 之后叠 `ThemeOverlay.Miuix.Buttons` 提供
-    14dp 圆角样式，不与 24dp 玻璃胶囊混用。
+    14dp 圆角样式，不与 24dp 玻璃胶囊混用。卡片 `errorTone` 的错误色叠层画在玻璃之上
+    （`matchParentSize` + 16dp 裁切），否则 shader 路径不走 `fallback`、错误卡片会没有
+    错误色；无 shader / 无 backdrop 的 `fallback` 底色用 `MiuixTheme.colorScheme.surfaceContainer`
+    （白 / `#242424`），不退回 Liquid Glass 的 8% 黑罩。Miuix 主按钮禁用态改用中性薄玻璃 +
+    玻璃 alpha 0.6 + 中性回退底，次按钮禁用态玻璃 alpha 0.55 + 压暗但仍满足对比度下限的文字色；
+    两者都在 `clickable` 之前 `clip(RoundedCornerShape(16.dp))`，因为 Miuix 默认
+    `MiuixIndication` 画的是整块矩形遮罩，不裁会盖出 16dp 圆角外。
   - **开关与分段选择器**：`ui/style/AppSwitch.kt` 在 Miuix 下用官方 `glassPanel` 画玻璃
-    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用中性薄玻璃；禁用时
-    整控件透明度降到 0.42 且轨道与圆点转中性灰，与 MD3 的 disabled 语义一致；外层
-    `toggleable(Role.Switch)` 保持无障碍语义；MD3/Liquid Glass 保持 M3 `Switch`。
+    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用中性薄玻璃；禁用或
+    `onCheckedChange == null`（只读）时按不可交互处理：`toggleable` 关闭、整控件透明度
+    降到 0.42、轨道与圆点转中性灰，与 MD3 的 disabled 语义一致；无 shader 的回退底开启态用
+    实心主色、关闭态用中性灰（浅色 16% 黑 / 深色 20% 白，不再用几乎看不见的白色 50%）；
+    外层 `toggleable(Role.Switch)` 保持无障碍语义；MD3/Liquid Glass 保持 M3 `Switch`。
     `SettingSegmentedRow` 在 Miuix 下用官方 `GlassTabRow`（胶囊玻璃标签 +
     `primaryColors` 主题色选中），Liquid Glass 保留 `GlassOptionSlider`，
     MD3 用官方 Expressive `ButtonGroup` + `ToggleButton`（`Md3SingleChoiceButtonGroup`）。
     偏好值不在候选列表时（如损坏或旧版本的深浅色值）不再错误高亮第一项：
     `ShizukuSettings.getNightMode()` 把未知值归一为默认模式；`GlassOptionSlider` 支持
     `selectedIndex < 0` 的无选中态（不画滑块、不高亮文字）；Miuix 的 `GlassTabRow` 只在
-    确认命中候选值时才使用（官方组件内部会把非法下标 coerce 成 0）。
+    确认命中候选值时才使用（官方组件内部会把非法下标 coerce 成 0）。Miuix 的
+    `GlassTabColors.restingContainerColor` 覆盖为调色板校验过的 `palette.cardSurface`
+    （官方在无 backdrop 时用的是 resting 而不是传入的 containerColor），
+    `selectedContentColor = palette.onAccent`、`contentColor = palette.onCard`。
   - **玻璃明暗与配色**：`GlassMaterials` 与 `GlassEdgeStrokes` 的 `isDark` 按官方约定由
     `MiuixTheme.colorScheme.background.luminance() < 0.5f` 判定；`ShizakoTheme` 的
-    `MiuixTheme` 颜色从 XML 主题映射，因此玻璃材质明暗跟随浅深色/纯黑夜间，主色玻璃层
-    跟随用户主题色或系统动态取色。「实时磨砂」（BlurView）开关只在纯 Liquid Glass 显示。
-    「底栏显示文字」开关只在 Miuix 显示（`AppearancePage`，简单/进阶模式均可见）。
+    `MiuixTheme` 颜色从 XML 主题映射（含 `sliderBackground`），因此玻璃材质明暗跟随
+    浅深色/纯黑夜间，主色玻璃层跟随用户主题色或系统动态取色。官方 `MiuixTheme(colors=...)`
+    重载不提供 `ColorSchemeMode`（`MiuixTheme.isDynamicColor` 恒 false），所以
+    `MiuixNavBar` 显式向 `GlassNavigationBar` 传 `indicatorColor` / `indicatorPressedColor`：
+    按实际底栏明暗用主题色 12%/6%（按压 26%/16%），不再退回官方中性黑白。「实时磨砂」
+    （BlurView）开关只在纯 Liquid Glass 显示。「底栏显示文字」开关只在 Miuix 显示
+    （`AppearancePage`，简单/进阶模式均可见）。
   - **背景采样 `backdrop` 规范**：页面内玻璃控件共享 `MiuixGlassBridge.LocalBackdrop`
     （由 `MiuixGlassBridge.PageBackdropHost` 统一创建 `LayerBackdrop`、提供
     `LocalBackdrop` 并由 `WindowPageBackdropSource` 提供源码 Box；`HintPage` 已内置该宿主）。
@@ -478,7 +493,10 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
   为纯黑而卡片仍保留玻璃材质；自定义背景明暗与主题相反时、在 `ThemeOverlay.Glass` 之后叠
   对应方向的 `ThemeOverlay.Glass.OnDarkBackground` / `OnLightBackground`；
   最后再叠 `ThemeOverlay.Miuix.Buttons` 覆盖 View 按钮为
-  14dp 圆角矩形样式。
+  14dp 圆角矩形样式。Miuix 的弹窗窗口底使用 `window_background_glass_miuix`
+  （16dp 圆角 + `@color/miuix_card_background`），不再套 Liquid Glass 的 28dp 玻璃底；
+  `GlassWindow.applyFlippedSurface` 的圆角也按 Miuix 取 16dp。Miuix 其余卡片 / 按钮 /
+  开关 / 分段控件的 16dp 圆角与 View 主题一致。
   圆角落点：View 卡片（`Widget.Ksu.Card` 未写死 `cardCornerRadius`）与 Compose
   `HintScaffold` 卡片（`palette.cardCorner`）均读取
   `shapeAppearanceMediumComponent`（Miuix 下含纯黑夜间均为 16dp）；Miuix Compose
@@ -502,17 +520,20 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
 - 设置页（`SettingsFragment.setUiStyle`）写入偏好并调用 `UiStyle.apply` 后，经
   `switchWithTransition { recreateSoon() }` 重建 Activity，因为 `?ksuCardStyle`
   等 XML 主题属性只在 Activity 创建时解析（`computeUserThemeKey()` 包含
-  `getUiStyle()`）。首次引导（`SetupActivity.applyUiStyle`）只写偏好并调用
-  `UiStyle.apply`，**不立即重建 Activity**：引导内 Compose 选中态与调色板即时
-  重组，XML Overlay 主题要等后续新 Activity 创建时才完整应用。主题色、动态取色
-  与明暗 / 纯黑夜间切换依赖 Activity 主题重解析或 AppCompat 夜间模式重建。
+  `getUiStyle()`）。首次引导（`SetupActivity.applyUiStyle`）写偏好并调用
+  `UiStyle.apply` 后同样 `recreate()`：否则引导后续步骤停留在旧 XML 主题（旧圆角 /
+  旧中性色 / 旧 View 样式），与进入主界面后的 Miuix / Glass 外观不一致。
+  `ShizakoTheme` 的 `colorScheme` 也以 `UiStyle.current` 作为 `remember` key。
+  主题色、动态取色与明暗 / 纯黑夜间切换依赖 Activity 主题重解析或 AppCompat 夜间模式重建。
 - Liquid Glass 的 Haze 固定使用 `1.7.0`（不升级到 `2.x` / `haze-glass`）；`miuix-glass`
   仅服务于 `ui_style=miuix` 风格。已停用的 Haze 材质选择和旧 Preference 设置页不属于架构组成。
 
 Miuix 依赖与 `minSdk 24` 不变量：
 
 - `manager/build.gradle` 直接声明 `miuix-ui`、`miuix-material`、`miuix-glass`
-  （`0.9.5-beta01`，要求 Kotlin 2.4.21 与 compileSdk 37.2）。`miuix-glass` 传递引入
+  （`0.9.5-rc08`，要求 Kotlin 2.4.21 与 compileSdk 37.2）。该版本把 `GlassShape` 的
+  `smoothing` 参数改名为 `extension`（1 = 圆弧、1.1 = 默认超椭圆），现有代码已按新签名
+  调整（`AppSwitch` 半圆胶囊显式取 `extension = 1f`）。`miuix-glass` 传递引入
   `miuix-blur`（其 AAR Manifest 声明 `minSdkVersion=33`）；玻璃模糊与折射依赖 Android 13+
   的 `RuntimeShader`，`isRuntimeShaderSupported()` 在 Android 上即 `SDK_INT >= 33`。
 - 按官方 Glass Surfaces 文档（https://compose-miuix-ui.github.io/miuix/guide/glass），

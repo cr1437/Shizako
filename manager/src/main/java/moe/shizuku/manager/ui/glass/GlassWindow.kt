@@ -64,7 +64,7 @@ object GlassWindow {
     @JvmOverloads
     fun applyTo(dialog: Dialog?, background: Drawable? = null) {
         val window = dialog?.window ?: return
-        applyTo(window, background ?: window.context.getDrawable(R.drawable.window_background_glass))
+        applyTo(window, background)
     }
 
     /** 给任意窗口套上玻璃窗口效果。 */
@@ -79,8 +79,13 @@ object GlassWindow {
             return
         }
 
+        // Miuix 的卡片 / 按钮统一 16dp 圆角 + 中性卡片色，对话框不能还套 Liquid Glass 的 28dp 玻璃底
+        val miuix = moe.shizuku.manager.app.ThemeHelper.isUsingMiuix()
         val bg = background
-            ?: window.context.getDrawable(R.drawable.window_background_glass)
+            ?: window.context.getDrawable(
+                if (miuix) R.drawable.window_background_glass_miuix
+                else R.drawable.window_background_glass
+            )
             ?: return
 
         // 用圆角矩形 drawable 替换窗口默认背景：轮廓即模糊区域
@@ -103,7 +108,8 @@ object GlassWindow {
             com.google.android.material.R.attr.colorSurface,
             android.graphics.Color.rgb(28, 27, 31),
         )
-        val radius = 28f * context.resources.displayMetrics.density
+        val radius = (if (moe.shizuku.manager.app.ThemeHelper.isUsingMiuix()) 16f else 28f) *
+            context.resources.displayMetrics.density
         val bg = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = radius
             setColor(color)
