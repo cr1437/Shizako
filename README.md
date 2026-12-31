@@ -19,12 +19,13 @@
      github.com 自己提供，在国内网络也能稳定显示（以前用 shields.io 图床会整排裂图）。
      version / downloads / star 三个会变的指标由 .github/workflows/badges.yml
      定时（以及每次发版后）自动重新生成。 -->
-[![版本](docs/badge-version.svg)](https://github.com/cr1437/Shizako/releases)
-[![下载量](docs/badge-downloads.svg)](https://github.com/cr1437/Shizako/releases)
-[![Star](docs/badge-star.svg)](https://github.com/cr1437/Shizako)
-[![平台](docs/badge-platform.svg)](https://github.com/cr1437/Shizako/releases)
-[![使用](docs/badge-based-on.svg)](https://github.com/RikkaApps/Shizuku-API)
-[![许可](docs/badge-license.svg)](LICENSE)
+[![版本](https://img.shields.io/github/v/release/cr1437/Shizako?style=flat&label=版本&labelColor=555555&color=2563eb&logo=git&logoColor=white)](https://github.com/cr1437/Shizako/releases)
+[![下载量](https://img.shields.io/github/downloads/cr1437/Shizako/total?style=flat&label=下载量&labelColor=555555&color=2563eb)](https://github.com/cr1437/Shizako/releases)
+[![Star](https://img.shields.io/github/stars/cr1437/Shizako?style=flat&label=Star&labelColor=555555&color=2563eb&logo=github&logoColor=white)](https://github.com/cr1437/Shizako)
+[![平台](https://img.shields.io/badge/平台-Android-2563eb?style=flat&labelColor=555555&logo=android&logoColor=white)](https://github.com/cr1437/Shizako/releases)
+[![使用](https://img.shields.io/badge/基于-Shizuku--API-2563eb?style=flat&labelColor=555555&logo=github&logoColor=white)](https://github.com/RikkaApps/Shizuku-API)
+[![许可](https://img.shields.io/github/license/cr1437/Shizako?style=flat&label=许可&labelColor=555555&color=2563eb&logo=apache&logoColor=white)](LICENSE)
+[![Power by dsh](https://img.shields.io/static/v1?label=Power%20by&message=dsh&style=flat&labelColor=555555&color=2563eb&logo=deepseek&logoColor=white)](https://www.deepseek.com)
 
 [<img src="docs/assets/icons/readme/book-open.svg" width="15" height="15" alt="" /> 官网](https://cr1437.github.io/Shizako/) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> 下载最新版](https://github.com/cr1437/Shizako/releases) · [<img src="docs/assets/icons/readme/download.svg" width="15" height="15" alt="" /> F-Droid 下载](https://f-droid.org/packages/com.churan.shizako/) · [<img src="docs/assets/icons/readme/message-circle.svg" width="15" height="15" alt="" /> 反馈问题](https://github.com/cr1437/Shizako/issues) · <img src="docs/assets/icons/readme/star.svg" width="15" height="15" alt="" /> Star 支持她
 
