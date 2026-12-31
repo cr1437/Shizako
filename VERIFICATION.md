@@ -239,14 +239,20 @@ bash tools/agent/agent-gate.sh --profile Full     # 追加 assembleRelease / R8
    - 相关：manager/src/main/java/moe/shizuku/manager/ui/hint/HintScaffold.kt:452、591、745（errorTone 分支在 Miuix palette 下未取到 errorContainer 色）。
    - **修复**：问题不在 `HintCard`（Miuix 分支已支持 `errorTone` 叠层），而是设置 / 工具箱进入的 `AccessibilityPage` 调用 `HintNote` 时漏传 `errorTone = true`（独立的 `AccessibilityManagerActivity` 已传）。已补上，错误卡片在 Miuix 下与 Liquid Glass 一致显示淡红错误底。待复验。
 
-### 5.2 可疑项（需人工确认，非确定性缺陷）
+### 5.2 可疑项（已定位的均已修复，待复验）
 
 1. 风格切换瞬间（MD3 附近）外观页短暂出现旧主题文字色残留，重启后消失（a_md3_appearance.png）。
-2. Miuix 部分开关滑块呈黑色（外观页浅色主题、无障碍页「开机自启」），与其他开关的白色滑块不一致；疑似 Miuix switch 在特定状态/主题组合下的滑块取色异常。
+   - 状态：未改动。判断为 Activity 重建过渡期间旧窗口短暂可见，重启即消失，非阻塞外观问题；复验时如仍出现请记录是否伴随主题切换动画。
+2. Miuix 部分开关滑块呈黑色（外观页浅色主题、无障碍页「开机自启」），与其他开关的白色滑块不一致。
+   - **已修复**：根因是 `AppSwitch` 开启态用 `Contrast.readableTextOn(accent)` 选滑块色，浅色主题主色较亮时返回黑色。`AppSwitch` 现在统一使用白色滑块（禁用态灰），改为把轨道主色通过新增的 `Contrast.ensureBackgroundContrast` 调深到至少 3:1，并给滑块加细描边保证边界。待复验。
 3. 授权列表刷新不及时：撤销后重新授权，返回列表页仍为空，切换一次分页后才出现。
-4. 授权弹窗标题文案重复：「要让Dotarget调教Shizako酱来调教Shizako酱吗？」（疑似字符串模板拼接重复）。
+   - **已修复**：`AppsFragment.onResume` 对 Dhizuku 页有 30 秒「数据新鲜」缓存，从授权弹窗返回时跳过刷新；Shizuku 页也只做 `notifyDataSetChanged()` 而未重新查询服务。现在回前台无条件触发 `viewModel.load()` 与 `refreshDhizuku()`（后台线程，不阻塞 UI），删除 30 秒缓存。待复验。
+4. 授权弹窗标题文案重复：「要让Dotarget调教Shizako酱来调教Shizako酱吗？」
+   - **已修复**：`permission_group_description` 指向 `permission_label`（简中为「调教Shizako酱」），而简中 `permission_warning_template` 又自带「来调教Shizako酱」，导致 `%2$s` 重复。已修正简中两个授权模板及默认英文 / 繁中的 Dhizuku 模板，去掉重复动作短语。待复验。
 5. 浅色主题下 Miuix 开关关闭态白轨白滑块对比度偏低（无障碍页停用状态可见）。
+   - **已修复**：`AppSwitch` 关闭态 shader 轨道改用 `MiuixGlassBridge.neutralTrackMaterial()` 中性灰玻璃罩，回退底色也从 16% 黑加深到 34% 黑，配合统一白色滑块与细描边。待复验。
 6. A5 按压反馈裁切未能从截图确认（反馈偏淡），建议人工按压确认 16dp 裁切。
+   - 状态：未改动，仍需人工按压确认。
 
 ### 5.3 环境限制（非产品 bug）
 

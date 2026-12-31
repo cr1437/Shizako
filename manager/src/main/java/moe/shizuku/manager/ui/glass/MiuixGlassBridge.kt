@@ -97,6 +97,29 @@ object MiuixGlassBridge {
     }
 
     /**
+     * 关闭态开关轨道的中性玻璃材质：在官方薄玻璃上加一层可见的中性罩，
+     * 避免浅色主题下轨道接近纯白、白色滑块与轨道融成一片。
+     */
+    @Composable
+    fun neutralTrackMaterial(): GlassMaterial {
+        val isDark = isDarkGlassTheme()
+        return remember(isDark) {
+            val base = GlassMaterials.puredThinGlass(isDark)
+            val tint = if (isDark) {
+                Color.White.copy(alpha = 0.24f)
+            } else {
+                Color.Black.copy(alpha = 0.34f)
+            }
+            GlassMaterial(
+                blurRadius = base.blurRadius,
+                first = GlassColorLayer(color = tint, mode = GlassColorBlendMode.SrcOver),
+                second = base.first,
+                third = base.second,
+            )
+        }
+    }
+
+    /**
      * 创建并记住页面背景采样层（仅在 API 33+ 创建真实采样层；低版本返回 null）。
      * 由 [WindowPageBackdropSource] 挂接采样标记并绘制与窗口对齐的不透明底色/壁纸，不含玻璃控件，无自采样。
      */

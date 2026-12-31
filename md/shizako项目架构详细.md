@@ -424,10 +424,12 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     两者都在 `clickable` 之前 `clip(RoundedCornerShape(16.dp))`，因为 Miuix 默认
     `MiuixIndication` 画的是整块矩形遮罩，不裁会盖出 16dp 圆角外。
   - **开关与分段选择器**：`ui/style/AppSwitch.kt` 在 Miuix 下用官方 `glassPanel` 画玻璃
-    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用中性薄玻璃；禁用或
-    `onCheckedChange == null`（只读）时按不可交互处理：`toggleable` 关闭、整控件透明度
-    降到 0.42、轨道与圆点转中性灰，与 MD3 的 disabled 语义一致；无 shader 的回退底开启态用
-    实心主色、关闭态用中性灰（浅色 16% 黑 / 深色 20% 白，不再用几乎看不见的白色 50%）；
+    轨道（50×30dp 胶囊）配弹簧阴影圆点，开启态用主色玻璃材质、关闭态用
+    `MiuixGlassBridge.neutralTrackMaterial()` 中性灰玻璃罩；滑块统一为带 0.8dp 细描边的浅色
+    圆点（不随主色明暗翻成黑色），主色轨道先经 `Contrast.ensureBackgroundContrast`
+    保证与白滑块至少 3:1；禁用或 `onCheckedChange == null`（只读）时按不可交互处理：
+    `toggleable` 关闭、整控件透明度降到 0.42、轨道与圆点转中性灰，与 MD3 的 disabled 语义一致；
+    无 shader 的回退底开启态用实心主色、关闭态用中性灰（浅色 34% 黑 / 深色 24% 白）；
     外层 `toggleable(Role.Switch)` 保持无障碍语义；MD3/Liquid Glass 保持 M3 `Switch`。
     `SettingSegmentedRow` 在 Miuix 下用官方 `GlassTabRow`（胶囊玻璃标签 +
     `primaryColors` 主题色选中），Liquid Glass 保留 `GlassOptionSlider`，
@@ -463,8 +465,9 @@ Dhizuku 状态和授权数，因此从激活页或设置返回后卡片及时重
     走半透明 `fallback` 直接透出窗口背景。
 - 文字可读性（对比度）统一约束：
   - `ui/theme/Contrast.kt`（纯 JVM 可测）提供 WCAG 相对亮度、对比度、半透明前景/背景合成
-    （`compositeOver` / `flatten`）与 `ensureReadable`（不足 4.5:1 时保持色相向白/黑调整，
-    再退回黑白）。`resolveHintPalette` 里所有文字/强调色都以**实际卡片有效底色**
+    （`compositeOver` / `flatten`）、`ensureReadable`（不足 4.5:1 时保持色相向白/黑调整，
+    再退回黑白）与 `ensureBackgroundContrast`（前景色必须固定时把底色向黑/白混合至达标，
+    供 Miuix 开关白色滑块使用）。`resolveHintPalette` 里所有文字/强调色都以**实际卡片有效底色**
     `cardSurface = flatten(glassFillTop, colorSurface)` 为基准做 ≥5:1 兜底，`onAccent`
     对 `accent` 同样兜底，因此按钮、标签、状态徽章、底部栏在动态取色/主题色/自定义背景
     变化时都不会出现撞色；`HintPalette.card` 在玻璃风格下也等于 `cardSurface`，
@@ -612,7 +615,9 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 只在 `PackageManager` 明确返回无包时批量执行，不得在列表读取里隐式 revoke。
 `isPermissionGranted` 必须与特权事务共用 `isDeviceOwnerActive()` 门禁；所有权转移的权限
 回调只接受旧 owner 应用 uid；`DhizukuProvider` 的远程进程 IO 用 AutoClose 流，并在客户端
-binder 死亡时结束子进程。
+binder 死亡时结束子进程。授权列表页 `AppsFragment.onResume` 从授权弹窗返回时必须无条件
+重新查询服务与白名单（后台线程），不得用「数据新鲜」缓存跳过，否则刚撤销/重授的条目会
+继续显示旧状态。
 用户解锁前，`DhizukuProvider` 的全部 Device Owner 能力必须 fail closed；
 CE prefs 延迟到解锁后初始化，解锁后的同一进程可直接恢复读取，无需重启。
 `DhizukuPermissionActivity` 用真实启动方 UID 校验 extras 中的 uid。Android 16 起系统默认

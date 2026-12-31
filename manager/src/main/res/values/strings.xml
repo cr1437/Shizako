@@ -86,7 +86,7 @@
     <string name="dhizuku_what_body">In Dhizuku mode Shizako is the Device Owner and can lend that privilege to other apps. The apps below borrowed it — tap "Revoke" to take it back; they will ask again next time.</string>
     <string name="apps_tab_shizako">Shizako apps</string>
     <string name="apps_tab_dhizuku">Dhizuku apps</string>
-    <string name="dhizuku_permission_warning_template"><![CDATA[Let <b>%1$s</b>%2$s borrow Shizako\'s Device Owner power?]]></string>
+    <string name="dhizuku_permission_warning_template"><![CDATA[Let <b>%1$s</b> borrow Shizako\'s Device Owner power?]]></string>
     <string name="dhizuku_mode_off_toast">Dhizuku mode is off</string>
 
     <!-- Home - Wireless Adb -->

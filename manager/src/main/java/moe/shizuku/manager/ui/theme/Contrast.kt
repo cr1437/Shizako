@@ -114,4 +114,35 @@ object Contrast {
         overlay: Color,
         minRatio: Float = MIN_RATIO_BODY,
     ): Color = ensureReadable(foreground, compositeOver(overlay, underlay), minRatio)
+
+    /**
+     * 保持 [foreground] 不变，把 [background] 向与前景相反的方向混合，直到两者对比度达到 [minRatio]。
+     *
+     * 用于「前景色必须固定」的场景（例如 Miuix 开关统一用白色滑块）：
+     * 此时不能靠把滑块改成黑色来提对比，而要微调轨道底色。
+     */
+    fun ensureBackgroundContrast(
+        foreground: Color,
+        background: Color,
+        minRatio: Float = MIN_RATIO_LARGE,
+    ): Color {
+        val fg = foreground.copy(alpha = 1f)
+        val bg = background.copy(alpha = 1f)
+        if (ratio(fg, bg) >= minRatio) return bg
+        // 浅前景（如白色滑块）把底往黑调，深前景把底往白调；
+        // 不能用「前景亮度 > 背景亮度」判断，否则纯白底上白滑块会被判成往白调而原地不动。
+        val target = if (relativeLuminance(fg) >= 0.5f) Color.Black else Color.White
+        var best = bg
+        var bestRatio = ratio(fg, bg)
+        for (step in 1..20) {
+            val candidate = lerp(bg, target, step / 20f)
+            val r = ratio(fg, candidate)
+            if (r >= minRatio) return candidate
+            if (r > bestRatio) {
+                best = candidate
+                bestRatio = r
+            }
+        }
+        return best
+    }
 }

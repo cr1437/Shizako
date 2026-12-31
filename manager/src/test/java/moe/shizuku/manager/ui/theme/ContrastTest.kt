@@ -76,4 +76,16 @@ class ContrastTest {
         assertTrue(blended.red > tint.red)
         assertTrue(blended.red < base.red)
     }
+
+    @Test
+    fun `ensureBackgroundContrast darkens light track for a fixed white thumb`() {
+        val thumb = Color(0xFFFAFAFA)
+        for (track in listOf(Color.White, Color(0xFFFF9CA8), Color(0xFFE3E3E3), Color(0xFFB8B8C0))) {
+            val safe = Contrast.ensureBackgroundContrast(thumb, track, Contrast.MIN_RATIO_LARGE)
+            assertTrue("track=$track -> $safe", Contrast.ratio(thumb, safe) >= Contrast.MIN_RATIO_LARGE)
+        }
+        // 已达标时原样返回，不改变深色主题的主色观感
+        val darkTrack = Color(0xFF6750A4)
+        assertEquals(darkTrack, Contrast.ensureBackgroundContrast(thumb, darkTrack, Contrast.MIN_RATIO_LARGE))
+    }
 }

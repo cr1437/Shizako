@@ -246,9 +246,13 @@ class AppsFragment : Fragment() {
         super.onResume()
         if (!::adapter.isInitialized) return
         updateActivationState()
+        // 回到前台（例如从授权弹窗返回）必须从服务重新读一次：
+        // 只 notifyDataSetChanged 会继续显示旧的授权集，导致刚撤销/重授的应用列表不更新。
+        if (isServiceAvailable()) viewModel.load()
         adapter.notifyDataSetChanged()
-        // Dhizuku 页：回到前台时刷新（授权可能在别处被改过）——30 秒内已有数据就不重复查
-        if (selectedPage == 1) refreshDhizuku(skipIfFresh = true)
+        // Dhizuku 页同样不能靠 30 秒缓存跳过：授权弹窗、系统设置或外部 owner 都可能改动白名单，
+        // 查询完全在后台线程做，不会阻塞回前台动画。
+        if (selectedPage == 1) refreshDhizuku()
     }
 
     /** 服务是否可用（未激活时不能问服务要列表，也不该绑定开关状态） */
@@ -579,9 +583,6 @@ class AppsFragment : Fragment() {
     /** 刷新序号：后台加载完成后只有"最新一次"的结果会被采用 */
     private var dhizukuRefreshSeq = 0
 
-    /** 数据缓存时间戳（uptimeMillis）：用于「回前台 30 秒内不重复查询」的缓存新鲜度 */
-    private var dhizukuLoadedAt = 0L
-
     private fun showPage(dhizuku: Boolean) {
         val binding = binding ?: return
         // 和页面转场同一组曲线：新页淡入 + 从右侧轻滑 12dp，旧页反向淡出
@@ -675,13 +676,12 @@ class AppsFragment : Fragment() {
      *
      * 【性能】① 查询走 PackageManager 的 IPC，以前在 UI 线程上跑 —— 正好落在切页那一瞬间，
      * 会卡一下；现在整段挪到后台线程，回主线程只做状态赋值（序号防串场）。
-     * ② 切页不再重复加载（showPage 里已不调用）；回前台 30 秒内也不重复查，
-     * 只有首次打开 / 授权变更 / 用户点「重新加载」时才真正查询。
+     * ② 切页本身不重复加载；回前台、授权变更或用户点「重新加载」时会重新查询。
+     * 不再用 30 秒缓存跳过回前台刷新，否则从授权弹窗返回会继续显示旧列表。
      * 列表保持"旧数据直到新数据就绪"，过程里不会闪空态。
      */
-    private fun refreshDhizuku(skipIfFresh: Boolean = false) {
+    private fun refreshDhizuku() {
         val context = context ?: return
-        if (skipIfFresh && android.os.SystemClock.uptimeMillis() - dhizukuLoadedAt < 30_000L) return
         val seq = ++dhizukuRefreshSeq
         val appContext = context.applicationContext
         Thread {
@@ -694,7 +694,6 @@ class AppsFragment : Fragment() {
             activity?.runOnUiThread {
                 // 期间又刷新过 / 页面已销毁：丢弃这次结果
                 if (seq == dhizukuRefreshSeq && isAdded) {
-                    dhizukuLoadedAt = android.os.SystemClock.uptimeMillis()
                     dhizukuAdminState = adminState
                     dhizukuExternalOwnerLabel = externalOwner?.label
                     dhizukuTransferSupported =

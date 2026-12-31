@@ -82,7 +82,7 @@
     <string name="apps_tab_dhizuku">Dhizuku 应用</string>
     <string name="dhizuku_revoke_message">不再让 %1$s 借用设备所有者特权吗？</string>
     <string name="dhizuku_revoke_confirm">收回</string>
-    <string name="dhizuku_permission_warning_template"><![CDATA[要让<b>%1$s</b>%2$s借用 Shizako酱 的设备所有者特权吗？]]></string>
+    <string name="dhizuku_permission_warning_template"><![CDATA[要让<b>%1$s</b>借用 Shizako酱 的设备所有者特权吗？]]></string>
     <string name="dhizuku_mode_off_toast">Dhizuku 模式已关闭</string>
     <string name="dialog_legacy_not_support_title">%1$s 不支持现代 Shizako 主人抱歉</string>
     <string name="dialog_legacy_not_support_message">旧式 Shizako 已于 2019 年 3 月被弃用。此外，旧式 Shizako 无法在较新版本的 Android 系统上工作。&lt;p>请要求 &lt;b>%1$s&lt;/b> 的开发者进行更新。</string>
@@ -364,7 +364,7 @@
     <string name="home_root_description_sui">如果主人正在使用 Magisk，可以尝试 %1$s。对于 root 用户，它将最终取代 Shizako。注意，已有的应用需要一点点修改来使用 %2$s。</string>
     <string name="settings_start_on_boot_summary">开机后只尝试启动一次，随后结束，不会常驻；与看门狗独立，适用于支持的 Root 或 ADB 启动方式。</string>
     <string name="settings_start_on_boot">开机启动</string>
-    <string name="permission_warning_template"><![CDATA[要让<b>%1$s</b>%2$s来调教Shizako酱吗？]]></string>
+    <string name="permission_warning_template"><![CDATA[要让<b>%1$s</b>%2$s吗？]]></string>
     <string name="grant_dialog_button_allow_always">永远允许</string>
     <string name="grant_dialog_button_deny">残忍拒绝</string>
     <string name="home_terminal_title">在终端应用中调教 Shizako酱</string>

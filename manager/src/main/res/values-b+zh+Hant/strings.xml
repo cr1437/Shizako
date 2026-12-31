@@ -368,7 +368,7 @@
 <string name="settings_auto_update_summary">每天自動檢查 GitHub 新版本，發現更新後推送通知</string>
 <string name="settings_auto_update">自動更新</string>
 <string name="activation_methods_show">查看激活方式</string>
-<string name="dhizuku_permission_warning_template"><![CDATA[要讓<b>%1$s</b>%2$s借用 Shizako醬 的設備所有者特權嗎？]]></string>
+<string name="dhizuku_permission_warning_template"><![CDATA[要讓<b>%1$s</b>借用 Shizako醬 的設備所有者特權嗎？]]></string>
 <string name="tasker_install_apk_missing">Download 裡沒找到 Shizako 安裝包</string>
 <string name="dhizuku_revoke_message">不再讓 %1$s 借用設備所有者特權嗎？</string>
 <string name="update_download_complete">下載完成</string>

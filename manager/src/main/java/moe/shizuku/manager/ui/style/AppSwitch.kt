@@ -2,7 +2,9 @@ package moe.shizuku.manager.ui.style
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -24,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import moe.shizuku.manager.ui.glass.MiuixGlassBridge
 import top.yukonga.miuix.kmp.glass.glassPanel
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
-import top.yukonga.miuix.kmp.material.GlassMaterials
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -55,18 +56,31 @@ fun AppSwitch(
         // 只读开关（onCheckedChange == null）与 disabled 一样按不可交互处理：
         // 不该给 TalkBack 一个点了没反应的 Switch，也不该画按下的反馈。
         val interactive = enabled && onCheckedChange != null
+        // 滑块颜色固定为浅色（与 Miuix 官方风格一致），不随轨道明暗翻成黑色；
+        // 轨道色按与白滑块的对比度下限微调，避免浅色主题主色上白滑块发虚。
+        val thumbColor = if (interactive) Color(0xFFFAFAFA) else Color(0xFFD6D6D6)
+        val thumbBorder = if (isDark) {
+            Color.White.copy(alpha = 0.22f)
+        } else {
+            Color.Black.copy(alpha = 0.18f)
+        }
+        val activeAccent = moe.shizuku.manager.ui.theme.Contrast.ensureBackgroundContrast(
+            thumbColor,
+            accent,
+            moe.shizuku.manager.ui.theme.Contrast.MIN_RATIO_LARGE,
+        )
 
         val trackMaterial = if (checked && interactive) {
-            MiuixGlassBridge.accentGlassMaterial(accent, alphaScale = 1.05f)
+            MiuixGlassBridge.accentGlassMaterial(activeAccent, alphaScale = 1.6f)
         } else {
-            GlassMaterials.puredThinGlass(isDark)
+            MiuixGlassBridge.neutralTrackMaterial()
         }
         // 回退底（API<33 / 无 backdrop）：开启态用实心主色（不是 55% 淡薄纱），
-        // 关闭态用中性灰（白色 50% 在浅色页几乎看不见轨道）
+        // 关闭态用足够深的中性灰，保证白滑块在浅色主题下也能看清
         val fallbackColor = when {
-            checked && interactive -> accent
-            isDark -> Color.White.copy(alpha = 0.20f)
-            else -> Color.Black.copy(alpha = 0.16f)
+            checked && interactive -> activeAccent
+            isDark -> Color.White.copy(alpha = 0.24f)
+            else -> Color.Black.copy(alpha = 0.34f)
         }
         val thumbOffset by animateDpAsState(
             targetValue = if (checked) 23.dp else 4.dp,
@@ -110,18 +124,8 @@ fun AppSwitch(
                     .offset(x = thumbOffset)
                     .size(22.dp)
                     .shadow(elevation = 3.dp, shape = CircleShape, clip = false)
-                    .clip(CircleShape)
-                    .background(
-                        when {
-                            !interactive -> Color(0xFFD6D6D6)
-                            // 开启态圆点压在强调色轨道上：按轨道明暗挑深/浅圆点，避免浅色轨道上白圆点看不见
-                            checked -> moe.shizuku.manager.ui.theme.Contrast.readableTextOn(
-                                accent,
-                                preferred = Color(0xFFFAFAFA),
-                            )
-                            else -> Color(0xFFFAFAFA)
-                        },
-                    ),
+                    .background(thumbColor, CircleShape)
+                    .border(BorderStroke(0.8.dp, thumbBorder), CircleShape),
             )
         }
     } else {
