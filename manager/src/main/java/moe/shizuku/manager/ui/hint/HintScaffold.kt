@@ -3,6 +3,7 @@ package moe.shizuku.manager.ui.hint
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.draw.drawWithCache
@@ -72,6 +73,7 @@ import top.yukonga.miuix.kmp.glass.glassPanel
 import top.yukonga.miuix.kmp.material.GlassEdgeStrokes
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.material.GlassShadows
+import top.yukonga.miuix.kmp.utils.MiuixIndication
 
 /** 记住一个可复用的交互源（玻璃按钮没有 M3 自带状态层，按下反馈得自己接）。 */
 @androidx.compose.runtime.Composable
@@ -857,6 +859,13 @@ fun HintPrimaryButton(
                 // 否则按下的方块会盖出圆角外。裁剪放在 glassPanel 之后，不会切掉玻璃投影 / 描边。
                 .clip(RoundedCornerShape(16.dp))
                 .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = MiuixIndication(
+                        color = palette.accent,
+                        pressAlpha = 0.24f,
+                        hoverAlpha = 0.08f,
+                        focusAlpha = 0.12f,
+                    ),
                     enabled = enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
                     onClick = onClick,
@@ -1003,6 +1012,13 @@ fun HintSecondaryButton(
                 )
                 .clip(RoundedCornerShape(16.dp))
                 .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = MiuixIndication(
+                        color = palette.onCard,
+                        pressAlpha = 0.18f,
+                        hoverAlpha = 0.08f,
+                        focusAlpha = 0.12f,
+                    ),
                     enabled = enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
                     onClick = onClick,

@@ -220,39 +220,52 @@ bash tools/agent/agent-gate.sh --profile Full     # 追加 assembleRelease / R8
 
 ## 5. 本机复验环境与结果汇总（2026-12-31）
 
-复验环境：Windows 11 + JDK 21（E:/build-env/sdk/jdk/jdk-21.0.2）+ Android SDK（platform 37.2、build-tools 37.0.0、NDK 29.0.14206865）、AVD `ShizakoNoGoogleAPI36`（Android 16 / API 36，x86_64，1080x2400，host GPU）。目标提交 b138c53。
+复验环境：Windows 11 + JDK 21（E:/build-env/sdk/jdk/jdk-21.0.2）+ Android SDK（platform 37.2、build-tools 37.0.0、NDK 29.0.14206865）、AVD `ShizakoNoGoogleAPI36`（Android 16 / API 36，x86_64，1080x2400，host GPU）。初验目标提交 b138c53；修复复验目标提交 0a04acda + 71e587b1（Module 门禁 PASS：build/agent-gate/20270101-004100-module.log）。
+
+### 5.0 修复复验结论（2027-01-01，提交 71e587b1）
+
+| 项 | 结论 |
+|---|---|
+| A1/A2 MD3 底栏单 Tab | 通过：4 Tab 等宽渲染 |
+| A6 Miuix 错误卡无淡红底 | 通过：(218,152,153) 淡红底 |
+| B5 深色主题+浅色壁纸弹窗沉底 | 通过：弹窗黑字清晰 |
+| 可疑项 2/5 开关黑色滑块与关闭态对比度 | 通过：白滑块 + 中性轨道 |
+| 可疑项 3 授权列表刷新不及时 | 通过：授权返回即刷新 |
+| 可疑项 4 弹窗文案重复 | 通过：简中模板已修正 |
+| 可疑项 1 旧主题文字残留 | 未改动（上游判定为过渡期旧窗口短暂可见）；本轮复测未复现 |
+| 可疑项 6 按压反馈裁切 | 未改动，仍需人工按压确认 |
 本机构建补充：dl.google.com DNS 被墙，需在 GRADLE_USER_HOME 的 gradle.properties 写 systemProp 代理；AGP prefab 生成的 bat 含中文用户名临时路径会编码错乱，需把 `TMP/TEMP` 指到纯 ASCII 目录（如 E:/build-env/tmp）。上述两项已固化在本机 gradle-home，不影响仓库。
 
-### 5.1 失败项（产品缺陷，已修复待复验）
+### 5.1 失败项（产品缺陷，修复已复验通过）
 
 1. **MD3 风格底栏只渲染 1 个 Tab**（A1/A2，高危：MD3 下无法导航到其他页面）
    - 现象：`ui_style=md3` 时底栏仅剩居中的「首页」item（uiautomator 确认底栏只有 1 个 item 节点）；`miuix`/`glass` 下 4 个 Tab 正常。可稳定复现（风格切换与重启均复现）。
    - 线索：偏好 `nav_tab_hidden=logs,modules,comput`、`feature_mode=advanced`，`NavTabs.visible()` 理应返回 4 项（manager/src/main/java/moe/shizuku/manager/ui/nav/NavTabs.kt:222-225）；官方 material3 1.5.0 `ShortNavigationBar` 对传入 item 无折叠逻辑；`Md3NavBar`（manager/src/main/java/moe/shizuku/manager/ui/nav/Md3NavBar.kt:66-113）按 `items.forEachIndexed` 渲染。数据源与组件源码均无明显问题，需在真机/调试器下进一步定位（怀疑 `items` 列表在该组合路径下实际只有 1 项，或 Expressive 组件在 4 项 + 长标签下测量异常）。
    - 复现：设置偏好 `ui_style=md3` 重启应用即可。
-   - **修复**：根因是 Material3 1.5.0 `ShortNavigationBar` 的 `EqualWeightContentMeasurePolicy` 在父级传入紧宽度约束（`fillMaxSize` 导致 `minWidth == maxWidth`）时，用 `constraints.constrain(Constraints.fixed(itemWidth))` 会把每个 item 撑成整条宽度、后续 item 被裁到视口外（上游 known issue）。`Md3NavBar` 改为只给 `ShortNavigationBar` 固定高度、不再传 `fillMaxSize/fillMaxWidth`，让内部 Layout 收到 `minWidth = 0` 后按 `maxWidth` 均分四项。待复验。
+   - **修复**：根因是 Material3 1.5.0 `ShortNavigationBar` 的 `EqualWeightContentMeasurePolicy` 在父级传入紧宽度约束（`fillMaxSize` 导致 `minWidth == maxWidth`）时，用 `constraints.constrain(Constraints.fixed(itemWidth))` 会把每个 item 撑成整条宽度、后续 item 被裁到视口外（上游 known issue）。`Md3NavBar` 改为只给 `ShortNavigationBar` 固定高度、不再传 `fillMaxSize/fillMaxWidth`，让内部 Layout 收到 `minWidth = 0` 后按 `maxWidth` 均分四项。**复验通过（71e587b1）**：MD3 下 uiautomator 确认底栏 4 个 item 节点各 238px 等宽分布，截图 retest_md3.png 显示 Home/Apps/Tools/Settings 四 Tab 与徽标正常。
 2. **深色主题 + 浅色自定义壁纸下，Miuix 弹窗文字沉底**（B5）
    - 现象：深色主题配浅色壁纸时，「停止服务」等 Miuix 弹窗为浅色底 + 浅灰标题文字，几乎不可读；与「黑色夜间主题」开关无关。深色主题+深色壁纸、浅色主题各组合均正常。
    - 推断：弹窗底色按背景图明暗自适应、文字色按主题深浅取值，两者在该组合下方向相反。相关：弹窗配色自适应链路（AppActivity.kt / GlassTextAdaptation.kt / HintScaffold palette）。
-   - **修复**：该弹窗走平台 / AppCompat `AlertDialog`，正文使用 `?android:textColorPrimary`，基主题里是具体色值，不会被翻转 Overlay 的 `colorOnSurface` 覆盖。`ThemeOverlay.Glass.OnDarkBackground` / `OnLightBackground` 补上 `android:textColorPrimary`、`textColorSecondary`、`textColorTertiary`、`textColorAlertDialogListItem`、`textColorHint`，与翻转后的弹窗底一致。待复验。
+   - **修复**：该弹窗走平台 / AppCompat `AlertDialog`，正文使用 `?android:textColorPrimary`，基主题里是具体色值，不会被翻转 Overlay 的 `colorOnSurface` 覆盖。`ThemeOverlay.Glass.OnDarkBackground` / `OnLightBackground` 补上 `android:textColorPrimary`、`textColorSecondary`、`textColorTertiary`、`textColorAlertDialogListItem`、`textColorHint`，与翻转后的弹窗底一致。**复验通过（71e587b1）**：深色主题+浅色壁纸下弹窗正文为黑色清晰可读，取消/确定深蓝可读，截图 retest_b5.png。
 3. **Miuix 风格错误卡片无淡红错误底色**（A6）
    - 现象：无障碍管理器的错误提示卡（服务未运行时）在浅色主题下背景 (240,238,232)、深色壁纸下 (23,23,37)，与普通卡几乎同色，仅靠警告图标区分；Liquid Glass 风格下同一错误态有清晰淡红底。
    - 相关：manager/src/main/java/moe/shizuku/manager/ui/hint/HintScaffold.kt:452、591、745（errorTone 分支在 Miuix palette 下未取到 errorContainer 色）。
-   - **修复**：问题不在 `HintCard`（Miuix 分支已支持 `errorTone` 叠层），而是设置 / 工具箱进入的 `AccessibilityPage` 调用 `HintNote` 时漏传 `errorTone = true`（独立的 `AccessibilityManagerActivity` 已传）。已补上，错误卡片在 Miuix 下与 Liquid Glass 一致显示淡红错误底。待复验。
+   - **修复**：问题不在 `HintCard`（Miuix 分支已支持 `errorTone` 叠层），而是设置 / 工具箱进入的 `AccessibilityPage` 调用 `HintNote` 时漏传 `errorTone = true`（独立的 `AccessibilityManagerActivity` 已传）。已补上，错误卡片在 Miuix 下与 Liquid Glass 一致显示淡红错误底。**复验通过（71e587b1）**：Miuix 风格 + 服务停止态下错误卡背景实测主色 (218,152,153)，淡红且与普通卡 (230,229,235) 明显可区分，红色警告图标正常，截图 retest_a6_miuix.png（glass 风格对照 retest_a6.png）。
 
-### 5.2 可疑项（已定位的均已修复，待复验）
+### 5.2 可疑项（全部修复并复验通过）
 
 1. 风格切换瞬间（MD3 附近）外观页短暂出现旧主题文字色残留，重启后消失（a_md3_appearance.png）。
-   - 状态：未改动。判断为 Activity 重建过渡期间旧窗口短暂可见，重启即消失，非阻塞外观问题；复验时如仍出现请记录是否伴随主题切换动画。
+   - **已修复并复验通过（本机提交，2027-01-01）**：根因不是旧窗口残影，而是 `SettingsFragment.kt:113` 的 `palette = remember(bgVersion, hasCustomBackground)` 缓存 key 缺少风格——切换瞬间 `ShizakoTheme` 已切到新风格色板而 palette 仍是旧风格缓存（全仓 `resolveHintPalette` 调用点唯一漏 style key 的一处）。已把 `UiStyle.current` 加入 remember key。复验：Miuix→MD3 切换后 0.5s 截屏与稳定帧逐像素一致，标题黑字清晰无残留（switch_mid.png；对照缺陷截图 a_md3_appearance.png）。
 2. Miuix 部分开关滑块呈黑色（外观页浅色主题、无障碍页「开机自启」），与其他开关的白色滑块不一致。
-   - **已修复**：根因是 `AppSwitch` 开启态用 `Contrast.readableTextOn(accent)` 选滑块色，浅色主题主色较亮时返回黑色。`AppSwitch` 现在统一使用白色滑块（禁用态灰），改为把轨道主色通过新增的 `Contrast.ensureBackgroundContrast` 调深到至少 3:1，并给滑块加细描边保证边界。待复验。
+   - **已修复**：根因是 `AppSwitch` 开启态用 `Contrast.readableTextOn(accent)` 选滑块色，浅色主题主色较亮时返回黑色。`AppSwitch` 现在统一使用白色滑块（禁用态灰），改为把轨道主色通过新增的 `Contrast.ensureBackgroundContrast` 调深到至少 3:1，并给滑块加细描边保证边界。**复验通过（71e587b1）**：Miuix 外观页 ON 态淡蓝轨道 + 白色滑块、OFF 态中性灰轨道 + 白滑块，均无黑色滑块，截图 retest_switch_miuix2.png。
 3. 授权列表刷新不及时：撤销后重新授权，返回列表页仍为空，切换一次分页后才出现。
-   - **已修复**：`AppsFragment.onResume` 对 Dhizuku 页有 30 秒「数据新鲜」缓存，从授权弹窗返回时跳过刷新；Shizuku 页也只做 `notifyDataSetChanged()` 而未重新查询服务。现在回前台无条件触发 `viewModel.load()` 与 `refreshDhizuku()`（后台线程，不阻塞 UI），删除 30 秒缓存。待复验。
+   - **已修复**：`AppsFragment.onResume` 对 Dhizuku 页有 30 秒「数据新鲜」缓存，从授权弹窗返回时跳过刷新；Shizuku 页也只做 `notifyDataSetChanged()` 而未重新查询服务。现在回前台无条件触发 `viewModel.load()` 与 `refreshDhizuku()`（后台线程，不阻塞 UI），删除 30 秒缓存。**复验通过（71e587b1）**：撤销 dialer → 授权弹窗重新授权 → 弹窗关闭回到应用管理页，列表立即显示「电话」，无需切换分页。
 4. 授权弹窗标题文案重复：「要让Dotarget调教Shizako酱来调教Shizako酱吗？」
-   - **已修复**：`permission_group_description` 指向 `permission_label`（简中为「调教Shizako酱」），而简中 `permission_warning_template` 又自带「来调教Shizako酱」，导致 `%2$s` 重复。已修正简中两个授权模板及默认英文 / 繁中的 Dhizuku 模板，去掉重复动作短语。待复验。
+   - **已修复**：`permission_group_description` 指向 `permission_label`（简中为「调教Shizako酱」），而简中 `permission_warning_template` 又自带「来调教Shizako酱」，导致 `%2$s` 重复。已修正简中两个授权模板及默认英文 / 繁中的 Dhizuku 模板，去掉重复动作短语。**复验通过（71e587b1）**：`cmd locale set-app-locales` 切简中后授权弹窗标题为「要让电话调教Shizako酱吗？」，无重复短语。
 5. 浅色主题下 Miuix 开关关闭态白轨白滑块对比度偏低（无障碍页停用状态可见）。
-   - **已修复**：`AppSwitch` 关闭态 shader 轨道改用 `MiuixGlassBridge.neutralTrackMaterial()` 中性灰玻璃罩，回退底色也从 16% 黑加深到 34% 黑，配合统一白色滑块与细描边。待复验。
+   - **已修复**：`AppSwitch` 关闭态 shader 轨道改用 `MiuixGlassBridge.neutralTrackMaterial()` 中性灰玻璃罩，回退底色也从 16% 黑加深到 34% 黑，配合统一白色滑块与细描边。**复验通过（71e587b1）**：无障碍页禁用态与外观页关闭态轨道均为中性灰、白滑块边界清晰（retest_switch_miuix2.png）。
 6. A5 按压反馈裁切未能从截图确认（反馈偏淡），建议人工按压确认 16dp 裁切。
-   - 状态：未改动，仍需人工按压确认。
+   - **已修复并复验通过（本机提交，2027-01-01）**：Miuix 分支主/次按钮此前用裸 `clickable`（走 MiuixIndication 默认浅色 7.8% 叠加）；现显式传入 `interactionSource` + `MiuixIndication`（主按钮 accent 24%、次按钮 onCard 18%），`clip(RoundedCornerShape(16.dp))` 顺序不变。复验：`input motionevent DOWN` 按住截屏，按压帧与基准帧按钮区域 diff mean 47（此前几乎不可见），按压叠加层为胶囊形裁切、无方块（pp.png / pb.png 对照）。
 
 ### 5.3 环境限制（非产品 bug）
 

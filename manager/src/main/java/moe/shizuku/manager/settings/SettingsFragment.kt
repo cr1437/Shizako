@@ -39,6 +39,7 @@ import moe.shizuku.manager.ktx.setComponentEnabled
 import moe.shizuku.manager.ktx.toHtml
 import moe.shizuku.manager.ui.glass.GlassWindow
 import moe.shizuku.manager.ui.hint.resolveHintPalette
+import moe.shizuku.manager.ui.style.UiStyle
 import moe.shizuku.manager.ui.theme.setShizakoContent
 import moe.shizuku.manager.update.AutoUpdateScheduler
 import moe.shizuku.manager.update.DownloadProgressDialog
@@ -109,7 +110,7 @@ class SettingsFragment : Fragment() {
                 FrameLayout.LayoutParams.MATCH_PARENT,
             )
             setShizakoContent {
-                val palette = androidx.compose.runtime.remember(bgVersion, uiState.hasCustomBackground) {
+                val palette = androidx.compose.runtime.remember(bgVersion, uiState.hasCustomBackground, UiStyle.current) {
                     resolveHintPalette(requireContext())
                 }
                 SettingsScreen(

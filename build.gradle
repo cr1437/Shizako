@@ -68,6 +68,7 @@ ext {
     // 兼容 Android 16 启动方身份隐藏，并收紧旧版 Tasker 广播。
     // zako4.21：修复 Android 17 无线调试发现、首页激活卡状态与离线授权应用数显示。
     // zako4.50：新增官方 Miuix 玻璃界面风格，修复首次引导中途退出后进度丢失。
-    versionCode = 450
-    versionName = "zako4.50"
+    // zako4.51元旦特供：转移设备所有者、MD3 Expressive 升级，以及一批安全、可读性与 Dhizuku 修复。
+    versionCode = 451
+    versionName = "zako4.51元旦特供"
 }
