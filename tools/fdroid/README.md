@@ -60,14 +60,14 @@
 > - 源码侧已在 main 删除多余的 `compileSdkExtension`（避免 AGP 查找不存在的
 >   `platforms;android-37.2-ext0`），**下一版起 recipe 不再需要这条 sed**；4.51 的旧 tag
 >   源码仍含该行，所以 4.51 配方里这条 sed 必须保留。
-> - 每个版本要生成的 F-Droid 参考包不再手工处理：
->   - 本地：`bash tools/fdroid/build-reference-apk.sh <tag>` 一条命令完成「干净导出源码 →
->     按 recipe prebuild 处理 → `:manager:assembleRelease -Pfdroid` → Build Tools 34
->     apksigner 同 key 签名 → 校对证书指纹」，输出 `out/fdroid/shizako-fdroid-release.apk`；
->   - CI：`.github/workflows/app.yml` 在 tag 构建上增加了同样的构建/签名/校验步骤并会上传
->     `shizako-fdroid-release.apk` 到对应 Release，但需要在仓库 Actions secrets 配置
->     `KEYSTORE`、`KEYSTORE_PASSWORD`、`KEYSTORE_ALIAS`、`KEYSTORE_ALIAS_PASSWORD`
->     四个值；**当前仓库未配置这些 secrets，所以 CI 路径自动跳过，不改变现有发版行为**。
+> - **参考包只在本地生成和签名，keystore 与口令不写入 GitHub Actions secrets**，
+>   `.github/workflows/app.yml` 不参与参考包构建/签名。F-Droid 只核对 Release 上的
+>   参考包字节，不关心它在哪里签名。
+> - 每个版本的参考包由本地脚本一条命令完成「干净导出源码 → 按 recipe prebuild
+>   处理 → `:manager:assembleRelease -Pfdroid` → Build Tools 34 apksigner 同 key
+>   仅 v2/v3 签名 → 按配方 `AllowedAPKSigningKeys` 校对指纹」，输出
+>   `out/fdroid/shizako-fdroid-release.apk`；加 `--upload` 再按配方 `binary` URL
+>   自动定位 Release 并上传资产（见第 5 节第 4 步）。
 >
 > ## 历史状态（截至 2026-10-16，zako3.15）
 >
@@ -168,14 +168,23 @@ recipe，或只打开 fdroiddata MR，都不等于 F-Droid 已发布。
 3. 提交源码并推送 `main`，创建与根版本名相同的 tag。记下该版本对应的完整
    commit 哈希，供 fdroiddata recipe 使用。
 4. 准备 F-Droid 参考包 `shizako-fdroid-release.apk`（**与 GitHub 版同一 release 签名**，
-   F-Droid 验证可复现后直接原样分发它）：
-   - 本地：`bash tools/fdroid/build-reference-apk.sh <tag>`，产物在
-     `out/fdroid/shizako-fdroid-release.apk`（脚本内部已按 recipe 的 prebuild 处理、
-     用 Build Tools 34 apksigner 仅 v2/v3 签名并核对 `AllowedAPKSigningKeys` 指纹）；
-   - CI：若仓库已配置上文「现状」提到的四个 Actions secrets，打 tag 推送后
-     `.github/workflows/app.yml` 会自动构建并上传该资产；未配置时跳过，需本地上传。
-   - GitHub Release 上传普通版 APK（本地正式签名包）与该 `shizako-fdroid-release.apk`
-     （用 `gh release upload <tag> ... --clobber`）。
+   F-Droid 验证可复现后直接原样分发它），**只在本地构建与签名**（不上传 keystore 到
+   GitHub Actions secrets）：
+   - 只生成到本地：`bash tools/fdroid/build-reference-apk.sh <tag>`，产物在
+     `out/fdroid/shizako-fdroid-release.apk`；
+   - 生成并直接上传到该版本已存在的 GitHub Release（推荐，避免漏传）：
+     `GH_TOKEN=<有仓库写权限的token> bash tools/fdroid/build-reference-apk.sh <tag> --upload`
+     （本机需代理时再加 `UPLOAD_PROXY=http://127.0.0.1:7890`；也可用 `GH_TOKEN_FILE`
+     指定存放 token 的文件，token 不要写进命令行以外的仓库文件或日志）。
+     上传目标由配方 `binary` URL 推导（`%v` = 该 tag 的 `versionName`），脚本保证：
+     - 上传的 Release tag 就是 `binary` 中的 tag，且本地 `<tag>` 必须解析到有效 commit；
+     - 只往**已存在**的 Release 传 `shizako-fdroid-release.apk` 资产，绝不创建 tag/Release，
+       也不改 Release 标题或说明；
+     - 若远端同名资产已存在且 SHA-256 相同，直接视为成功跳过（可重复执行）；内容不同
+       默认报错拒绝覆盖，必须显式加 `CLOBBER=1` 才会先删旧资产再上传；
+     - `DRY_RUN=1` 可只读预演（打印 Release、指纹、大小与将要执行的动作，不写远端）；
+       `SKIP_BUILD=1` 可跳过 8 分钟重建，直接复用 `out/fdroid/` 已验过指纹的包重传。
+   - GitHub Release 同时上传普通版 APK（本地正式签名包）。
 5. 更新应用仓库的 `tools/fdroid/com.churan.shizako.yml`：保留旧版本构建项，
    在 `Builds` 顶部新增目标版本项，`commit` 填第 3 步的完整哈希，`binary` 保留模板
    `https://github.com/cr1437/Shizako/releases/download/%v/shizako-fdroid-release.apk`

@@ -999,11 +999,12 @@ MR 合并并完成 F-Droid 构建后，`https://f-droid.org/api/v1/packages/com.
 （`releases/download/%v/shizako-fdroid-release.apk`）与 `AllowedAPKSigningKeys`
 （项目 release 证书指纹）。F-Droid 用源码重建并与该参考包做签名复制比对，通过后
 直接分发开发者签名的 APK，不再用 F-Droid key 重签，因此 GitHub 版与 F-Droid 版
-同签名、可互相覆盖升级。参考包必须按 recipe prebuild 等价流程 + Build Tools 34
-`apksigner`（仅 v2/v3）以项目 release key 生成：本地用
-`tools/fdroid/build-reference-apk.sh <git-ref>`；`.github/workflows/app.yml` 在
-tag 构建且仓库配置签名 secrets 时自动构建并上传到对应 Release（未配置则跳过）。
-证书指纹变更时必须同步更新配方 `AllowedAPKSigningKeys`、工作流与脚本中的常量。
+同签名、可互相覆盖升级。参考包只在本地按 recipe prebuild 等价流程 + Build Tools 34
+`apksigner`（仅 v2/v3）以项目 release key 生成（keystore 与口令不写入 GitHub Actions
+secrets，CI 不参与参考包签名）：`tools/fdroid/build-reference-apk.sh <git-ref>` 生成，
+加 `--upload` 时按配方 `binary` URL 自动定位已存在的 Release 并上传资产（不创建
+tag/Release；远端同名资产内容不同默认拒绝覆盖，需 `CLOBBER=1`；token 取自 `GH_TOKEN`
+等环境变量）。脚本直接读取配方 `AllowedAPKSigningKeys` 校验签名证书指纹。
 GitHub Release 必须同时承载普通版 APK 与参考包 `shizako-fdroid-release.apk`，
 两个发布通道分别验收。
 
