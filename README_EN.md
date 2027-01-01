@@ -219,7 +219,7 @@ F-Droid and differ by design.
 ## <img src="docs/assets/icons/readme/palette.svg" width="20" height="20" alt="" /> The mascot
 
 <div align="center">
-<img src="manager/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="Shizako logo" />
+<img src="docs/assets/shizako-chan.png" width="96" alt="Shizako-chan" />
 </div>
 
 Shizako-chan: white hair, cat ears, a crescent hairpin — a "catgirl system assistant hugging a terminal".

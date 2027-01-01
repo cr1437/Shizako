@@ -191,7 +191,7 @@ F-Droid 版由 F-Droid 用自己的密钥重新签名，指纹与上表不同，
 ## <img src="docs/assets/icons/readme/palette.svg" width="20" height="20" alt="" /> 看板娘一角
 
 <div align="center">
-<img src="manager/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="Shizako logo" />
+<img src="docs/assets/shizako-chan.png" width="96" alt="Shizako 酱" />
 </div>
 
 Shizako 酱：白发猫耳、月牙发饰，人设是「抱着终端机的猫娘系统助手」。项目图标、应用内文案、宣传物料都围绕她展开。
