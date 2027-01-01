@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Shizako 酱抱着终端的横幅插画" width="820" />
+<img src="docs/banner.jpg" alt="Shizako 酱的剪影横幅插画" width="820" />
 
 # Shizako
 

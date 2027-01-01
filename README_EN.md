@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.jpg" alt="Banner illustration of Shizako hugging a terminal" width="820" />
+<img src="docs/banner.jpg" alt="Silhouette banner illustration of Shizako" width="820" />
 
 # Shizako
 
