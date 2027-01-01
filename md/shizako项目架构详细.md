@@ -244,6 +244,10 @@ shizuku.json flags
 
 客户端可能声明 Shizako 权限名，也可能声明官方 Shizuku API 权限名；不能固定只 grant 一个名字。
 
+撤销权限时除了撤销运行时权限，还要对该 uid 下所有声明了权限的包调用
+`getUserServiceManager().removeUserServicesForPackage(pkg)`，覆盖尚未 attach 的包，
+避免被撤权的应用继续持有已启动的用户服务。
+
 server 的 `checkCallerPermission()`：
 
 - 管理器 UID直接放行。

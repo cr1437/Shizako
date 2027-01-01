@@ -691,7 +691,11 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
                     LOGGER.w(e, "updateFlagsForUid: " + (allowed ? "grant " : "revoke ") + packageName);
                 }
 
-                // TODO kill user service using
+                // 撤销后清掉该包残留的 user service：record 路径已经清过一遍，
+                // 这里覆盖没有 client record 的包，避免被撤权的应用继续持有服务进程
+                if (!allowed) {
+                    getUserServiceManager().removeUserServicesForPackage(packageName);
+                }
             }
         }
 
