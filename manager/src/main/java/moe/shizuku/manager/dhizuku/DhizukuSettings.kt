@@ -172,7 +172,10 @@ object DhizukuSettings {
             dpm.clearDeviceOwnerApp(BuildConfig.APPLICATION_ID)
             // 软开关与本地白名单一起复位，否则 UI 还显示「已激活」、授权列表还留着旧 uid
             ShizukuSettings.setDhizukuEnabled(false)
-            runCatching { prefs().edit().remove(KEY_GRANTED_UIDS).commit() }
+            // 与其他读改写共用同一把白名单锁，避免清空操作被并发的 grant/revoke 覆盖
+            synchronized(whitelistLock) {
+                runCatching { prefs().edit().remove(KEY_GRANTED_UIDS).commit() }
+            }
             if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) "still device owner" else null
         } catch (t: Throwable) {
             t.message ?: t.javaClass.simpleName

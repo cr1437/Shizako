@@ -39,6 +39,12 @@ object PackageArchive {
         if (!workDir.mkdirs()) throw InstallFailure(InstallError.IO, "mkdirs failed")
         try {
             val raw = File(workDir, "upload.bin")
+            // 复制前先确认磁盘空间：普通 APK 以前完全没有空间检查，会先把整包写满缓存
+            val declared = queryDeclaredSize(context, uri)
+            val free = availableBytes(workDir)
+            if (free < MIN_FREE_EXTRA || (declared > 0 && free < declared + MIN_FREE_EXTRA)) {
+                throw InstallFailure(InstallError.NO_SPACE, "need $declared, have $free")
+            }
             copyUri(context, uri, raw)
             if (raw.length() <= 0L) throw InstallFailure(InstallError.IO, "empty file")
 
@@ -265,6 +271,17 @@ object PackageArchive {
         StatFs(dir.absolutePath).availableBytes
     } catch (t: Throwable) {
         0L
+    }
+
+    /** 读取 content URI 声明的文件大小；拿不到返回 -1。 */
+    private fun queryDeclaredSize(context: Context, uri: Uri): Long = try {
+        context.contentResolver.query(
+            uri, arrayOf(android.provider.OpenableColumns.SIZE), null, null, null
+        )?.use { c ->
+            if (c.moveToFirst() && !c.isNull(0)) c.getLong(0) else -1L
+        } ?: -1L
+    } catch (t: Throwable) {
+        -1L
     }
 
     private fun archiveInfo(context: Context, file: File): PackageInfo? = try {

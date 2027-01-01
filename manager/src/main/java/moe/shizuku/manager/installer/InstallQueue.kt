@@ -178,11 +178,18 @@ object InstallQueue {
         worker.execute {
             try {
                 loop(appContext)
-            } finally {
-                synchronized(lock) { workerActive = false }
-                persist(appContext)
-                notifyChanged()
+            } catch (t: Throwable) {
+                Log.w(TAG, "install queue worker crashed", t)
+                // 异常退出时也要把状态复位，否则队列永久卡在 running
+                synchronized(lock) {
+                    running = false
+                    workerActive = false
+                    currentId = null
+                    stage = null
+                }
             }
+            persist(appContext)
+            notifyChanged()
         }
     }
 
@@ -279,6 +286,9 @@ object InstallQueue {
                 tasks = InstallQueueModel.cancelWaiting(tasks, null)
             }
             running = false
+            // 与 running 在同一把锁里复位：否则 start() 会看到 running=false、workerActive=true
+            // 而直接返回，新状态变成「运行中但没有 worker」，队列永久卡死。
+            workerActive = false
             currentId = null
             stage = null
         }

@@ -709,15 +709,18 @@ class SettingsFragment : Fragment() {
             return
         }
         Toast.makeText(context, R.string.update_checking, Toast.LENGTH_SHORT).show()
-        UpdateChecker.checkForUpdate(context) { info ->
+        UpdateChecker.checkForUpdate(context.applicationContext) { info ->
+            // 网络请求期间页面可能已销毁/分离；回调里必须先做生命周期检查
+            val act = activity ?: return@checkForUpdate
+            if (!isAdded || act.isFinishing || act.isDestroyed) return@checkForUpdate
             if (info != null) {
                 if (Build.VERSION.SDK_INT >= 33) {
                     requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 10086)
                 }
                 // 与「每次打开 App」的自动检查共用同一个弹窗实现
-                UpdatePrompt.show(context, info)
+                UpdatePrompt.show(act, info)
             } else {
-                Toast.makeText(context, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
+                Toast.makeText(act, R.string.update_up_to_date, Toast.LENGTH_SHORT).show()
             }
         }
     }

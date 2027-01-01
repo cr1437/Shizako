@@ -230,9 +230,10 @@ object LocalAdbPortScanner {
 
                             val probeIndex = adbProbed.incrementAndGet()
                             if (probeIndex > MAX_OPEN_SWEEP_PROBES) {
+                                // 超出握手探测预算只跳过该端口的探测，不能终止整个扫描线程，
+                                // 否则遇到十几个被占用的本地端口兜底就提前失败了
                                 openLimitReached.set(true)
-                                stop.set(true)
-                                break
+                                continue
                             }
                             val probeRemainingMs = remainingMillis(deadlineNanos)
                             if (probeRemainingMs <= 0L) {

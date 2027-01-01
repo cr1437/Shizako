@@ -108,12 +108,22 @@ class RequestPermissionActivity : AppActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        if (!waitForBinder()) {
-            finish()
+        if (ShizukuState.safePing()) {
+            continueCreate()
             return
         }
+        // onCreate 在主线程：不能同步 await binder（最长 3 秒会卡住启动），
+        // 丢到工作线程等待后再回主线程继续。
+        Thread({
+            val ok = waitForBinder()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (ok) continueCreate() else finish()
+            }
+        }, "request-permission-binder-wait").start()
+    }
 
+    private fun continueCreate() {
         val uid = intent.getIntExtra("uid", -1)
         val pid = intent.getIntExtra("pid", -1)
         val requestCode = intent.getIntExtra("requestCode", -1)

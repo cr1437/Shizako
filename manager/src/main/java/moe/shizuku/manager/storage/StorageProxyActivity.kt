@@ -165,7 +165,8 @@ private fun StorageProxyScreen(
                 }
             }
         }
-        items(grants, key = { it.packageName }) { entry ->
+        // 多用户/工作资料下同一包名会有多个 uid，必须用 uid 作 key，否则 Compose 会因重复 key 崩溃
+        items(grants, key = { it.uid }) { entry ->
             HintCard(palette = palette, modifier = Modifier.itemEntrance(3)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

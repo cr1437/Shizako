@@ -2,11 +2,9 @@ package moe.shizuku.manager.receiver
 
 import android.Manifest.permission.WRITE_SECURE_SETTINGS
 import android.content.BroadcastReceiver
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
 import android.provider.Settings
 import moe.shizuku.manager.ShizukuSettings
 
@@ -28,9 +26,10 @@ class AutoDisableUsbDebuggingReceiver : BroadcastReceiver() {
         ShizukuSettings.initialize(context)
         if (!ShizukuSettings.getAutoDisableUsbDebugging()) return
 
-        val bootReceiver = ComponentName(context.packageName, BootCompleteReceiver::class.java.name)
-        val bootReceiverState = context.packageManager.getComponentEnabledSetting(bootReceiver)
-        if (bootReceiverState == COMPONENT_ENABLED_STATE_ENABLED) return
+        // 旧判断看 BootCompleteReceiver 组件是否启用，但 Application 初始化会无条件启用它，
+        // 导致这里恒早退、开关形同虚设。真正会与「关 USB 调试」打架的是用户开了开机自启：
+        // 那时保留 USB 调试，否则开机启动会失败。
+        if (ShizukuSettings.isStartOnBootEnabled()) return
         if (context.checkSelfPermission(WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) {
             return
         }

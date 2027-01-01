@@ -60,10 +60,19 @@ class ShizukuManagerProvider : ShizukuProvider() {
                 Shizuku.addBinderReceivedListenerSticky(listener, workerHandler)
 
                 return try {
-                    countDownLatch.await(5, TimeUnit.SECONDS)
-                    reply
-                } catch (e: TimeoutException) {
-                    LOGGER.e(e, "Binder not received in 5s")
+                    // CountDownLatch.await(timeout) 返回 Boolean，不抛 TimeoutException；
+                    // 以前丢掉返回值，超时后会把空 Bundle 当成功结果返回。
+                    if (countDownLatch.await(5, TimeUnit.SECONDS)) {
+                        reply
+                    } else {
+                        Shizuku.removeBinderReceivedListener(listener)
+                        LOGGER.e("Binder not received in 5s")
+                        null
+                    }
+                } catch (e: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    Shizuku.removeBinderReceivedListener(listener)
+                    LOGGER.e(e, "wait for binder interrupted")
                     null
                 }
             } catch (e: Throwable) {

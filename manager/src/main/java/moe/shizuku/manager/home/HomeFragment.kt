@@ -71,13 +71,17 @@ class HomeFragment : Fragment() {
             if (it.status == Status.SUCCESS) {
                 val status = homeModel.serviceStatus.value?.data ?: return@observe
                 adapter.updateData()
-                ShizukuSettings.setLastLaunchMode(
-                    when (ServerIdentity.fromUid(status.uid)) {
-                        ServerIdentity.ROOT -> ShizukuSettings.LaunchMethod.ROOT
-                        ServerIdentity.SYSTEM -> ShizukuSettings.LaunchMethod.SYSTEM
-                        ServerIdentity.ADB -> ShizukuSettings.LaunchMethod.ADB
-                    }
-                )
+                // 离线时 load() 也返回 SUCCESS + 默认 uid=-1；不能拿 -1 去 fromUid，
+                // 否则会落到 else 分支把 lastLaunchMode 覆写成 ADB。
+                if (status.uid >= 0) {
+                    ShizukuSettings.setLastLaunchMode(
+                        when (ServerIdentity.fromUid(status.uid)) {
+                            ServerIdentity.ROOT -> ShizukuSettings.LaunchMethod.ROOT
+                            ServerIdentity.SYSTEM -> ShizukuSettings.LaunchMethod.SYSTEM
+                            ServerIdentity.ADB -> ShizukuSettings.LaunchMethod.ADB
+                        }
+                    )
+                }
             }
         }
         appsModel.grantedCount.observe(viewLifecycleOwner) {

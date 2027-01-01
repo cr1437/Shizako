@@ -128,6 +128,8 @@ object SessionInstaller {
                 timeoutSeconds = MAX_TIMEOUT,
             )
             if (!commit.success || !looksSuccessful(commit.output)) {
+                abandon(sessionId)
+                sessionId = null
                 return Outcome(
                     false,
                     errorOf(commit.output),

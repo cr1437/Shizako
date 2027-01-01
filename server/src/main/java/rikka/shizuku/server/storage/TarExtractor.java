@@ -200,6 +200,7 @@ public final class TarExtractor {
 
         byte[] header = new byte[BLOCK];
         int entries = 0;
+        int headerCount = 0;
         List<DirMeta> directories = new ArrayList<>();
         String pendingLongName = null;
 
@@ -231,6 +232,11 @@ public final class TarExtractor {
                 long computed = checksum(header);
                 if (storedChecksum != computed) {
                     throw new IOException("tar header checksum mismatch");
+                }
+                // 所有条目（含符号链接/设备等被跳过的类型以及扩展头）都要计入上限，
+                // 否则大量 512 字节的跳过类型条目可以绕过 MAX_ENTRIES 拖死解析线程。
+                if (++headerCount > MAX_ENTRIES) {
+                    throw new IOException("too many tar entries");
                 }
 
                 long size = parseOctal(header, 124, 12);

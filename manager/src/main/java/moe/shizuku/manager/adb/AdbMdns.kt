@@ -39,11 +39,7 @@ class AdbMdns(
     private val listener = DiscoveryListener(this)
     private val nsdManager: NsdManager = context.getSystemService(NsdManager::class.java)
 
-    // Android 11~13 上用队列逐个 resolve（照搬 Shevery）
-    @Volatile
-    private var pendingResolve: NsdServiceInfo? = null
-    private val resolveQueue = ConcurrentLinkedQueue<NsdServiceInfo>()
-    private val queueLock = Any()
+    // resolve 队列是进程级的（见 companion）：同一时刻全进程只能有一个 resolve 在途
 
     fun start() {
         if (running) return
@@ -60,9 +56,13 @@ class AdbMdns(
         if (!running) return
         running = false
         // 清掉未完成的 resolve，别让孤儿回调再触发新的
-        synchronized(queueLock) {
-            resolveQueue.clear()
-            pendingResolve = null
+        synchronized(resolveLock) {
+            resolveQueue.removeAll { it.first === this }
+            if (pendingOwner === this) {
+                pendingResolve = null
+                pendingOwner = null
+                startNextResolveLocked()
+            }
         }
         try {
             nsdManager.stopServiceDiscovery(listener)
@@ -81,12 +81,20 @@ class AdbMdns(
 
     private fun onServiceFound(info: NsdServiceInfo) {
         // synchronized 防止与 drainResolveQueue 的竞态（回调可能来自不同线程）
-        synchronized(queueLock) {
+        synchronized(resolveLock) {
             if (pendingResolve == null) {
                 pendingResolve = info
-                nsdManager.resolveService(info, ResolveListener(this))
+                pendingOwner = this
+                try {
+                    nsdManager.resolveService(info, ResolveListener(this))
+                } catch (t: Throwable) {
+                    Log.w(TAG, "resolveService failed: ${t.message}")
+                    pendingResolve = null
+                    pendingOwner = null
+                    startNextResolveLocked()
+                }
             } else {
-                resolveQueue.add(info)
+                resolveQueue.addLast(this to info)
             }
         }
     }
@@ -116,15 +124,10 @@ class AdbMdns(
     }
 
     private fun drainResolveQueue() {
-        synchronized(queueLock) {
+        synchronized(resolveLock) {
             pendingResolve = null
-            if (running) {
-                val next = resolveQueue.poll()
-                if (next != null) {
-                    pendingResolve = next
-                    nsdManager.resolveService(next, ResolveListener(this))
-                }
-            }
+            pendingOwner = null
+            startNextResolveLocked()
         }
     }
 
@@ -191,6 +194,32 @@ class AdbMdns(
         const val TLS_CONNECT = "_adb-tls-connect._tcp"
         const val TLS_PAIRING = "_adb-tls-pairing._tcp"
         const val TAG = "AdbMdns"
+
+        // Android 11~13 同一时刻只能有一个 resolve 在途；这个限制是进程级的，
+        // 配对页会同时创建 TLS_PAIRING / TLS_CONNECT 两个实例，必须共用一个队列。
+        private val resolveLock = Any()
+        private var pendingResolve: NsdServiceInfo? = null
+        private var pendingOwner: AdbMdns? = null
+        private val resolveQueue = ArrayDeque<Pair<AdbMdns, NsdServiceInfo>>()
+
+        /** 调用前必须持有 [resolveLock]。启动下一个仍处于 running 的实例的 resolve。 */
+        private fun startNextResolveLocked() {
+            while (true) {
+                val next = resolveQueue.removeFirstOrNull() ?: return
+                val owner = next.first
+                if (!owner.running) continue
+                pendingResolve = next.second
+                pendingOwner = owner
+                try {
+                    owner.nsdManager.resolveService(next.second, ResolveListener(owner))
+                    return
+                } catch (t: Throwable) {
+                    Log.w(TAG, "resolveService failed: ${t.message}")
+                    pendingResolve = null
+                    pendingOwner = null
+                }
+            }
+        }
 
         /**
          * 这个端口上现在还有人在监听吗。

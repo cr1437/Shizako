@@ -53,9 +53,23 @@ public class ServiceStarter {
     public static String commandForUserService(String appProcess, String managerApkPath, String token, String packageName, String classname, String processNameSuffix, int callingUid, String managerPackageName, boolean debug) {
         String processName = String.format("%s:%s", packageName, processNameSuffix);
         return String.format(Locale.ENGLISH, USER_SERVICE_CMD_FORMAT,
-                managerApkPath, appProcess, debug ? (" " + DEBUG_ARGS) : "",
-                processName,
-                token, packageName, classname, callingUid, managerPackageName, debug ? (" " + "--debug-name=" + processName) : "");
+                shellSingleQuote(managerApkPath), appProcess, debug ? (" " + DEBUG_ARGS) : "",
+                shellSingleQuote(processName),
+                shellSingleQuote(token), shellSingleQuote(packageName),
+                shellSingleQuote(classname), callingUid,
+                shellSingleQuote(managerPackageName),
+                debug ? (" " + "--debug-name=" + shellSingleQuote(processName)) : "");
+    }
+
+    /**
+     * 把值安全地放进 sh 的单引号里：' -> '\''。
+     * className 与 processNameSuffix 完全由调用方控制，不转义会被用来注入 shell 命令。
+     */
+    private static String shellSingleQuote(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("'", "'\\''");
     }
 
     public static void main(String[] args) {

@@ -96,6 +96,7 @@ class AutomationExecService : Service() {
         startForegroundSafe()
 
         running.incrementAndGet()
+        val sid = startId
         executor.execute {
             try {
                 handle(intent)
@@ -104,7 +105,8 @@ class AutomationExecService : Service() {
             } finally {
                 if (running.decrementAndGet() <= 0) {
                     stopForegroundCompat()
-                    stopSelf()
+                    // 用启动时拿到的 startId：若期间有新请求进来，stopSelf(sid) 不会误停服务
+                    stopSelf(sid)
                 }
             }
         }

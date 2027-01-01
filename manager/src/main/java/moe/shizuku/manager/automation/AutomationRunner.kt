@@ -70,7 +70,22 @@ object AutomationRunner {
         }
 
         return try {
-            val outcome = AutomationExecutor.execute(request.command, request.timeoutMs)
+            // 排队等待与命令执行共用同一个 timeout 预算，最坏总耗时不能到 2×timeout
+            val remainingMs = (request.timeoutMs - (System.currentTimeMillis() - started)).toInt()
+            val outcome = if (remainingMs <= 0) {
+                AutomationExecutor.Outcome(
+                    exitCode = -1,
+                    stdout = "",
+                    stderr = "",
+                    truncated = false,
+                    error = AutomationContract.ERR_TIMEOUT,
+                    durationMs = System.currentTimeMillis() - started,
+                    privilege = AutomationExecutor.currentPrivilege(),
+                    note = "排队已耗尽 timeout_ms",
+                )
+            } else {
+                AutomationExecutor.execute(request.command, remainingMs)
+            }
             // 只要过了鉴权+白名单就算「用过」这个令牌（被拒绝的请求不算）
             runCatching { AutomationStore.touchToken(context, token.id) }
             record(

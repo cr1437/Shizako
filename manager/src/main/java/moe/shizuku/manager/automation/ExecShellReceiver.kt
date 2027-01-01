@@ -221,10 +221,9 @@ class ExecShellReceiver : BroadcastReceiver() {
     private fun resolveCaller(context: Context): Pair<String?, Int> {
         if (Build.VERSION.SDK_INT < 34) return Pair(null, -1)
         return try {
-            val uid = getSentFromUid()
-            val pkg = getSentFromPackage()
-                ?: if (uid > 0) AutomationCrypto.packagesForUid(context, uid).firstOrNull() else null
-            Pair(pkg, uid)
+            // 不再用 packagesForUid 猜包名（共享 uid 时会任意选中一个包，可能恰好是令牌绑定包）；
+            // 拿不到真实发送方包名时返回 null，由 verifySignature 在 API 34+ 直接 fail closed。
+            Pair(getSentFromPackage(), getSentFromUid())
         } catch (t: Throwable) {
             Log.w(TAG, "resolveCaller failed: ${t.javaClass.simpleName}")
             Pair(null, -1)
@@ -248,6 +247,11 @@ class ExecShellReceiver : BroadcastReceiver() {
         }
         if (current != token.signatureHash) {
             return "应用 ${token.packageName} 的签名与令牌记录不符（被换签重装？）"
+        }
+        // API 34+ 必须拿到真实发送方并确认是绑定包；身份不可得时 fail closed，
+        // 不能退化为只验静态签名。
+        if (Build.VERSION.SDK_INT >= 34 && callerPackage == null) {
+            return "API 34+ 无法确认广播发送方身份"
         }
         // 系统能指出发送方时再比一层：发送方必须就是绑定包
         if (callerPackage != null && callerPackage != token.packageName) {

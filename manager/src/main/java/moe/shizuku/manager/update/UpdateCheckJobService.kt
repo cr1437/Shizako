@@ -27,8 +27,12 @@ class UpdateCheckJobService : JobService() {
             return false
         }
         worker = Thread({
-            runCatching { UpdateChecker.checkAndNotify(this) }
-            jobFinished(params, false)
+            try {
+                // 必须等异步检查真正结束再 jobFinished，否则系统会在网络请求返回前回收任务
+                runCatching { UpdateChecker.checkAndNotifyBlocking(this) }
+            } finally {
+                jobFinished(params, false)
+            }
         }, "update-check-job").also { it.start() }
         // 返回 true：告诉系统「活还在后台线程里干」，干完自己调用 jobFinished
         return true

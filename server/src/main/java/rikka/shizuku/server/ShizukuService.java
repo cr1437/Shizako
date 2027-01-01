@@ -354,6 +354,12 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
     public void exit() {
         enforceManagerPermission("exit");
         LOGGER.i("exit");
+        // 退出前把待写配置落盘：10 秒延迟写盘期间退出会丢掉刚撤销的授权记录
+        try {
+            configManager.flush();
+        } catch (Throwable t) {
+            LOGGER.w(t, "flush config on exit");
+        }
         System.exit(0);
     }
 
@@ -702,6 +708,8 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         }
 
         configManager.update(uid, packages.isEmpty() ? null : packages, mask, value);
+        // 授权/撤销立即落盘，不依赖 10 秒延迟
+        configManager.flush();
     }
 
     private void onPermissionRevoked(String packageName) {

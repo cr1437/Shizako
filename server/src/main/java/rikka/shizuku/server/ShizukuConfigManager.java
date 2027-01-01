@@ -267,6 +267,23 @@ public class ShizukuConfigManager extends ConfigManager {
         }
     }
 
+    /**
+     * 立即把待写配置落盘（不走 10 秒延迟）。
+     *
+     * 授权/撤销权限、退出服务前必须调用：否则撤销后 10 秒内服务重启会被旧的
+     * shizuku.json 覆盖回去，`ShizukuPermissionStartupPolicy` 又优先保留
+     * FLAG_ALLOWED，已撤销的授权就复活了。
+     */
+    public void flush() {
+        synchronized (this) {
+            if (!HandlerKt.getWorkerHandler().hasCallbacks(mWriteRunner)) {
+                return;
+            }
+            HandlerKt.getWorkerHandler().removeCallbacks(mWriteRunner);
+            write(config);
+        }
+    }
+
     private void removeLocked(int uid) {
         ShizukuConfig.PackageEntry entry = findLocked(uid);
         if (entry == null) {

@@ -202,7 +202,8 @@ class ApkInstallActivity : Activity() {
         toast(getString(R.string.apk1_install_failed, outcome.reason ?: ""))
         // 兜底：普通 APK 还能走系统安装器手动装；XAPK/APKS 系统安装器不认，不去误导用户
         if (outcome.status != TaskStatus.CANCELLED &&
-            (outcome.format == PackageFormat.APK || outcome.format == PackageFormat.APK1)
+            (outcome.format == PackageFormat.APK || outcome.format == PackageFormat.APK1) &&
+            canUseSystemInstaller()
         ) {
             launchSystemInstaller(incoming.uri, incoming.name)
         } else {
@@ -236,23 +237,31 @@ class ApkInstallActivity : Activity() {
     // ---------------- 系统安装器兜底 ----------------
 
     private fun launchSystemInstaller(uri: Uri, name: String) {
-        runCatching {
-            val dir = File(cacheDir, CACHE_DIR).apply { mkdirs() }
-            // 系统安装器兜底用的副本从来没被清理过会一直堆在 cache 里（旧实现有 24h 清理），
-            // 这里顺手清掉一天前的
-            val cutoff = System.currentTimeMillis() - CACHE_TTL_MS
-            dir.listFiles { f -> f.isFile && f.name.startsWith("install-") && f.lastModified() < cutoff }
-                ?.forEach { it.delete() }
-            val target = File(dir, "install-${System.currentTimeMillis()}.apk")
-            contentResolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { output -> input.copyTo(output) }
-            } ?: throw IllegalStateException("cannot open source")
-            Log.i(TAG, "fallback to system installer: ${name}")
-            ui { startSystemInstaller(target) }
-        }.onFailure {
-            Log.w(TAG, "fallback failed", it)
-            ui { finishWithToast(getString(R.string.apk1_install_failed, it.message ?: "")) }
-        }
+        // 复制可能很大或来自慢 provider，必须放到后台线程，不能阻塞主线程（ANR）
+        Thread({
+            val result = runCatching {
+                val dir = File(cacheDir, CACHE_DIR).apply { mkdirs() }
+                // 系统安装器兜底用的副本从来没被清理过会一直堆在 cache 里（旧实现有 24h 清理），
+                // 这里顺手清掉一天前的
+                val cutoff = System.currentTimeMillis() - CACHE_TTL_MS
+                dir.listFiles { f -> f.isFile && f.name.startsWith("install-") && f.lastModified() < cutoff }
+                    ?.forEach { it.delete() }
+                val target = File(dir, "install-${System.currentTimeMillis()}.apk")
+                contentResolver.openInputStream(uri)?.use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                } ?: throw IllegalStateException("cannot open source")
+                target
+            }
+            ui {
+                result.onSuccess {
+                    Log.i(TAG, "fallback to system installer: ${name}")
+                    startSystemInstaller(it)
+                }.onFailure {
+                    Log.w(TAG, "fallback failed", it)
+                    finishWithToast(getString(R.string.apk1_install_failed, it.message ?: ""))
+                }
+            }
+        }, "apk-system-fallback").start()
     }
 
     private fun startSystemInstaller(file: File) {

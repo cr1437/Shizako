@@ -50,6 +50,8 @@ object AdbStarter {
         val tcpMode = ShizukuSettings.isTcpMode()
 
         var started = false
+        // 只有固定 TCP 端口真的可用（已在 5555，或切换成功/探测确认是 ADB）时才关无线调试
+        var tcpReady = false
         try {
             // 先在**调用方给的端口**上把服务拉起来。
             //
@@ -62,24 +64,30 @@ object AdbStarter {
             started = true
 
             if (tcpMode && port != TCP_MODE_PORT) {
-                if (EnvironmentUtils.isAdbPortLive(TCP_MODE_PORT)) {
-                    log?.invoke("TCP port $TCP_MODE_PORT is already live")
+                if (AdbHandshakeProbe.probe(TCP_MODE_PORT).isAdb) {
+                    log?.invoke("TCP port $TCP_MODE_PORT is already a live ADB port")
+                    tcpReady = true
                     ShizukuSettings.setLastAdbPort(TCP_MODE_PORT)
                 } else {
                     log?.invoke("Switching ADB from port $port to TCP port $TCP_MODE_PORT...")
                     try {
                         switchToTcp(host, port, TCP_MODE_PORT, key)
+                        tcpReady = true
                         ShizukuSettings.setLastAdbPort(TCP_MODE_PORT)
                     } catch (e: Throwable) {
                         // 服务已经在跑了，切换失败不影响本次激活；下次仍从无线端口启动。
+                        tcpReady = false
                         log?.invoke("Switch to TCP failed: ${e.message}")
                     }
                 }
+            } else if (tcpMode) {
+                // 本来就在固定 TCP 端口上启动成功
+                tcpReady = true
             }
         } finally {
-            // 只有「确实是 TCP 模式」且「这次真正启动成功」才关无线调试；
-            // 失败时保持原样，用户可以直接重试（普通无线调试启动也不动系统开关）。
-            if (tcpMode && started) {
+            // 只有「TCP 模式」+「本次启动成功」+「固定端口确实可用」才关无线调试；
+            // 切换失败时关掉无线调试会把当前唯一可用的通道也毁掉。
+            if (tcpMode && started && tcpReady) {
                 disableWirelessDebugging(context)
             }
         }

@@ -229,8 +229,13 @@ object ServiceStartHelper {
         val classicJob = launch(Dispatchers.IO) {
             val classic = runCatching { EnvironmentUtils.getLiveAdbTcpPort() }.getOrDefault(-1)
             if (classic > 0) {
-                Log.i(TAG, "classic live ADB port $classic")
-                classicPort.complete(classic)
+                // 只连得上不算数：必须是 ADB 握手头，否则本地别的服务占着 5555 会被误选
+                if (AdbHandshakeProbe.probe(classic).isAdb) {
+                    Log.i(TAG, "classic live ADB port $classic")
+                    classicPort.complete(classic)
+                } else {
+                    Log.i(TAG, "classic port $classic is live but not ADB, ignoring")
+                }
             }
         }
         val localJob = launch(Dispatchers.IO) {

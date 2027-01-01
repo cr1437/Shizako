@@ -265,17 +265,20 @@ object AdbModuleManager {
                         while (true) {
                             val read = reader.read(buffer)
                             if (read <= 0) break
-                            synchronized(streamingBuffer) {
+                            val tail = synchronized(streamingBuffer) {
                                 streamingBuffer.append(String(buffer, 0, read))
-                                stdout = streamingBuffer.toString()
+                                // 只保留最后 2 份上限：防止长时间输出把内存撑爆并退化为 O(n²) 复制
+                                if (streamingBuffer.length > MAX_OUTPUT_CHARS * 2) {
+                                    streamingBuffer.delete(0, streamingBuffer.length - MAX_OUTPUT_CHARS)
+                                }
+                                streamingBuffer.toString()
                             }
+                            stdout = tail
                             if (streaming) {
                                 _liveOutput.value = LiveModuleOutput(
                                     moduleId = module.id,
                                     moduleName = module.name,
-                                    text = synchronized(streamingBuffer) {
-                                        streamingBuffer.toString().takeLast(MAX_OUTPUT_CHARS)
-                                    },
+                                    text = tail.takeLast(MAX_OUTPUT_CHARS),
                                     running = true,
                                 )
                             }
@@ -434,22 +437,33 @@ object AdbModuleManager {
         }
 
     private fun findFirstExisting(root: File, vararg names: String?): File? {
+        val rootCanonical = runCatching { root.canonicalFile }.getOrNull() ?: return null
         for (name in names) {
             if (name.isNullOrBlank()) continue
             val file = File(root, name)
+            // module.prop 由模块作者控制：必须限制在模块目录内，防止 ../ 逃逸读别的模块或系统文件
+            val canonical = runCatching { file.canonicalFile }.getOrNull() ?: continue
+            if (canonical != rootCanonical &&
+                !canonical.path.startsWith(rootCanonical.path + File.separator)
+            ) {
+                continue
+            }
             if (file.exists()) return file
         }
         return null
     }
 
     private fun markScriptsExecutable(root: File, actionProp: String?) {
+        val rootCanonical = runCatching { root.canonicalFile }.getOrNull() ?: return
         val candidates = listOfNotNull(
             actionProp,
             "action.sh", "run.sh", "main.sh", "exec.sh", "service.sh", "late_start.sh",
         )
         for (name in candidates) {
             val file = File(root, name)
-            if (file.isFile) file.setExecutable(true, false)
+            val canonical = runCatching { file.canonicalFile }.getOrNull() ?: continue
+            if (!canonical.path.startsWith(rootCanonical.path + File.separator)) continue
+            if (canonical.isFile) canonical.setExecutable(true, false)
         }
     }
 

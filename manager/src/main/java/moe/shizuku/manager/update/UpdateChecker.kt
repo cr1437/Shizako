@@ -113,12 +113,21 @@ object UpdateChecker {
 
     private fun userAgent(): String = "Shizako-Updater/1.0"
 
+    /** 更新相关请求只接受 HTTPS；镜像/JSON 返回的 URL 也走这里，防明文传输与降级。 */
+    private fun requireHttps(url: String): URL {
+        val parsed = URL(url)
+        if (!parsed.protocol.equals("https", ignoreCase = true)) {
+            throw IOException("insecure URL rejected: $url")
+        }
+        return parsed
+    }
+
     private fun openConnection(
         url: String,
         connectTimeoutMs: Int = 15_000,
         readTimeoutMs: Int = 15_000,
     ): HttpURLConnection {
-        val conn = URL(url).openConnection() as HttpURLConnection
+        val conn = requireHttps(url).openConnection() as HttpURLConnection
         conn.setRequestProperty("User-Agent", userAgent())
         conn.connectTimeout = connectTimeoutMs
         conn.readTimeout = readTimeoutMs
@@ -196,6 +205,16 @@ object UpdateChecker {
         checkForUpdate(context, silent = true) { info ->
             if (info != null) showUpdateNotification(context, info)
         }
+    }
+
+    /** 阻塞直到本次检查完成（JobService 用；checkForUpdate 本身是异步的）。 */
+    fun checkAndNotifyBlocking(context: Context, timeoutMs: Long = 90_000) {
+        val latch = java.util.concurrent.CountDownLatch(1)
+        checkForUpdate(context, silent = true) { info ->
+            if (info != null) showUpdateNotification(context, info)
+            latch.countDown()
+        }
+        latch.await(timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
     }
 
     /**
@@ -334,7 +353,7 @@ object UpdateChecker {
             val apkFile = File(dir, fileName)
             if (apkFile.exists()) apkFile.delete()
 
-            val conn = URL(url).openConnection() as HttpURLConnection
+            val conn = requireHttps(url).openConnection() as HttpURLConnection
             try {
                 conn.setRequestProperty("User-Agent", userAgent())
                 conn.connectTimeout = 30_000
@@ -590,7 +609,7 @@ object UpdateChecker {
         val apkFile = File(dir, "shizako-${info.tagName}.apk")
         if (apkFile.exists()) apkFile.delete()
 
-        val conn = URL(urlString).openConnection() as HttpURLConnection
+        val conn = requireHttps(urlString).openConnection() as HttpURLConnection
         try {
             conn.setRequestProperty("User-Agent", userAgent())
             if (urlString.contains("api.github.com")) {

@@ -149,13 +149,15 @@ class DhizukuProvider : ContentProvider() {
                 // IDhizukuRemoteProcess remoteProcess(String[] cmd, String[] env, String dir)
                 Binder.FIRST_CALL_TRANSACTION + 11 -> {
                     reply?.writeNoException()
+                    // 先鉴权再解析 Parcel：未授权调用方不能借构造的数组长度消耗服务端内存
+                    if (!isDeviceOwnerActive() || !isCallerAuthorized()) {
+                        reply?.writeStrongBinder(null)
+                        return true
+                    }
                     val cmd = data.createStringArray()
                     val env = data.createStringArray()
                     val dir = data.readString()
-                    val binder = if (isDeviceOwnerActive() && isCallerAuthorized()) {
-                        startRemoteProcess(cmd, env, dir)
-                    } else null
-                    reply?.writeStrongBinder(binder)
+                    reply?.writeStrongBinder(startRemoteProcess(cmd, env, dir))
                     return true
                 }
 
@@ -171,12 +173,15 @@ class DhizukuProvider : ContentProvider() {
                 // String[] getDelegatedScopes(String packageName)
                 Binder.FIRST_CALL_TRANSACTION + 15 -> {
                     reply?.writeNoException()
+                    // 鉴权在读取参数之前完成
+                    if (!isDeviceOwnerActive() || !isCallerAuthorized()) {
+                        reply?.writeStringArray(null)
+                        return true
+                    }
                     val packageName = data.readString()
                     // 委派作用域是 API 26 才有的能力：Android 7.x 上调用会
                     // NoSuchMethodError（lint NewApi），这里直接回 null（等价于「没有委派」）。
-                    val scopes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                        packageName != null && isDeviceOwnerActive() && isCallerAuthorized()
-                    ) {
+                    val scopes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && packageName != null) {
                         dpm()?.getDelegatedScopes(DhizukuSettings.adminComponent, packageName)
                             ?.toTypedArray()
                     } else null
@@ -187,12 +192,14 @@ class DhizukuProvider : ContentProvider() {
                 // void setDelegatedScopes(String packageName, String[] scopes)
                 Binder.FIRST_CALL_TRANSACTION + 16 -> {
                     reply?.writeNoException()
+                    if (!isDeviceOwnerActive() || !isCallerAuthorized()) {
+                        return true
+                    }
                     val packageName = data.readString()
                     val scopes = data.createStringArray()
                     // 同 getDelegatedScopes：API < 26 无此系统能力，静默跳过而不是崩。
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-                        packageName != null && scopes != null &&
-                        isDeviceOwnerActive() && isCallerAuthorized()
+                        packageName != null && scopes != null
                     ) {
                         dpm()?.setDelegatedScopes(
                             DhizukuSettings.adminComponent,
@@ -260,15 +267,9 @@ class DhizukuProvider : ContentProvider() {
             // 进程 stdout → 桥接线程 → stdoutPipe[1]，客户端从 stdoutPipe[0] 读
             pump(process.inputStream, ParcelFileDescriptor.AutoCloseOutputStream(stdoutPipe[1]))
             pump(process.errorStream, ParcelFileDescriptor.AutoCloseOutputStream(stderrPipe[1]))
-            // 客户端 binder 断开（进程被杀/退出）时结束子进程并释放管道端，避免残留
-            runCatching {
-                linkToDeath(IBinder.DeathRecipient {
-                    process.killCompat()
-                    runCatching { stdinPipe[1].close() }
-                    runCatching { stdoutPipe[0].close() }
-                    runCatching { stderrPipe[0].close() }
-                }, 0)
-            }
+            // 本地 Binder 上 linkToDeath 不会在远端客户端死亡时触发（以前这段等于没写）。
+            // 改为在首次把管道端 dup 给客户端后关闭服务端自己保存的那一截：
+            // 客户端进程退出/关闭 fd 后，桥接线程立刻看到 EOF/EPIPE 并结束子进程，不再泄漏。
         }
 
         private fun pump(input: InputStream, output: OutputStream) {
@@ -285,14 +286,26 @@ class DhizukuProvider : ContentProvider() {
             thread.start()
         }
 
-        /** dup 管道端写入 reply，随后关闭发送方副本（否则每次调用泄漏一个 fd）。 */
-        private fun sendDup(reply: Parcel?, source: ParcelFileDescriptor) {
+        /**
+         * 把管道端 dup 给客户端，随后关闭服务端这份原始 PFD。
+         *
+         * 关闭原始端后：客户端关闭它拿到的 dup（或进程退出）时，管道会真正 EOF/EPIPE，
+         * 桥接线程结束并把子进程的对应流关掉；否则服务端一直握着一端，子进程 stdin
+         * 永不 EOF、pump 线程永久阻塞。
+         */
+        private fun sendDupAndClose(reply: Parcel?, source: ParcelFileDescriptor) {
             if (reply == null) return
             runCatching {
                 val dup = ParcelFileDescriptor.dup(source.fileDescriptor)
                 dup.use { reply.writeParcelable(it, 0) }
             }
+            runCatching { source.close() }
         }
+
+        private val pipeLock = Any()
+        private var stdinSent = false
+        private var stdoutSent = false
+        private var stderrSent = false
 
         // ---- java.lang.Process 的 API 24 兼容封装 ----
         // destroyForcibly() / isAlive() / waitFor(timeout, unit) 都是 API 26 才有的方法，
@@ -327,23 +340,48 @@ class DhizukuProvider : ContentProvider() {
         }
 
         override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+            // 每个事务重新鉴权：binder 可能被转交，或调用方授权已被撤销 / 不再是 DO
+            if (!isDeviceOwnerActive() || !isCallerAuthorized()) {
+                throw SecurityException("Dhizuku: remote process rejected")
+            }
             data.enforceInterface(getInterfaceDescriptor())
             when (code) {
                 Binder.FIRST_CALL_TRANSACTION + 0 -> {
                     reply?.writeNoException()
-                    sendDup(reply, stdinPipe[1])
+                    synchronized(pipeLock) {
+                        if (!stdinSent) {
+                            stdinSent = true
+                            sendDupAndClose(reply, stdinPipe[1])
+                        } else {
+                            reply?.writeParcelable(null, 0)
+                        }
+                    }
                     return true
                 }
 
                 Binder.FIRST_CALL_TRANSACTION + 1 -> {
                     reply?.writeNoException()
-                    sendDup(reply, stdoutPipe[0])
+                    synchronized(pipeLock) {
+                        if (!stdoutSent) {
+                            stdoutSent = true
+                            sendDupAndClose(reply, stdoutPipe[0])
+                        } else {
+                            reply?.writeParcelable(null, 0)
+                        }
+                    }
                     return true
                 }
 
                 Binder.FIRST_CALL_TRANSACTION + 2 -> {
                     reply?.writeNoException()
-                    sendDup(reply, stderrPipe[0])
+                    synchronized(pipeLock) {
+                        if (!stderrSent) {
+                            stderrSent = true
+                            sendDupAndClose(reply, stderrPipe[0])
+                        } else {
+                            reply?.writeParcelable(null, 0)
+                        }
+                    }
                     return true
                 }
 

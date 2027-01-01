@@ -139,21 +139,21 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
 
     @Override
     public void restoreTarDirectory(String path, ParcelFileDescriptor tar) {
-        authorize("restoreTarDirectory", path);
+        boolean tarOwned = tar != null;
         long started = SystemClock.elapsedRealtime();
         try {
+            authorize("restoreTarDirectory", path);
             String checked = StoragePaths.check(path);
-            // 恢复会按顶层条目替换/删除目标下的现有内容，绝不能落在受保护的用户存储根
-            // 或 Android 容器上（具体 App 子目录如 .../Android/data/<pkg> 仍允许）。
-            if (StoragePaths.isDeleteForbidden(checked)) {
-                throw new SecurityException("safePath rejected: refusing to restore over protected root");
-            }
             if (tar == null) {
                 throw new IOException("no tar stream");
             }
+            // path 是被解压条目的父目录（与 tarDirectory 的 `<目录名>/...` 前缀对应）；
+            // 受保护根 / Android 容器的保护由 TarExtractor.extractReplacing 按每个顶层
+            // 替换目标（如 .../Android/data/<pkg>）逐个判定，这里不能整段拒绝父目录。
             File dest = new File(checked);
             int entries;
             try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(tar)) {
+                tarOwned = false; // 交给 AutoCloseInputStream 关闭
                 // 替换式恢复（规格 F4「覆盖」）：先解到 staging，成功后按顶层条目替换，
                 // 中途失败只清 staging，用户原有数据不动。
                 entries = TarExtractor.extractReplacing(dest, in, new TarExtractor.Progress() {
@@ -175,6 +175,14 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
         } catch (IOException e) {
             audit("restoreTarDirectory", path, "err;" + shortMessage(e), started);
             throw failure(e);
+        } finally {
+            // 鉴权/路径校验失败时还没进入 try-with-resources，传入的 fd 必须在这里关闭
+            if (tarOwned) {
+                try {
+                    tar.close();
+                } catch (Throwable ignored) {
+                }
+            }
         }
     }
 
@@ -189,6 +197,17 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
             // 无限递归直到路径过长/写满；源文件复制到自身还会被 FileOutputStream 直接截断。
             if (to.equals(from) || to.startsWith(from + "/")) {
                 throw new IllegalArgumentException("cannot copy into itself or its subdirectory");
+            }
+            // check() 返回的是 canonical 路径，符号链接已经被展开；这里必须先用原始路径
+            // 判断顶层参数是不是链接本身，否则 copy 会跟随链接读写目标。
+            if (isSymlink(new File(source))) {
+                // 与 copyRecursive 对树内链接的策略一致：跳过（不跟随、不报错）
+                lastLayer = LAYER_DIRECT;
+                audit("copy", from, "ok;layer=" + lastLayer + ";skipped=symlink", started);
+                return;
+            }
+            if (isSymlink(new File(dest))) {
+                throw new IOException("refusing to copy through symlink: " + dest);
             }
             copyInternal(new File(from), new File(to));
             audit("copy", from, "ok;layer=" + lastLayer + ";dest=" + StoragePaths.digest(to), started);
@@ -207,6 +226,17 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
         long started = SystemClock.elapsedRealtime();
         try {
             String checked = StoragePaths.check(path);
+            // check() 会把链接展开成目标路径；顶层参数本身是符号链接时只能删除链接本身，
+            // 不能递归删掉链接指向的目录内容（树内链接由 deleteRecursive 的 lstat 处理）。
+            if (isSymlink(new File(path))) {
+                File link = new File(path);
+                if (!link.delete() && link.exists()) {
+                    throw new IOException("cannot delete symlink: " + path);
+                }
+                lastLayer = LAYER_DIRECT;
+                audit("delete", checked, "ok;layer=" + lastLayer + ";symlink", started);
+                return;
+            }
             if (StoragePaths.isDeleteForbidden(checked)) {
                 throw new SecurityException("safePath rejected: refusing to delete storage root");
             }
@@ -598,12 +628,42 @@ public class StorageProxyImpl extends IStorageProxy.Stub {
             markLayer(LAYER_DIRECT);
             return;
         }
+        // 回退到 shell 前先保持与 direct 层一致的语义：
+        // - 源树里有符号链接时 cp -a 会把链接原样复制（direct 层是跳过），拒绝降级；
+        // - 源/目标类型不一致（文件 ↔ 目录）时 cp 会把源塞进目录里，行为完全不同，拒绝。
+        if (containsSymlink(source)) {
+            throw new IOException("copy failed and source contains symlink; refusing shell fallback");
+        }
+        if (dest.exists() && (dest.isDirectory() != source.isDirectory())) {
+            throw new IOException("copy failed: source/destination type mismatch");
+        }
+        String shellCmd;
+        if (source.isDirectory()) {
+            // cp -a src dest 在 dest 已存在时会嵌套成 dest/srcName；用 `src/.` 把内容合并进 dest
+            shellCmd = "mkdir -p \"$2\" && cp -a \"$1\"/. \"$2\"/";
+        } else {
+            shellCmd = "cp -a \"$1\" \"$2\"";
+        }
         StorageShell.Result result = StorageShell.run(
-                "cp -a \"$1\" \"$2\"", 30000, source.getAbsolutePath(), dest.getAbsolutePath());
+                shellCmd, 30000, source.getAbsolutePath(), dest.getAbsolutePath());
         if (result.exitCode != 0) {
             throw new IOException("copy failed: " + result.output.trim());
         }
         markLayer(LAYER_SHELL);
+    }
+
+    /** 递归检查目录树里是否有符号链接（用于回退前保持 direct 层的「跳过链接」语义）。 */
+    private static boolean containsSymlink(File file) {
+        if (isSymlink(file)) return true;
+        if (file.isDirectory()) {
+            File[] children = file.listFiles();
+            if (children != null) {
+                for (File child : children) {
+                    if (containsSymlink(child)) return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static void copyRecursive(File source, File dest) throws IOException {

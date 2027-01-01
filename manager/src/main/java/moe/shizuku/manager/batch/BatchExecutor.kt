@@ -395,17 +395,20 @@ object BatchExecutor {
         record: BatchOperationRecord,
         item: BatchItemResult,
     ): BatchItemResult {
-        if (!isInstalled(context, item.packageName)) {
-            // 应用已卸载：白名单条目顺手清掉，但按「已不存在」记 SKIPPED（不计失败）
-            runCatching { DhizukuSettings.revoke(item.uid) }
-            return skipped(item, str(context, R.string.batch_reason_gone))
-        }
         // 快照缺失（或旧快照没记录 scopes）时不能按 emptyList 写回：那会把应用当前的
         // 所有委派清空，包括用户原有、并非本批次新增的 scopes；也不撤白名单。
+        // 这个判断必须在「已卸载」分支之前做——否则无快照的记录仍会去动白名单。
         val snap = record.snapshotOf(item.packageName)
         val oldScopes = snap?.existingScopes
         if (snap == null || oldScopes == null) {
             return skipped(item, str(context, R.string.batch_reason_no_snapshot))
+        }
+        if (!isInstalled(context, item.packageName)) {
+            // 应用已卸载：白名单条目顺手清掉，但按「已不存在」记 SKIPPED（不计失败）
+            if (!snap.hadPermission) {
+                runCatching { DhizukuSettings.revoke(item.uid) }
+            }
+            return skipped(item, str(context, R.string.batch_reason_gone))
         }
         return try {
             if (!snap.hadPermission) {

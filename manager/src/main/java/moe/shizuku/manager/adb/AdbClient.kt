@@ -39,6 +39,11 @@ private const val READ_TIMEOUT_MS = 15_000
 class AdbAuthPendingException : IOException("ADB authorization pending")
 
 class AdbClient(private val host: String, private val port: Int, private val key: AdbKey) : Closeable {
+    companion object {
+        /** ADB 协议单条消息最大负载（1 MiB） */
+        private const val MAX_DATA_LENGTH = 1 shl 20
+    }
+
 
     private lateinit var socket: Socket
     private lateinit var plainInputStream: DataInputStream
@@ -166,13 +171,15 @@ class AdbClient(private val host: String, private val port: Int, private val key
         val dataLength = buffer.int
         val checksum = buffer.int
         val magic = buffer.int
-        val data: ByteArray?
-        if (dataLength >= 0) {
-            data = ByteArray(dataLength)
-            inputStream.readFully(data, 0, dataLength)
-        } else {
-            data = null
+        // 先校验头里的 magic 与长度再分配内存：恶意/异常服务返回超大 dataLength 会直接 OOM
+        if (magic != (command xor -1)) {
+            throw IOException("bad adb message magic: cmd=$command magic=$magic")
         }
+        if (dataLength < 0 || dataLength > MAX_DATA_LENGTH) {
+            throw IOException("bad adb data length: $dataLength")
+        }
+        val data = ByteArray(dataLength)
+        inputStream.readFully(data, 0, dataLength)
         val message = AdbMessage(command, arg0, arg1, dataLength, checksum, magic, data)
         message.validateOrThrow()
         Log.d(TAG, "read ${message.toStringShort()}")
