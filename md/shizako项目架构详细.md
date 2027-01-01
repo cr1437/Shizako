@@ -993,8 +993,19 @@ AI 服务商预设和推荐应用下载地址只能放在各自源码集，F-Dro
 F-Droid 发布完成以官方索引为准，而不是以本地 `-f` APK 或已打开 MR 为准：
 仓库 recipe 更新后，必须基于 `fdroid/fdroiddata` 最新 `master` 提交更新 MR；
 MR 合并并完成 F-Droid 构建后，`https://f-droid.org/api/v1/packages/com.churan.shizako`
-返回目标 `versionCode` 和对应 `-f` 版本名，才能标记发布完成。GitHub Release
-默认只承载普通版 APK，两个发布通道分别验收。
+返回目标 `versionCode` 和对应 `-f` 版本名，才能标记发布完成。
+
+从 zako4.51 起 F-Droid 采用上游签名可复现发布：recipe 配置 `Builds.binary`
+（`releases/download/%v/shizako-fdroid-release.apk`）与 `AllowedAPKSigningKeys`
+（项目 release 证书指纹）。F-Droid 用源码重建并与该参考包做签名复制比对，通过后
+直接分发开发者签名的 APK，不再用 F-Droid key 重签，因此 GitHub 版与 F-Droid 版
+同签名、可互相覆盖升级。参考包必须按 recipe prebuild 等价流程 + Build Tools 34
+`apksigner`（仅 v2/v3）以项目 release key 生成：本地用
+`tools/fdroid/build-reference-apk.sh <git-ref>`；`.github/workflows/app.yml` 在
+tag 构建且仓库配置签名 secrets 时自动构建并上传到对应 Release（未配置则跳过）。
+证书指纹变更时必须同步更新配方 `AllowedAPKSigningKeys`、工作流与脚本中的常量。
+GitHub Release 必须同时承载普通版 APK 与参考包 `shizako-fdroid-release.apk`，
+两个发布通道分别验收。
 
 每次正式发布必须同时创建并推送版本 tag 和 GitHub Release；只推送源码不算发布。
 

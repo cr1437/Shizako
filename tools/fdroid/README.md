@@ -43,6 +43,32 @@
 > - GitHub Release 成功不代表 F-Droid 已发布；只有官方索引返回
 >   `versionCode=450` 与对应 `-f` 版本名，才能标记 F-Droid 已更新。
 >
+> ## 现状（截至 2027-01-01，zako4.51：上游签名可复现发布）
+>
+> - 当前进行中的版本更新 MR：<https://gitlab.com/fdroid/fdroiddata/-/merge_requests/65278>
+>   （`!65278`）。4.51 的 recipe 同时配置了
+>   `Builds.binary: https://github.com/cr1437/Shizako/releases/download/%v/shizako-fdroid-release.apk`
+>   与 `AllowedAPKSigningKeys: 515baf0c727f2afbaba8a22379a05f8f2cc98682e5beb24fb166565acc9f9c8a`
+>   （项目 release 证书指纹）。
+> - **发布模式**：F-Droid 用 recipe 从源码重建，与 GitHub Release 上的参考包做签名复制
+>   比对；通过后**直接分发开发者签名的 APK**，不再用 F-Droid 自己的 key 重签。
+>   因此 4.51 起 GitHub 版与 F-Droid 版同签名、同包名，可互相覆盖升级；旧版（≤421，
+>   F-Droid key 签名）需要卸载重装一次。
+> - 4.51 的 `shizako-fdroid-release.apk` 已按 recipe 的 prebuild 步骤 + Build Tools 34
+>   `apksigner`（仅 v2/v3）用项目 release key 签好并上传到 GitHub Release；本地按 recipe
+>   重建的未签名包与参考包字节一致。
+> - 源码侧已在 main 删除多余的 `compileSdkExtension`（避免 AGP 查找不存在的
+>   `platforms;android-37.2-ext0`），**下一版起 recipe 不再需要这条 sed**；4.51 的旧 tag
+>   源码仍含该行，所以 4.51 配方里这条 sed 必须保留。
+> - 每个版本要生成的 F-Droid 参考包不再手工处理：
+>   - 本地：`bash tools/fdroid/build-reference-apk.sh <tag>` 一条命令完成「干净导出源码 →
+>     按 recipe prebuild 处理 → `:manager:assembleRelease -Pfdroid` → Build Tools 34
+>     apksigner 同 key 签名 → 校对证书指纹」，输出 `out/fdroid/shizako-fdroid-release.apk`；
+>   - CI：`.github/workflows/app.yml` 在 tag 构建上增加了同样的构建/签名/校验步骤并会上传
+>     `shizako-fdroid-release.apk` 到对应 Release，但需要在仓库 Actions secrets 配置
+>     `KEYSTORE`、`KEYSTORE_PASSWORD`、`KEYSTORE_ALIAS`、`KEYSTORE_ALIAS_PASSWORD`
+>     四个值；**当前仓库未配置这些 secrets，所以 CI 路径自动跳过，不改变现有发版行为**。
+>
 > ## 历史状态（截至 2026-10-16，zako3.15）
 >
 > - reviewer **linsui 亲手试用后报了两个问题**：配对配不上；配对失败之后仍显示「已配对」。
@@ -113,8 +139,8 @@ F-Droid 不用 GitHub，走 **GitLab**：
 
 | 事项 | 影响 |
 |---|---|
-| **签名不同** | F-Droid 用它自己的密钥签名 APK → 用户**无法从 GitHub 版覆盖升级**（必须卸载重装）。这是 F-Droid 的固有限制，几乎所有应用都这样。stub 的权限是 `dangerous` 级（校验在本体），换签名后运行时无碍 ✔ |
-| **版本号规范** | `versionName` 形如 `zako4.50`（F-Droid 版带 `-f` 后缀），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.50 / 450** |
+| **签名** | 4.51 起采用上游签名可复现构建（`binary` + `AllowedAPKSigningKeys`）：F-Droid 分发的是与 GitHub 版同一项目 release 证书签名的 APK，可互相覆盖升级。旧版（≤421，F-Droid key 签名）需要卸载重装一次。前提是参考包必须和 F-Droid 构建机重建产物字节一致，否则该版本被跳过发布 |
+| **版本号规范** | `versionName` 形如 `zako4.51元旦特供`（F-Droid `-Pfdroid` 产物带 `-f` 后缀，仅供核对内容），recipe 里 `versionCode` **每次发版递增**。当前应用侧与 recipe 均为 **zako4.51元旦特供 / 451** |
 | **与官方 Shizuku 的关系** | **可以共存**。两个变体都只声明自己的 authority `com.churan.shizako.shizuku`，不再声明上游 authority，因此不会与官方 Shizuku 冲突（旧版曾声明上游 authority，那时的确不能共存 —— 该行为已在 zako3.16 移除，见 `manager/build.gradle` 里 `manifestPlaceholders` 上方的注释）。F-Droid 审核若问起，按此说明：自用 authority、不占用上游任何标识 |
 
 ## 4. 审核可能追问的点（提前准备答复）
@@ -141,18 +167,28 @@ recipe，或只打开 fdroiddata MR，都不等于 F-Droid 已发布。
    和 SHA-256 校验。
 3. 提交源码并推送 `main`，创建与根版本名相同的 tag。记下该版本对应的完整
    commit 哈希，供 fdroiddata recipe 使用。
-4. GitHub Release 默认只上传普通版 APK；`-f` 变体由 F-Droid 构建和签名。
-   如果用户明确要求 GitHub 同时附带其他文件，再按当次要求追加。
+4. 准备 F-Droid 参考包 `shizako-fdroid-release.apk`（**与 GitHub 版同一 release 签名**，
+   F-Droid 验证可复现后直接原样分发它）：
+   - 本地：`bash tools/fdroid/build-reference-apk.sh <tag>`，产物在
+     `out/fdroid/shizako-fdroid-release.apk`（脚本内部已按 recipe 的 prebuild 处理、
+     用 Build Tools 34 apksigner 仅 v2/v3 签名并核对 `AllowedAPKSigningKeys` 指纹）；
+   - CI：若仓库已配置上文「现状」提到的四个 Actions secrets，打 tag 推送后
+     `.github/workflows/app.yml` 会自动构建并上传该资产；未配置时跳过，需本地上传。
+   - GitHub Release 上传普通版 APK（本地正式签名包）与该 `shizako-fdroid-release.apk`
+     （用 `gh release upload <tag> ... --clobber`）。
 5. 更新应用仓库的 `tools/fdroid/com.churan.shizako.yml`：保留旧版本构建项，
-   在 `Builds` 顶部新增目标版本项，`commit` 填第 3 步的完整哈希，并同步
-   `CurrentVersion` / `CurrentVersionCode`。只做版本相关最小改动。
+   在 `Builds` 顶部新增目标版本项，`commit` 填第 3 步的完整哈希，`binary` 保留模板
+   `https://github.com/cr1437/Shizako/releases/download/%v/shizako-fdroid-release.apk`
+   （`%v` = `versionName` = tag 名），`AllowedAPKSigningKeys` 不变，并同步
+   `CurrentVersion` / `CurrentVersionCode`。只做版本相关最小改动；源码已移除
+   `compileSdkExtension`，新版本 recipe 不需要那条 sed。
 6. 从官方 `fdroid/fdroiddata` 的最新 `master` 建立 fork 分支，不直接复用旧
    MR 分支或旧 fork master，否则会出现历史与冲突。更新
    `metadata/com.churan.shizako.yml` 后推送分支，向官方仓库创建更新 MR。
 7. MR 的验收条件是目标版本字段正确、`mergeable` 且无冲突。fork 侧流水线
    可能直接 `failed` 且没有任何 job，这是 fork CI 环境噪声，不等于 metadata
    校验失败；不要把它当作发布完成。
-8. 维护者合并 MR 后，等 F-Droid 构建完成，再查询：
+8. 维护者合并 MR 后，等 F-Droid 构建完成（会核对重建产物与参考包字节一致），再查询：
 
    ```text
    https://f-droid.org/api/v1/packages/com.churan.shizako

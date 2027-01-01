@@ -16,81 +16,11 @@ RepoType: git
 Repo: https://github.com/cr1437/Shizako.git
 
 Builds:
-  - versionName: zako4.50
-    versionCode: 450
-    commit: 37089a665cac90474b98e328ca470530d954ddef
-    subdir: manager
-    gradle:
-      - yes
-    prebuild:
-      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
-        ../gradle/wrapper/gradle-wrapper.properties
-      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
-      - sed -i -e '/signing.gradle/d' build.gradle
-      - sdkmanager 'cmake;3.31.0'
-    scanignore:
-      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
-    ndk: 29.0.14206865
-    gradleprops:
-      - fdroid
-
-  - versionName: zako4.21
-    versionCode: 421
-    commit: 3f4a8f01a68b753a2a0ee46b9fae20e25b1bbbe9
-    subdir: manager
-    gradle:
-      - yes
-    prebuild:
-      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
-        ../gradle/wrapper/gradle-wrapper.properties
-      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
-      - sed -i -e '/signing.gradle/d' build.gradle
-      - sdkmanager 'cmake;3.31.0'
-    scanignore:
-      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
-    ndk: 29.0.14206865
-    gradleprops:
-      - fdroid
-
-  - versionName: zako4.20
-    versionCode: 420
-    commit: ce8034c640dee829eeaf96e3a2c08b0a198d1077
-    subdir: manager
-    gradle:
-      - yes
-    prebuild:
-      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
-        ../gradle/wrapper/gradle-wrapper.properties
-      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
-      - sed -i -e '/signing.gradle/d' build.gradle
-      - sdkmanager 'cmake;3.31.0'
-    scanignore:
-      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
-    ndk: 29.0.14206865
-    gradleprops:
-      - fdroid
-
-  - versionName: zako4.03hp
-    versionCode: 404
-    commit: c8592264b0d9383d72fcb6cb334dc8c343c7f7d6
-    subdir: manager
-    gradle:
-      - yes
-    prebuild:
-      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
-        ../gradle/wrapper/gradle-wrapper.properties
-      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
-      - sed -i -e '/signing.gradle/d' build.gradle
-      - sdkmanager 'cmake;3.31.0'
-    scanignore:
-      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
-    ndk: 29.0.14206865
-    gradleprops:
-      - fdroid
-
-  - versionName: zako4.03
-    versionCode: 403
-    commit: 5e501b4763da61a2b1084f9072801043db814f20
+  - versionName: zako4
+    versionCode: 400
+    disable: Replaced by reproducible upstream-signed builds with a different signing
+      key
+    commit: c42e51c985069ed26e5c1cab9fdf1fe95bfc2d2b
     subdir: manager
     gradle:
       - yes
@@ -108,6 +38,8 @@ Builds:
 
   - versionName: zako4.02
     versionCode: 402
+    disable: Replaced by reproducible upstream-signed builds with a different signing
+      key
     commit: 31fe0a48f1073249df3f1778c53a9e44e544bf65
     subdir: manager
     gradle:
@@ -124,9 +56,11 @@ Builds:
     gradleprops:
       - fdroid
 
-  - versionName: zako4.01
-    versionCode: 401
-    commit: 4841ad14455a4b8593d97ba4e53e9bc6c9ae8a17
+  - versionName: zako4.03hp
+    versionCode: 404
+    disable: Replaced by reproducible upstream-signed builds with a different signing
+      key
+    commit: 6020ef050e73a822560da56b6d3404d371d2a3d8
     subdir: manager
     gradle:
       - yes
@@ -142,43 +76,93 @@ Builds:
     gradleprops:
       - fdroid
 
-MaintainerNotes: |
-  Shizako is an Apache-2.0 fork of Shizuku (RikkaApps/Shizuku) that keeps its own app
-  name, its own application id (com.churan.shizako) and its own permission names. It can
-  be installed next to the official Shizuku: this build declares only its own provider
-  authority (com.churan.shizako.shizuku), and the compatibility placeholder package that
-  used to carry the upstream application id has been removed from the source tree
-  entirely. Its server process is named shizako_server, so the two managers do not
-  interfere with each other at start-up either.
+  - versionName: zako4.20
+    versionCode: 420
+    disable: Replaced by reproducible upstream-signed builds with a different signing
+      key
+    commit: ce8034c640dee829eeaf96e3a2c08b0a198d1077
+    subdir: manager
+    gradle:
+      - yes
+    prebuild:
+      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
+        ../gradle/wrapper/gradle-wrapper.properties
+      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
+      - sed -i -e '/signing.gradle/d' build.gradle
+      - sdkmanager 'cmake;3.31.0'
+    scanignore:
+      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
+    ndk: 29.0.14206865
+    gradleprops:
+      - fdroid
 
-  The variant switch is the in-repo Gradle property `-Pfdroid`, passed via `gradleprops`.
-  It makes versionName carry a `-f` suffix (versionCode is unchanged), turns off the
-  in-app updater and update checks, removes the recommended-app downloader and the AI
-  explain feature, stops building and packaging the compatibility placeholder
-  package (the `stub` module is not included, so no APK using the upstream application
-  id is produced), declares only our own provider authority, switches the Gradle and
-  Maven repositories to the official ones, and drops the `REQUEST_INSTALL_PACKAGES`
-  declaration. The zako4.50 installer remains available for explicit user action:
-  trusted callers can install silently, while untrusted calls open Shizako's manual
-  queue and require the user to press Start. Because this variant does not request
-  REQUEST_INSTALL_PACKAGES, it never hands files to the system installer. It never
-  downloads APKs, does not update Shizako, and privileged installs run only after the
-  user has activated the Shizuku service. The permission is dropped by a
-  `tools:node="remove"` manifest overlay that is fed to the variant only when the
-  property is set, through AGP's `androidComponents` - still not a product flavour, so
-  no task name, APK path or variant name changes. fdroidserver's build.py compares
-  versionCode only, so the `-f` suffix is not repeated in `versionName` above;
-  F-Droid's own AutoUpdateMode: Version writes the bare version name as well.
+  - versionName: zako4.21
+    versionCode: 421
+    disable: Replaced by reproducible upstream-signed builds with a different signing
+      key
+    commit: 3f4a8f01a68b753a2a0ee46b9fae20e25b1bbbe9
+    subdir: manager
+    gradle:
+      - yes
+    prebuild:
+      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
+        ../gradle/wrapper/gradle-wrapper.properties
+      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
+      - sed -i -e '/signing.gradle/d' build.gradle
+      - sdkmanager 'cmake;3.31.0'
+    scanignore:
+      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
+    ndk: 29.0.14206865
+    gradleprops:
+      - fdroid
 
-  The `rikka.shizuku.*` strings left in the DEX (protocol keys such as
-  `moe.shizuku.privileged.api.intent.extra.BINDER`, the `moe.shizuku.server.*` AIDL
-  descriptors and `ShizukuProvider.MANAGER_APPLICATION_ID`) come from the vendored
-  shizuku-api sources (MIT, api/LICENSE) and are interop constants - not an application
-  id, a permission or the app name. `shell/.../ShizukuShellLoader.java` is scanignored
-  because the rish dex it loads is compiled from source in-tree during this build.
+  - versionName: zako4.51元旦特供
+    versionCode: 451
+    commit: d9257dda3579a84d5f032f907f0acb81f41aebf9
+    subdir: manager
+    gradle:
+      - yes
+    binary: 
+      https://github.com/cr1437/Shizako/releases/download/%v/shizako-fdroid-release.apk
+    prebuild:
+      - sed -i 's|mirrors.cloud.tencent.com/gradle/|services.gradle.org/distributions/|'
+        ../gradle/wrapper/gradle-wrapper.properties
+      - sed -i -e 's|maven.aliyun.com/repository/.*"|maven.google.com"|' ../settings.gradle
+      - sed -i -e '/signing.gradle/d' build.gradle
+      - sed -i -e '/compileSdkExtension/d' ../build.gradle
+      - sed -i -e '/signingConfig signingConfigs.sign/d' build.gradle
+      - sdkmanager 'cmake;3.31.0'
+    scanignore:
+      - shell/src/main/java/rikka/shizuku/shell/ShizukuShellLoader.java
+    ndk: 29.0.14206865
+    gradleprops:
+      - fdroid
+
+AllowedAPKSigningKeys: 515baf0c727f2afbaba8a22379a05f8f2cc98682e5beb24fb166565acc9f9c8a
+
+MaintainerNotes: |-
+  Reproducible upstream-signed builds: `binary` (with %v = versionName, which equals the
+  release tag name) points to `shizako-fdroid-release.apk` on the matching GitHub release,
+  and `AllowedAPKSigningKeys` pins the project release certificate.
+
+  The reference APK is the `-Pfdroid` release variant built from `commit` with the same
+  prebuild steps, then signed with the project release key using Android Build Tools 34
+  `apksigner` with `--v1-signing-enabled false` (minSdk is 24; v2/v3 only avoids v1 META-INF
+  LFH flag differences with apksigcopier).
+
+  Signing key change: versions <= 421 were signed by the F-Droid key. They are kept with
+  `disable` because `AllowedAPKSigningKeys` only permits the upstream release certificate
+  (and old F-Droid-key APKs cannot be installed over by the new signature). Users on old
+  F-Droid builds must uninstall/reinstall once; afterwards F-Droid and GitHub share one key.
+
+  The zako4.51 tag sets both `compileSdkMinor = 2` and `compileSdkExtension = 0` in
+  the root build.gradle, which makes AGP look for `platforms;android-37.2-ext0`
+  while the buildserver provides `platforms;android-37.2`. The prebuild drops the
+  `compileSdkExtension` line; the resulting APK is byte-identical to the reference
+  APK, so the published binary does not need to change.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: build.gradle|versionCode = (\d+)|.|versionName = "([^"]+)"
-CurrentVersion: zako4.50
-CurrentVersionCode: 450
+CurrentVersion: zako4.51元旦特供
+CurrentVersionCode: 451

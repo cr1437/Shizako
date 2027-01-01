@@ -23,13 +23,25 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
       - name: Write key
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+        # main / tag 都需要正式签名；仓库未配置 secrets 时跳过（构建回退 debug 签名并保持旧行为）。
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.KEYSTORE_ALIAS_PASSWORD }}
         run: |
-          echo KEYSTORE_PASSWORD=${{ secrets.KEYSTORE_PASSWORD }} > signing.properties
-          echo KEYSTORE_ALIAS=${{ secrets.KEYSTORE_ALIAS }} >> signing.properties
-          echo KEYSTORE_ALIAS_PASSWORD='${{ secrets.KEYSTORE_ALIAS_PASSWORD }}' >> signing.properties
-          echo KEYSTORE_FILE=../key.jks >> signing.properties
-          echo ${{ secrets.KEYSTORE }} | base64 --decode > key.jks
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::KEYSTORE secret is not configured; building without the release keystore"
+            exit 0
+          fi
+          cat > signing.properties <<EOF
+          KEYSTORE_PASSWORD=$KS_PASS
+          KEYSTORE_ALIAS=$KS_ALIAS
+          KEYSTORE_ALIAS_PASSWORD=$KS_KEY_PASS
+          KEYSTORE_FILE=../key.jks
+          EOF
+          echo "$KEYSTORE_B64" | base64 --decode > key.jks
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -70,6 +82,50 @@ jobs:
           path: "manager/build/outputs"
           compression-level: 9
 
+      # ── F-Droid 参考包：与普通版同一 release 签名，供 F-Droid 可复现构建核对后原样分发 ──
+      # 仅在 tag 构建且仓库已配置签名 secrets 时运行；未配置时跳过（与旧流程一致）。
+      # 配方（tools/fdroid/com.churan.shizako.yml）的 binary 指向
+      # releases/download/%v/shizako-fdroid-release.apk，AllowedAPKSigningKeys 固定为
+      # 下方证书指纹。参考包必须由「与配方相同的 prebuild 处理 + Build Tools 34
+      # apksigner（仅 v2/v3）」产出，否则 F-Droid 的 apksigcopier 校验会失败。
+      - name: Build F-Droid reference APK
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.KEYSTORE_ALIAS_PASSWORD }}
+        run: |
+          if [ ! -f key.jks ] || [ ! -f signing.properties ]; then
+            echo "::warning::release keystore secrets are not configured; skipping F-Droid reference APK"
+            exit 0
+          fi
+          TAG="${GITHUB_REF_NAME}"
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' build.gradle | head -1)
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::tag $TAG does not match versionName $VERSION"
+            exit 1
+          fi
+          # 与 fdroiddata recipe 的 prebuild 相同的处理：去掉签名配置，release 保持未签名，
+          # 构建完再由 build-tools 34 apksigner 按固定方式签名。
+          sed -i -e '/signing.gradle/d' manager/build.gradle
+          sed -i -e '/signingConfig signingConfigs.sign/d' manager/build.gradle
+          sed -i -e '/compileSdkExtension/d' build.gradle
+          ./gradlew :manager:assembleRelease -Pfdroid -Pkotlin.incremental=false --no-daemon --console=plain
+          UNSIGNED="manager/build/outputs/apk/release/shizako-${VERSION}-f-release.apk"
+          test -f "$UNSIGNED"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          APKSIGNER_JAR="$ANDROID_HOME/build-tools/34.0.0/lib/apksigner.jar"
+          test -f "$APKSIGNER_JAR"
+          java -jar "$APKSIGNER_JAR" sign \
+            --ks key.jks --ks-key-alias "$KS_ALIAS" \
+            --ks-pass env:KS_PASS --key-pass env:KS_KEY_PASS \
+            --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+            --out shizako-fdroid-release.apk "$UNSIGNED"
+          CERT=$(java -jar "$APKSIGNER_JAR" verify --print-certs shizako-fdroid-release.apk \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          echo "F-Droid reference APK signer: $CERT"
+          test "$CERT" = "515baf0c727f2afbaba8a22379a05f8f2cc98682e5beb24fb166565acc9f9c8a"
+
       # ── 发版：推送 tag 时用仓库自带的 GITHUB_TOKEN 建 GitHub Release ──
       # 为什么不放在本机做：api.github.com 在开发机网络上被墙（DNS 超时），
       # 但 git 协议可达 github.com；让 runner 去调 API 最稳。
@@ -102,6 +158,18 @@ jobs:
           else
             gh release create "$TAG" --title "$TAG" --notes-file release_body.md --verify-tag
           fi
+
+      - name: Upload F-Droid reference APK
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ ! -f shizako-fdroid-release.apk ]; then
+            echo "::warning::F-Droid reference APK was not built (signing secrets missing); skipping upload"
+            exit 0
+          fi
+          gh release upload "$TAG" shizako-fdroid-release.apk --clobber
 
       # ── 兜底：main 推送时，如果 build.gradle 的版本 tag 已经推到远端但还没有
       #    Release，就补建一个。
