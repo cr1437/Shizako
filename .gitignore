@@ -17,6 +17,7 @@ manager/*.jks
 .kotlin/
 
 # ── 内部文档：只留在本地，不随仓库上传 ──
+/md/F版发布流程.md
 AI续做交接文档.md
 DeepSeek-续做计划与提示词.md
 HANDOFF.md

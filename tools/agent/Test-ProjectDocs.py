@@ -29,6 +29,12 @@ MANAGED = {
     "release_draft": ROOT / "md" / "shizako更新日志.md",
 }
 
+# Local-only SOP: present on the maintainer machine, intentionally gitignored and
+# absent from repository clones. Checked when present; never required.
+LOCAL_OPTIONAL = {
+    "fdroid_sop": ROOT / "md" / "F版发布流程.md",
+}
+
 AGENTS_MARKERS = (
     "AWAITING_HUMAN_REVIEW",
     "Android Virtual Device / AVD",
@@ -91,8 +97,9 @@ def check_links(path: Path, text: str, errors: list[str]) -> None:
 
 def check_managed_docs(texts: dict[Path, str], errors: list[str]) -> None:
     md_dir = ROOT / "md"
+    local_optional_names = {path.name for path in LOCAL_OPTIONAL.values()}
     actual_md = sorted(
-        (path.name for path in md_dir.glob("*.md")),
+        (path.name for path in md_dir.glob("*.md") if path.name not in local_optional_names),
         key=str.lower,
     )
     expected_md = sorted(
@@ -105,8 +112,9 @@ def check_managed_docs(texts: dict[Path, str], errors: list[str]) -> None:
     )
     if actual_md != expected_md:
         errors.append(
-            "md/ must contain exactly: " + ", ".join(expected_md)
-            + "; actual: " + (", ".join(actual_md) or "(empty)")
+            "tracked md/ must contain exactly: " + ", ".join(expected_md)
+            + " (plus optional local-only files " + ", ".join(sorted(local_optional_names)) + ")"
+            + "; actual tracked: " + (", ".join(actual_md) or "(empty)")
         )
 
     for key, path in MANAGED.items():
@@ -166,9 +174,16 @@ def check_managed_docs(texts: dict[Path, str], errors: list[str]) -> None:
     if positions and positions != sorted(positions):
         errors.append("Release draft sections are not in the required order.")
 
+    local_sop_path = LOCAL_OPTIONAL["fdroid_sop"]
+    if local_sop_path.exists():
+        fdroid_sop_text = texts.get(local_sop_path, "")
+        for marker in ("AllowedAPKSigningKeys", "build-reference-apk.sh", "--upload"):
+            if marker not in fdroid_sop_text:
+                errors.append(f"Local F-Droid SOP missing required content marker: {marker}")
+
     managed_texts = {
         key: texts.get(path, "")
-        for key, path in MANAGED.items()
+        for key, path in {**MANAGED, **LOCAL_OPTIONAL}.items()
         if texts.get(path, "")
     }
     for key, text in managed_texts.items():

@@ -1004,7 +1004,8 @@ MR 合并并完成 F-Droid 构建后，`https://f-droid.org/api/v1/packages/com.
 secrets，CI 不参与参考包签名）：`tools/fdroid/build-reference-apk.sh <git-ref>` 生成，
 加 `--upload` 时按配方 `binary` URL 自动定位已存在的 Release 并上传资产（不创建
 tag/Release；远端同名资产内容不同默认拒绝覆盖，需 `CLOBBER=1`；token 取自 `GH_TOKEN`
-等环境变量）。脚本直接读取配方 `AllowedAPKSigningKeys` 校验签名证书指纹。
+等环境变量）。脚本直接读取配方 `AllowedAPKSigningKeys` 校验签名证书指纹。F-Droid（F版）
+发布的具体步骤、脚本参数、配方模板与 MR 流程以 `md/F版发布流程.md` 为准（仅 F版 任务读取）。
 GitHub Release 必须同时承载普通版 APK 与参考包 `shizako-fdroid-release.apk`，
 两个发布通道分别验收。
 

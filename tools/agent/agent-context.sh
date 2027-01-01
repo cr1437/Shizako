@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Cross-platform equivalent of tools/agent/Test-AgentContext.ps1 for Linux / macOS / CI.
-# Checks the same invariants: AGENTS.md markers, the three canonical Markdown files,
+# Checks the same invariants: AGENTS.md markers, the three tracked Markdown files
+# (plus an optional local-only gitignored F-version SOP),
 # release draft state, and runs tools/agent/Test-ProjectDocs.py.
 set -u
 
@@ -40,14 +41,14 @@ else
     shopt -s nullglob
     md_files=("$MD_ROOT"/*.md)
     md_count=${#md_files[@]}
-    if [ "$md_count" -ne 3 ]; then
-        fail "Expected exactly 3 canonical Markdown files, found $md_count."
-    fi
-
+    tracked_count=0
     agent_count=0
     project_count=0
     for file in "${md_files[@]}"; do
         name="$(basename "$file")"
+        if [ "$name" != "F版发布流程.md" ]; then
+            tracked_count=$((tracked_count + 1))
+        fi
         case "$name" in
             *agent*.md) agent_count=$((agent_count + 1)) ;;
         esac
@@ -55,7 +56,7 @@ else
             shizako*.md) project_count=$((project_count + 1)) ;;
         esac
         case "$name" in
-            *agent*.md|shizako*.md) ;;
+            *agent*.md|shizako*.md|F版发布流程.md) ;;
             *)
                 fail "Unexpected Markdown under md/: $name. Merge it into a canonical document or explicitly update the gate after user approval."
                 ;;
@@ -66,6 +67,9 @@ else
     fi
     if [ "$project_count" -ne 2 ]; then
         fail "Expected exactly 2 Shizako Markdown files, found $project_count."
+    fi
+    if [ "$tracked_count" -ne 3 ]; then
+        fail "Expected exactly 3 tracked Markdown files in md/ (F-version SOP is local-only and optional), found $tracked_count."
     fi
 
     if [ "$md_count" -gt 0 ]; then
@@ -129,6 +133,6 @@ if [ "$ERRORS" -gt 0 ]; then
 fi
 
 echo "AGENT_CONTEXT=PASS"
-echo "CANONICAL_MARKDOWN=3"
+echo "CANONICAL_MARKDOWN=$tracked_count"
 echo "RELEASE_DRAFT=ACCUMULATING"
 echo "RELEASE_DRAFT_WRITABLE=TRUE"

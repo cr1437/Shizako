@@ -1,5 +1,9 @@
 # 上架 F-Droid：准备清单与拦路虎
 
+> **Agent 执行 F版（F-Droid）发布操作时，以 `md/F版发布流程.md` 为正式操作手册（SOP）**；
+> 本 README 保留技术背景、历史记录与手动排错细节。下方出现的历史 MR 编号（如早期 `!50819`）
+> 是提交历史，当前进行中的 MR 与发布状态以 `md/F版发布流程.md` 和 GitLab API 实时查询为准。
+>
 > 这份文档记录把 Shizako 提交到 F-Droid 需要做的事。recipe 见 `com.churan.shizako.yml`，
 > 实施方案与进度见 `变体方案.md`（第六节有逐项勾选）。
 >
@@ -156,6 +160,8 @@ F-Droid 不用 GitHub，走 **GitLab**：
    不带 `-f` 后缀 → 若 fdroiddata linter 报不一致，把后缀下沉进根 versionName
 
 ## 5. 常规发版流程（GitHub + F-Droid）
+
+> 操作顺序、命令模板与安全护栏以 `md/F版发布流程.md` 为准，本节作为要点对照。
 
 发布分为 GitHub 版和 F-Droid 版两条结果链。只生成 `-f` APK、只更新仓库
 recipe，或只打开 fdroiddata MR，都不等于 F-Droid 已发布。

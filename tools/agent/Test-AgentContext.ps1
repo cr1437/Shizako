@@ -48,12 +48,16 @@ else {
             Select-Object -ExpandProperty Name
     )
 
-    if ($actualMd.Count -ne 3) {
-        $errors.Add("Expected exactly 3 canonical Markdown files, found $($actualMd.Count).")
+    # 'F' + U+7248 U+53D1 U+5E03 U+6D41 U+7A0B + '.md' (local-only, gitignored; keep this file ASCII-only)
+    $fdroidSopName = 'F' + [char]0x7248 + [char]0x53D1 + [char]0x5E03 + [char]0x6D41 + [char]0x7A0B + '.md'
+    $trackedMd = @($actualMd | Where-Object { $_ -ne $fdroidSopName })
+
+    if ($trackedMd.Count -ne 3) {
+        $errors.Add("Expected exactly 3 tracked Markdown files in md/ (F-version SOP is local-only and optional), found $($trackedMd.Count).")
     }
 
-    $agentDocs = @($actualMd | Where-Object { $_ -like '*agent*.md' })
-    $projectDocs = @($actualMd | Where-Object { $_ -like 'shizako*.md' })
+    $agentDocs = @($trackedMd | Where-Object { $_ -like '*agent*.md' })
+    $projectDocs = @($trackedMd | Where-Object { $_ -like 'shizako*.md' })
     if ($agentDocs.Count -ne 1) {
         $errors.Add("Expected exactly 1 Agent experience Markdown, found $($agentDocs.Count).")
     }
@@ -62,6 +66,9 @@ else {
     }
 
     foreach ($name in $actualMd) {
+        if ($name -eq $fdroidSopName) {
+            continue
+        }
         if ($name -notlike '*agent*.md' -and $name -notlike 'shizako*.md') {
             $errors.Add(
                 "Unexpected Markdown under md/: $name. Merge it into a canonical document " +
@@ -146,6 +153,6 @@ if ($errors.Count -gt 0) {
 }
 
 Write-Host 'AGENT_CONTEXT=PASS'
-Write-Host 'CANONICAL_MARKDOWN=3'
+Write-Host "CANONICAL_MARKDOWN=$($trackedMd.Count)"
 Write-Host 'RELEASE_DRAFT=ACCUMULATING'
 Write-Host 'RELEASE_DRAFT_WRITABLE=TRUE'
