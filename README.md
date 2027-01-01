@@ -15,9 +15,9 @@
 <a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-shizuku-api.svg" alt="TiniX Repo Trending：#1 Repository of the Week（#shizuku-api 话题周榜第一）" width="336" height="78" /></a> <a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-rootless.svg" alt="TiniX Repo Trending：#1 Repository of the Week（#rootless 话题周榜第一）" width="336" height="78" /></a><br /><br />
 <a href="https://repo.tinix.ai/en/project/cr1437-shizako-90a80d85-d4fd-46cb-90cb-1d10067bab19#1"><img src="docs/shizako-tinix-badge-mascot.svg" alt="TiniX Repo Trending：#1 Repository of the Week（#mascot 话题周榜第一）" width="336" height="78" /></a>
 
-<!-- 除 F-Droid 官方下载徽章外，徽章都自托管在 docs/ 下，用相对路径引用：这类图片由
-     github.com 自己提供，在国内网络也能稳定显示（以前用 shields.io 图床会整排裂图）。
-     version / downloads / star 三个会变的指标由 .github/workflows/badges.yml
+<!-- 徽章说明：本页（简中）当前使用 shields.io 的中文标签徽章与 Power by dsh 徽章（蓝色 flat 样式）；
+     README_EN.md 使用 docs/ 下的自托管 SVG 徽章（相对路径，不依赖外部图床）。
+     自托管 SVG 中的 version / downloads / star 由 .github/workflows/badges.yml
      定时（以及每次发版后）自动重新生成。 -->
 [![版本](https://img.shields.io/github/v/release/cr1437/Shizako?style=flat&label=版本&labelColor=555555&color=2563eb&logo=git&logoColor=white)](https://github.com/cr1437/Shizako/releases)
 [![下载量](https://img.shields.io/github/downloads/cr1437/Shizako/total?style=flat&label=下载量&labelColor=555555&color=2563eb)](https://github.com/cr1437/Shizako/releases)
@@ -58,27 +58,27 @@
 | 免 Root 特权 | 通过 ADB / 无线调试获得近似 Root 的能力 —— 不拆机、不刷机、不心惊胆战 |
 | 通行证制度 | 每个应用第一次连接都要你亲自授权，随时反悔、随时收回 |
 | 官方生态直连 | 用官方 Shizuku-API 写的应用**一行代码不用改**就能连上她 |
-| Dhizuku 模式 | 可选的设备所有者模式，只供 Dhizuku-API 应用使用；特权常驻、免 Root 免无线调试，但不会启动 Shizuku 兼容主服务 |
-| 新手引导 | 首次启动逐步向导：语言 / 外观 / 启动方式，引导内**直接完成激活**；免责声明 10 秒强制阅读 |
+| Dhizuku 模式 | 可选的设备所有者模式，供 Dhizuku-API 应用使用；特权常驻、免 Root 免无线调试，但不会启动 Shizuku 兼容主服务；支持把设备所有者「转移设备所有者」给目标应用 |
+| 三种界面风格 | **Material 3（Expressive）、Liquid Glass、Miuix** 随时切换；支持自定义壁纸（玻璃管线风格）、预设主题色、系统动态取色（Android 12+）与纯黑夜间主题；Android 13 以下 Miuix 自动回退实色卡片与按钮 |
+| 新手引导 | 首次启动分步向导（语言、界面风格、权限、激活方式与引导内叫醒激活）；免责声明需等 10 秒倒计时结束并勾选确认 |
 | 主服务与特权模式 | Root / 无线调试 / 电脑 ADB 启动主服务；Dhizuku（设备所有者）单独为 Dhizuku-API 应用提供持久特权 |
-| 特权存储代理 | 服务进程以 shell/root 身份提供受限文件接口，四层访问降级 + 路径白名单 + 全量审计；第三方应用需单独授权 |
-| 安装信任列表 + 批量队列 | 只有受信应用可静默直装；陌生调用方的普通 APK 交给系统安装器，XAPK / APKS 进入手动队列 |
-| EXEC_SHELL 自动化 | 带令牌与签名校验的广播入口，Tasker / MacroDroid 可执行特权命令并按包名收回结果 |
+| 特权存储代理 | 服务进程以 shell/root 身份提供受限文件接口，多层访问降级（direct / shell / run-as / content）+ 根目录白名单与符号链接复查 + 全量审计；第三方应用需单独授权 |
+| 安装信任列表 + 批量队列 | 受信来源与系统调用方可特权直装；未受信来源的单个普通 APK 在系统安装器可用时交系统安装器，XAPK / APKS、批量或系统安装器不可用时进入手动队列 |
+| EXEC_SHELL 自动化 | 令牌绑定包名与签名的广播入口；Android 14+ 额外核验系统广播发送方包名，结果回传给令牌绑定包（配置入口在进阶模式开放） |
 | 批量授权 / 权限模板 | 多选批量授予撤销、影响确认、内置模板 + 自定义模板、SAF 导出导入 |
-| 一键注入 | 把权限分给常用工具（黑阈、小黑屋、冰箱、炼妖壶），没装的应用内直接下载 |
+| 常用工具下载 | 黑阈、小黑屋、冰箱、岛（Island）、Scene、雹（Hail）可在应用内直接下载安装（仅 GitHub 版；权限仍需目标应用运行后自行申请） |
 | 兼容桥 | 内置 provider 中转，Shizuku-API 客户端零改动直连；只用自己的 authority，**不占用上游任何标识** |
 | Tasker 支持 | 广播一键启停服务、激活 Dhizuku、查状态、触发下载 |
 | API 审计 | 完整记录哪个应用调用了哪个特权 API（含存储代理/安装/自动化的明细），设置里随时查 |
-| 自动更新 | 每次打开应用自动检查新版本，发现更新**就地弹出可下载的对话框**；网络拦截 GitHub 时自动切换可用源 |
-| 崩溃日志 | 崩溃自动落盘 `Download/Shizako-crash-*.txt` |
+| 自动更新 | GitHub 版默认开启自动检查（回前台触发，带 60 秒防抖，可在设置关闭），发现更新**就地弹出可下载的对话框**；版本查询遇 GitHub 被墙时自动切换镜像源（F-Droid 版关闭应用内自更新） |
+| 崩溃日志 | 崩溃自动写入应用外部私有目录，并导出副本到公共 `Download/Shizako-crash-*.txt` |
 
 ---
 
 ## <img src="docs/assets/icons/readme/package.svg" width="20" height="20" alt="" /> 安装器：信任列表 + 批量队列
 
-- **受信应用直装**：签名 + uid 双校验通过的应用，请求安装时不再弹确认框；判定顺序固定（先调用方、再策略、最后才动安装），
-  信任列表可在「设置 → 安装」里维护。
-- **外部应用请求**：不在信任列表里的应用不能走 Shizako 特权静默安装。普通 APK 交给系统安装器；XAPK / APKS 或批量文件打开 Shizako 手动队列，必须由你点“开始”。
+- **特权直装**：信任列表中的应用、Shizako 自身与系统调用方（uid 1000 / `android`）走特权安装；判定顺序固定（先调用方、再策略、最后才动安装），信任列表在「设置 → 安装 → 信任的安装来源」维护。
+- **外部应用请求**：不在信任列表里的应用不能走特权静默安装。单个普通 APK（含 `.apk.1`）在系统安装器可用（已授予「安装未知应用」权限）时交给系统安装器；XAPK / APKS、多文件批量或系统安装器不可用时打开 Shizako 手动队列，必须由你点「开始」。取不到调用方身份（含 `launchedFromUid` 不可见的场景）或包名/UID/签名与信任记录不符时直接拒绝。
 - **批量队列**：一次投递多个安装包，顺序执行、单项失败不中断、可暂停/取消/重试；
   支持普通 APK、微信式 `.apk.1`、XAPK（含 split 与 OBB）、APKS（bundletool 产物）。
 - **历史**：每次安装记录来源、格式、耗时、结果与失败原因，最多保留 200 条。
@@ -87,17 +87,18 @@
 
 ## <img src="docs/assets/icons/readme/terminal.svg" width="20" height="20" alt="" /> 自动化：EXEC_SHELL
 
-- 广播 action：`com.churan.shizako.action.EXEC_SHELL`，需要显式组件 + 令牌 + 发送方签名校验；
-- 结果通过 `com.churan.shizako.action.EXEC_SHELL_RESULT` **按调用方包名**回传，令牌泄漏也不会把输出发给别人；
-- 令牌在「设置 → 自动化」里生成与轮换，命令在白名单内执行、带超时与长度限制。
+- 广播 action：`com.churan.shizako.action.EXEC_SHELL`，由独立的 `ExecShellReceiver` 接收，需要显式组件 + 有效令牌，并校验令牌绑定的包名与当前证书签名；
+- **发送方身份核验**：Android 14（API 34）+ 读取系统提供的广播发送方包名/UID，必须与令牌绑定包一致，取不到发送方信息直接拒绝；Android 7–13（API 24–33）系统不暴露广播发送方包名，只能做令牌与绑定包静态签名检查（旧系统上若令牌泄漏可能被冒名触发执行，但结果不会发给它）；
+- 结果通过 `com.churan.shizako.action.EXEC_SHELL_RESULT` 定向发送给**令牌绑定的包名**（`setPackage`），不会发给其他监听者；
+- 令牌在「设置 → 自动化」里生成与轮换（**该入口仅在进阶模式显示**，默认简单模式隐藏）；命令首词需在白名单内（如白名单 `am` 不会放行 `amx`），带超时限制（5–300 秒）。
 
 ---
 
 ## <img src="docs/assets/icons/readme/menu.svg" width="20" height="20" alt="" /> 批量授权与权限模板
 
 - 应用管理页长按（或右上角菜单「选择」）进入多选，批量授予 / 撤销，带影响确认、进度与结果报告；
-- 3 个内置模板 + 自定义模板，支持 SAF 导出 / 导入（冲突可选重命名 / 跳过 / 覆盖）；
-- 每次批量操作写入审计日志（带批次 ID），可在「权限模板 → 批次历史」里回看。
+- 3 个内置模板（**只读 shell、安装器专用、模块管理**）+ 自定义模板，支持 SAF 导出 / 导入（冲突可选重命名 / 跳过 / 覆盖，内置模板不可被覆盖）；
+- 每次批量操作写入审计日志（带批次 ID）并记录授权快照；在「权限模板」页底部的「批次历史」区块可回看并撤销本批次（缺快照的项会标记跳过，不误删授权）。
 
 ---
 
@@ -111,7 +112,7 @@
 
 去 [Releases](https://github.com/cr1437/Shizako/releases) 下载最新版 APK，或从 [F-Droid](https://f-droid.org/packages/com.churan.shizako/) 安装。
 
-F-Droid 版由 F-Droid 构建并签名，与 GitHub 版签名不同，两个渠道的安装包不能互相覆盖升级；请在同一个渠道内更新。
+当前 F-Droid 上架版本（`zako4.21-f`）仍由 F-Droid 构建并用 F-Droid 的密钥签名，版本可能滞后于 GitHub，且与 GitHub 版签名不同，两个渠道的安装包不能互相覆盖升级；请在同一个渠道内更新。项目正在向「可复现构建 + 开发者签名」迁移（迁移合并后，F-Droid 新版将改用下方开发者证书签名、与 GitHub 包一致；届时从 F-Droid 旧签名版换到新签名版需要卸载重装一次）。
 
 ### 第二步：选一种姿势唤醒她
 
@@ -156,6 +157,7 @@ Shizako 通过 Shizuku API 与特权服务通信。用官方 `dev.rikka.shizuku:
 - 特权转发全部发生在 Shizako 进程内，系统看到调用者是 Shizako 自己 —— 没给第三方开系统 binder 后门
 - 每个 Dhizuku-API 应用首次借用都会弹授权框，同意后记入本地白名单，可在「Dhizuku 授权的应用」页面收回
 - 兼容层为独立编写（wire 协议对齐 Dhizuku-API），不依赖 GPL 许可的 Dhizuku-API 库，Shizako 保持 Apache-2.0
+- 支持把设备所有者移交给其他应用：在「被调教的小可爱们 → Dhizuku 应用」页点击「转移设备所有者」（Android 9+，目标须为已安装且声明 `<support-transfer-ownership />` 的 Device Admin）；转出成功后 Dhizuku 模式自动关闭、本地白名单清空。Shizako 自身也声明了 `<support-transfer-ownership />`，可作为接收方从其他 Device Owner 接收所有权
 
 ### <img src="docs/assets/icons/readme/shield-check.svg" width="19" height="19" alt="" /> 与官方 Shizuku 共存，以及「怎么确认你装的是官方构建」
 
@@ -168,7 +170,7 @@ Shizako 用**自己的**包名（`com.churan.shizako`）和权限名，provider 
 
 #### 官方构建的签名指纹
 
-所有官方构建都使用同一个发布证书签名：
+GitHub Releases 上的官方构建都使用同一个发布证书签名：
 
 | 项 | 值 |
 | --- | --- |
@@ -229,9 +231,9 @@ implementation project(':provider')
 第三方应用要同时满足两个条件才能用：
 
 1. 已在 Shizako 里拿到普通 Shizuku 授权；
-2. 在「应用管理 → 存储代理」里**单独打开**该应用的「存储代理」开关。
+2. 在应用管理页右上角菜单「存储代理」打开的页面里，**单独打开**该应用的授权开关（按应用开关，无全局总开关）。
 
-每次调用都会写一行审计（调用方 uid、操作、目标路径摘要、结果、耗时）。接口路径先过白名单与注入校验，越权、`../`、shell 元字符都会被拒。
+每次调用都会写一行审计（调用方 uid、操作、目标路径摘要、结果、耗时）。本地路径先限制在允许的根目录白名单内（`/data/data`、`/sdcard` 等 8 个根），解析 canonical 路径并复查符号链接，拒绝 `..`、控制符与 shell 元字符；复制/删除还会拒绝把目录复制到自身子目录，写模式拒绝 `content://` URI。
 
 ---
 
@@ -246,17 +248,19 @@ cd Shizako
 | 依赖 | 版本 |
 |------|------|
 | JDK | **21**（根 `build.gradle` 是 `VERSION_21`、`manager` 是 `jvmTarget = "21"`；仓库未声明 toolchain，直接用 `JAVA_HOME`，**17 编译不过**） |
-| Android SDK | compileSdk 36 |
+| Android SDK | `compileSdk = 37`（`compileSdkMinor = 2`，需 platform `android-37.2`），targetSdk 36，minSdk 24；build-tools `37.0.0` |
 | NDK | 29.0.14206865 |
+| CMake | 3.31.0+（`manager/build.gradle` 声明 `version = "3.31.0+"`） |
 
-- 国内网络已配好阿里云 Maven 镜像，无需额外代理
+- 国内网络已配好阿里云 Maven 镜像，无需额外代理（`-Pfdroid` 构建时自动改用官方仓库）
+- `./gradlew :manager:assembleRelease -Pfdroid` 可构建 F-Droid 变体（版本名带 `-f`、关闭应用内更新与推荐应用下载）
 - 产物在 `manager/build/outputs/apk/release/`；release 会把 Baseline Profile 打进 `assets/dexopt/`
 - 未提供 `signing.properties` 时会自动回退到 debug 签名（仅自用够；**发布版必须使用项目签名**，否则用户无法覆盖升级）
 - 更细的构建/测试说明见 [docs/BUILD.md](docs/BUILD.md)
 
 ### Tasker / MacroDroid 广播指令（仅 adb shell / root）
 
-这些旧版广播保留给特权自动化，接收器受 `INTERACT_ACROSS_USERS_FULL` 保护：只有 adb shell（uid 2000）或 root 可以发送，普通第三方应用（包括未以 root/shell 运行的 Tasker / MacroDroid）会被系统拒绝。可在 adb shell 或 root 环境中用 `am broadcast -n com.churan.shizako/moe.shizuku.manager.receiver.TaskerReceiver` 发送；`DOWNLOAD_UPDATE` 只接受 HTTPS 地址。
+下表前 8 个 action 由 `TaskerReceiver` 接收，受 `INTERACT_ACROSS_USERS_FULL` 保护：只有 adb shell（uid 2000）或 root 可以发送，普通第三方应用（包括未以 root/shell 运行的 Tasker / MacroDroid）会被系统拒绝。可在 adb shell 或 root 环境中用 `am broadcast -n com.churan.shizako/moe.shizuku.manager.receiver.TaskerReceiver` 发送；`DOWNLOAD_UPDATE` 只接受 HTTPS 地址。最后一行的 `EXEC_SHELL` 由独立的 `ExecShellReceiver` 处理，**不受 `INTERACT_ACROSS_USERS_FULL` 保护**，靠令牌与包名/签名门禁鉴权（见上方「自动化：EXEC_SHELL」一节）。
 
 | Action | 作用 |
 |--------|------|
@@ -264,40 +268,41 @@ cd Shizako
 | `com.churan.shizako.action.STOP` | 停止服务 |
 | `com.churan.shizako.action.START_ROOT` | Root 启动 |
 | `com.churan.shizako.action.START_ADB` | 无线调试启动 |
-| `com.churan.shizako.action.ACTIVATE_DHIZUKU` | 一键激活设备所有者模式（需 Shizuku 模式运行中） |
+| `com.churan.shizako.action.ACTIVATE_DHIZUKU` | 一键激活设备所有者模式（需已开启 Dhizuku 模式开关且 Shizuku 主服务运行中） |
 | `com.churan.shizako.action.QUERY_STATUS` | 查询状态（有序广播返回 `running`、`dhizuku`） |
 | `com.churan.shizako.action.DOWNLOAD_UPDATE` | 用内部下载器拉取 `url` extra 指向的 HTTPS APK（F-Droid 版禁用） |
 | `com.churan.shizako.action.NOTIFY_INSTALL` | 发可点击通知：点一下安装 Download 里最新的 APK |
-| `com.churan.shizako.action.EXEC_SHELL` | 特权命令执行（需令牌 + 签名校验，见「自动化」一节） |
+| `com.churan.shizako.action.EXEC_SHELL` | 特权命令执行（由 `ExecShellReceiver` 处理，非 `TaskerReceiver`；需令牌 + 绑定包签名，Android 14+ 另核验发送方，见「自动化」一节） |
 
 ---
 
 ## <img src="docs/assets/icons/readme/book-open.svg" width="20" height="20" alt="" /> 源码结构
 
-共 **10 个 Gradle 模块**（以 `settings.gradle` 为准）：
+共 **11 个 Gradle 模块**（以 `settings.gradle` 为准）：根目录下 5 个（`:manager`、`:server`、`:starter`、`:shell`、`:common`）加上 `api/` 目录下的 6 个（`:aidl`、`:rish`、`:shared`、`:api`、`:provider`、`:server-shared`）。
 
 ```
 Shizako/
-├── manager/          Android 应用本体（Kotlin，约 5 万行，占全仓约 85%）
+├── manager/          Android 应用本体（`:manager`，Kotlin）—— UI、引导、Dhizuku、安装器、自动化等
 │   └── storage/      存储代理客户端与第三方授权
-├── server/           特权服务进程（Java，跑在 shell / root 里）
+├── server/           特权服务进程（`:server`，Java，跑在 shell / root 里）
 │   └── storage/      特权存储代理实现
-├── starter/          服务启动器（启动 server 进程）
-├── shell/            构建 rish_shizuku.dex（`ShizukuShellLoader`），供 manager 打包进 APK
-├── common/           共享工具（BuildUtils / OsUtils）
-├── api/              内置的 Shizuku-API（MIT）—— 下含 6 个子模块：
-│   ├── aidl/           AIDL 接口定义
-│   ├── shared/         客户端与服务端共用的常量
-│   ├── api/            客户端库（rikka.shizuku.Shizuku）
-│   ├── provider/       客户端侧 ShizukuProvider
-│   ├── server-shared/  服务端共用基类
-│   └── rish/           rish 命令行工具的 native 部分
-├── hidden-api-stub/  hidden API 编译期桩
-└── docs/             文档与物料（官网由 tools/md2html.py 从这里生成）
+├── starter/          服务启动器（`:starter`，启动 server 进程）
+├── shell/            构建 rish_shizuku.dex（`:shell`，供 manager 打包进 APK）
+├── common/           共享工具模块（`:common`，BuildUtils / OsUtils）
+├── api/              内置的 Shizuku-API（MIT）—— 下含 6 个 Gradle 子模块：
+│   ├── aidl/           AIDL 接口定义（`:aidl`）
+│   ├── rish/           rish 命令行工具的 native 部分（`:rish`）
+│   ├── shared/         客户端与服务端共用的常量（`:shared`）
+│   ├── api/            客户端库（rikka.shizuku.Shizuku，`:api`）
+│   ├── provider/       客户端侧 ShizukuProvider（`:provider`）
+│   └── server-shared/  服务端共用基类（`:server-shared`）
+├── tools/            项目脚本（官网由 `tools/md2html.py` 生成等）
+└── docs/             文档、官网与宣传物料
 ```
 
 > `api/` 内的 6 个模块在 `settings.gradle` 里被改写 projectDir 指向 `api/<name>`，
-> 所以顶层看不到它们的目录名。
+> 所以 `:aidl`、`:api` 等模块名在顶层目录里看不到同名文件夹。
+> hidden API 编译期桩通过 Maven 依赖 `dev.rikka.hidden:stub` 引入（见 `settings.gradle` 版本目录），不再是本地模块。
 
 ---
 
@@ -320,7 +325,7 @@ A：它兼容 Shizuku-API 生态 —— 用官方 SDK 写的应用零改动直�
 <details>
 <summary><b>Q：第三方工具怎么用存储代理？</b></summary>
 
-A：先给它正常的 Shizuku 授权，再到「应用管理 → 存储代理」里单独打开它的「存储代理」开关；只有 Shizuku 授权、没有这个开关时，接口会明确拒绝并记审计。
+A：先给它正常的 Shizuku 授权，再到应用管理页右上角菜单「存储代理」打开的页面里，单独打开该应用的开关；只有 Shizuku 授权、没有这个开关时，接口会明确拒绝并记审计。
 
 </details>
 
@@ -362,7 +367,7 @@ A：不是。Shizako 是侧载应用，又具备「下载安装」「用 app_pro
 <details>
 <summary><b>Q：为什么装包里有那么多「危险权限」？</b></summary>
 
-A：都是功能必需：`QUERY_ALL_PACKAGES` 用来显示已授权应用的名称与图标；`WRITE_SECURE_SETTINGS` 用来一键开无线调试、管理无障碍服务；DeviceAdmin 就是 Dhizuku 模式本身；`STORAGE_PROXY` 是存储代理的能力标记（真正的开关在应用内）。应用不会在后台偷偷使用它们，权限白名单本地记录、随时可收回。
+A：都是功能必需：`QUERY_ALL_PACKAGES` 用来列出已安装应用（授权列表、应用管理、下载列表等）；`WRITE_SECURE_SETTINGS` 用来一键开无线调试、管理无障碍服务；DeviceAdmin 就是 Dhizuku 模式本身；`com.churan.shizako.permission.STORAGE_PROXY` 是声明给第三方申请的能力标记权限（Shizako 自身不申请它，真正鉴权看 Shizuku 授权 + 应用内「存储代理」页的单独开关）。应用不会在后台偷偷使用它们，权限白名单本地记录、随时可收回。
 
 </details>
 

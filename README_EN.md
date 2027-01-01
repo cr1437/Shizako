@@ -59,30 +59,33 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 | Root-free privilege | Near-root powers through ADB / wireless debugging — no disassembly, no flashing, no cold sweat |
 | Permission passes | Every app needs your explicit approval on first connect; revoke any time |
 | Official ecosystem | Apps written against the official Shizuku-API connect **without changing a single line** |
-| Dhizuku mode | Optional Device Owner mode for Dhizuku-API apps; persistent privilege with no root or wireless debugging, but it does not start the Shizuku-compatible main service |
-| Onboarding wizard | Step-by-step first-run guide (language / look / start method) that completes activation right inside; 10-second forced disclaimer |
+| Dhizuku mode | Optional Device Owner mode for Dhizuku-API apps; persistent privilege with no root or wireless debugging, but it does not start the Shizuku-compatible main service; supports transferring Device Owner to another app |
+| Three UI styles | Switch freely between **Material 3 (Expressive), Liquid Glass and Miuix**; custom wallpapers (glass-pipeline styles), preset theme colors, system dynamic color (Android 12+) and pure-black night theme; Miuix falls back to solid surfaces on Android 13 and below |
+| Onboarding wizard | Step-by-step first-run guide (language, UI style, permissions, activation method and wake-up inside the guide); disclaimer requires a 10-second countdown plus checkbox confirmation |
 | Main service and privilege modes | Root / wireless debugging / PC ADB start the main service; Dhizuku (Device Owner) separately provides persistent privileges to Dhizuku-API apps |
-| Privileged storage proxy | The server exposes a restricted file API as shell/root: four-tier access fallback + path allowlist + full audit; third-party apps need a separate grant |
-| Install trust list + batch queue | Only trusted apps install silently; other callers use the system installer for APKs or Shizako's manual queue for XAPK / APKS |
-| EXEC_SHELL automation | Broadcast entry with token + signature verification for Tasker / MacroDroid to run privileged commands and get results by package name |
+| Privileged storage proxy | The server exposes a restricted file API as shell/root: layered fallback (direct / shell / run-as / content) + canonical root allowlist & symlink re-checks + full audit; third-party apps need a separate per-app grant |
+| Install trust list + batch queue | Trusted callers and system callers install with privilege; single plain APKs from untrusted callers go to the system installer when available, while XAPK / APKS, batches or unavailable system installer go to the manual queue |
+| EXEC_SHELL automation | Broadcast entry with token bound to package name and certificate; on Android 14+ also verifies the system broadcast sender package, with results returned to the token-bound package (settings entry shown in advanced mode) |
 | Batch grants / templates | Multi-select grant and revoke with impact confirmation, built-in + custom templates, SAF export / import |
-| One-click injection | Hand out permissions to common tools (Brevent, Island, Ice Box, Hail); download them in-app if missing |
+| Recommended app downloads | Download common tools (Brevent, BlackBox / 小黑屋, Ice Box, Island, Scene, Hail) directly inside the app (GitHub build only; each target app still requests permission itself at runtime) |
 | Compatibility bridge | Built-in provider relay, zero-change connection for Shizuku-API clients; only its own authority — **no upstream identity is taken** |
 | Tasker support | Broadcasts to start / stop the service, activate Dhizuku, query status, trigger downloads |
 | API audit | Full record of which app called which privileged API (including storage proxy / installer / automation details), viewable in settings |
-| Auto update | Checks for new versions on every launch and shows an in-app downloadable dialog; switches to a working mirror when GitHub is blocked |
-| Crash logs | Crashes land in `Download/Shizako-crash-*.txt` automatically |
+| Auto update | GitHub build checks by default when returning to foreground (60s debounce, can be disabled in settings) and shows an in-app downloadable dialog; switches to fallback mirrors for version checks when GitHub is blocked (in-app self-update is disabled in F-Droid builds) |
+| Crash logs | Crashes are written to the app's external private dir and exported as a copy to public `Download/Shizako-crash-*.txt` |
 
 ---
 
 ## <img src="docs/assets/icons/readme/package.svg" width="20" height="20" alt="" /> Installer: trust list + batch queue
 
-- **Trusted-app direct install**: requests from apps that pass the signature + uid checks install without
-  a confirmation dialog; the decision order is fixed (caller first, then policy, installation last) and the
-  trust list is maintained in "Settings → Installer".
-- **External requests**: apps outside the trust list cannot use Shizako's privileged silent install. Normal
-  APKs go to the system installer; XAPK / APKS or batches open Shizako's manual queue and require the user
-  to press Start.
+- **Privileged direct install**: apps in the trust list, Shizako itself and system callers (uid 1000 / `android`)
+  install with privilege; the decision order is fixed (caller first, then policy, installation last). The trust
+  list is maintained in "Settings → Installer → Trusted install sources".
+- **External requests**: apps outside the trust list cannot use privileged silent install. A single plain APK
+  (including `.apk.1`) goes to the system installer when available (with "install unknown apps" allowed);
+  XAPK / APKS, multiple files or an unavailable system installer open Shizako's manual queue and require the
+  user to press Start. If the caller identity cannot be determined (including an unavailable `launchedFromUid`)
+  or the package/UID/signature does not match the trust record, the request is denied outright.
 - **Batch queue**: submit several packages at once — sequential, one failure doesn't stop the batch,
   pausable / cancellable / retryable; supports plain APK, WeChat-style `.apk.1`, XAPK (with splits and OBB),
   and APKS (bundletool output).
@@ -92,12 +95,17 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 
 ## <img src="docs/assets/icons/readme/terminal.svg" width="20" height="20" alt="" /> Automation: EXEC_SHELL
 
-- Broadcast action `com.churan.shizako.action.EXEC_SHELL`, requiring an explicit component + token +
-  sender signature verification;
-- results come back via `com.churan.shizako.action.EXEC_SHELL_RESULT` **addressed to the caller's package
-  name**, so a leaked token never leaks output to someone else;
-- tokens are generated and rotated in "Settings → Automation"; commands run inside a whitelist with
-  timeout and length limits.
+- Broadcast action `com.churan.shizako.action.EXEC_SHELL`, handled by the standalone `ExecShellReceiver`,
+  requiring an explicit component + valid token, and checking that the token's bound package signature matches;
+- **Sender identity verification**: on Android 14 (API 34)+, the system-provided broadcast sender package/UID
+  must match the token-bound package and missing sender info fails closed. On Android 7–13 (API 24–33) the system
+  does not expose a broadcast sender package, so only static token + bound-package signature checks run (a leaked
+  token there could trigger execution, but its output is never delivered to the attacker);
+- results come back via `com.churan.shizako.action.EXEC_SHELL_RESULT` addressed to the **token-bound package**
+  (`setPackage`), not broadcast to arbitrary listeners;
+- tokens are generated and rotated in "Settings → Automation" (**visible only in advanced mode**; hidden in the
+  default simple mode). The command's first word must be whitelisted (`am` does not allow `amx`), with a timeout
+  limit (5–300s).
 
 ---
 
@@ -105,9 +113,11 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 
 - Long-press in the app list (or the top-right "Select" menu) for multi-select, batch grant / revoke with
   impact confirmation, progress and a result report;
-- 3 built-in templates + custom templates, with SAF export / import (rename / skip / overwrite on conflict);
-- every batch operation is written to the audit log (with a batch ID), reviewable in
-  "Permission templates → Batch history".
+- 3 built-in templates (**Read-only shell, Installer only, Module management**) + custom templates, with SAF
+  export / import (rename / skip / overwrite on conflict; built-in templates cannot be overwritten);
+- every batch operation is written to the audit log (with a batch ID) with grant snapshots; review and undo a
+  batch in the "Batch history" section at the bottom of the "Permission templates" page (items without a
+  snapshot are marked skipped rather than removing grants blindly).
 
 ---
 
@@ -121,7 +131,7 @@ Android privileged manager built on the Shizuku API · by [Churan](https://githu
 
 Download the latest APK from [Releases](https://github.com/cr1437/Shizako/releases), or install it from [F-Droid](https://f-droid.org/packages/com.churan.shizako/).
 
-F-Droid builds are built and signed by F-Droid, so their signature differs from the GitHub release builds. The two channels cannot install over each other — update through the same channel you installed from.
+The version currently published on F-Droid (`zako4.21-f`) is still built and signed by F-Droid's own key, may lag behind GitHub, and has a different signature from GitHub release builds — the two channels cannot install over each other, so update within the channel you installed from. Migration to "reproducible builds + developer signing" is in progress (once merged, new F-Droid builds will use the developer certificate below, matching GitHub packages; moving from an old F-Droid-signed install to that key will require one uninstall/reinstall).
 
 ### Step 2: Wake her up
 
@@ -176,6 +186,10 @@ shows the authorisation dialog — your nod is what counts.
   revoked on the "Dhizuku-authorized apps" page
 - The compatibility layer is written independently (wire protocol aligned with Dhizuku-API), does not depend
   on the GPL Dhizuku-API library, and Shizako stays Apache-2.0
+- Supports transferring Device Owner to another app: on the "Apps → Dhizuku apps" tab tap "Transfer device
+  owner" (Android 9+; target must be an installed Device Admin declaring `<support-transfer-ownership />`).
+  After transfer succeeds, Dhizuku mode turns off automatically and the local whitelist is cleared. Shizako
+  itself also declares `<support-transfer-ownership />`, so it can receive ownership from another owner.
 
 ### <img src="docs/assets/icons/readme/shield-check.svg" width="19" height="19" alt="" /> Coexistence with official Shizuku, and verifying official builds
 
@@ -189,7 +203,7 @@ Apache-2.0 §6 additional terms and was indistinguishable from a renamed repack 
 
 #### Official build signing certificate
 
-All official builds are signed with the same release certificate:
+Official builds on GitHub Releases are all signed with the same release certificate:
 
 | Item | Value |
 | --- | --- |
@@ -249,10 +263,13 @@ The server exposes an `IStorageProxy` interface (list / open / tar pack / safe e
 mkdir / exists). A third-party app needs **both**:
 
 1. a normal Shizuku grant in Shizako;
-2. its "Storage proxy" switch turned on separately in "App management → Storage proxy".
+2. its per-app switch turned on separately in the page opened from the overflow (⋮) menu -> "Storage proxy"
+   on the App management page (per-app switches, no global master switch).
 
-Every call writes an audit line (caller uid, operation, path digest, result, duration). Paths pass an
-allowlist and injection checks first — escalation, `../` and shell metacharacters are rejected.
+Every call writes an audit line (caller uid, operation, path digest, result, duration). Local paths must stay
+under an allowlist of 8 allowed root directories (`/data/data`, `/sdcard`, etc.) with canonical path resolution
+and symlink re-checks; `..`, control chars and shell metacharacters are rejected. Copy/delete also refuse
+copying a directory into its own subdirectory, and write-mode opens refuse `content://` URIs.
 
 ---
 
@@ -267,17 +284,19 @@ cd Shizako
 | Dependency | Version |
 |------|------|
 | JDK | **21** (root `build.gradle` sets `VERSION_21`, `manager` uses `jvmTarget = "21"`; no toolchain is declared — it uses `JAVA_HOME`, and **17 won't compile**) |
-| Android SDK | compileSdk 36 |
+| Android SDK | `compileSdk = 37` (`compileSdkMinor = 2`, platform `android-37.2`), targetSdk 36, minSdk 24; build-tools `37.0.0` |
 | NDK | 29.0.14206865 |
+| CMake | 3.31.0+ (`version = "3.31.0+"` in `manager/build.gradle`) |
 
-- Aliyun Maven mirrors are preconfigured, no extra proxy needed
+- Aliyun Maven mirrors are preconfigured, no extra proxy needed (automatically switched to official repos for `-Pfdroid` builds)
+- `./gradlew :manager:assembleRelease -Pfdroid` builds the F-Droid variant (versionName suffixed with `-f`, in-app update and recommended-app downloads disabled)
 - Output lands in `manager/build/outputs/apk/release/`; release builds ship the Baseline Profile under `assets/dexopt/`
 - Without `signing.properties` it falls back to the debug key (fine for personal use; **releases must use the project key** or users can't update over it)
 - Deeper build / test notes in [docs/BUILD.md](docs/BUILD.md)
 
 ### Tasker / MacroDroid broadcasts (adb shell / root only)
 
-These legacy broadcasts remain available for privileged automation, but the receiver is protected by `INTERACT_ACROSS_USERS_FULL`: only adb shell (uid 2000) or root can send them, and ordinary third-party apps (including Tasker / MacroDroid not running as root/shell) are rejected by the system. Send them from an adb shell or root environment with `am broadcast -n com.churan.shizako/moe.shizuku.manager.receiver.TaskerReceiver`; `DOWNLOAD_UPDATE` accepts HTTPS URLs only.
+The first 8 actions in the table below are handled by `TaskerReceiver`, protected by `INTERACT_ACROSS_USERS_FULL`: only adb shell (uid 2000) or root can send them, and ordinary third-party apps (including Tasker / MacroDroid not running as root/shell) are rejected by the system. Send them from an adb shell or root environment with `am broadcast -n com.churan.shizako/moe.shizuku.manager.receiver.TaskerReceiver`; `DOWNLOAD_UPDATE` accepts HTTPS URLs only. The last row, `EXEC_SHELL`, is handled by the separate `ExecShellReceiver` — **not** protected by `INTERACT_ACROSS_USERS_FULL` — and is guarded by token + package/signature checks (see the "Automation: EXEC_SHELL" section above).
 
 | Action | Effect |
 |--------|------|
@@ -285,40 +304,42 @@ These legacy broadcasts remain available for privileged automation, but the rece
 | `com.churan.shizako.action.STOP` | Stop the service |
 | `com.churan.shizako.action.START_ROOT` | Start with root |
 | `com.churan.shizako.action.START_ADB` | Start with wireless debugging |
-| `com.churan.shizako.action.ACTIVATE_DHIZUKU` | Activate Device Owner mode in one tap (requires a running Shizuku mode) |
+| `com.churan.shizako.action.ACTIVATE_DHIZUKU` | Activate Device Owner mode in one tap (requires the Dhizuku mode toggle enabled and the Shizuku main service running) |
 | `com.churan.shizako.action.QUERY_STATUS` | Query status (ordered broadcast returns `running`, `dhizuku`) |
 | `com.churan.shizako.action.DOWNLOAD_UPDATE` | Download the HTTPS APK pointed to by the `url` extra with the built-in downloader (disabled in F-Droid builds) |
 | `com.churan.shizako.action.NOTIFY_INSTALL` | Show a tappable notification to install the latest APK in Download |
-| `com.churan.shizako.action.EXEC_SHELL` | Privileged command execution (token + signature verification, see the automation section) |
+| `com.churan.shizako.action.EXEC_SHELL` | Privileged command execution (handled by `ExecShellReceiver`, not `TaskerReceiver`; token + bound-package signature, plus sender verification on Android 14+, see the automation section) |
 
 ---
 
 ## <img src="docs/assets/icons/readme/book-open.svg" width="20" height="20" alt="" /> Source layout
 
-**10 Gradle modules** (as listed in `settings.gradle`):
+**11 Gradle modules** (as listed in `settings.gradle`): 5 at the repository root (`:manager`, `:server`, `:starter`, `:shell`, `:common`) plus 6 inside `api/` (`:aidl`, `:rish`, `:shared`, `:api`, `:provider`, `:server-shared`).
 
 ```
 Shizako/
-├── manager/          Android app itself (Kotlin, ~50k lines, ~85% of the repo)
+├── manager/          Android app itself (`:manager`, Kotlin) — UI, onboarding, Dhizuku, installer, automation
 │   └── storage/      Storage-proxy client and third-party grants
-├── server/           Privileged service process (Java, runs as shell / root)
+├── server/           Privileged service process (`:server`, Java, runs as shell / root)
 │   └── storage/      Privileged storage proxy implementation
-├── starter/          Service starter (spawns the server process)
-├── shell/            Builds rish_shizuku.dex (`ShizukuShellLoader`), packaged into the APK
-├── common/           Shared utilities (BuildUtils / OsUtils)
-├── api/              Vendored Shizuku-API (MIT) — 6 submodules:
-│   ├── aidl/           AIDL interface definitions
-│   ├── shared/         Constants shared by client and server
-│   ├── api/            Client library (rikka.shizuku.Shizuku)
-│   ├── provider/       Client-side ShizukuProvider
-│   ├── server-shared/  Shared server base classes
-│   └── rish/           Native part of the rish CLI
-├── hidden-api-stub/  Compile-time hidden-API stubs
-└── docs/             Docs and assets (the website is generated from here by tools/md2html.py)
+├── starter/          Service starter (`:starter`, spawns the server process)
+├── shell/            Builds rish_shizuku.dex (`:shell`, packaged into the APK)
+├── common/           Shared utilities module (`:common`, BuildUtils / OsUtils)
+├── api/              Vendored Shizuku-API (MIT) — 6 Gradle submodules:
+│   ├── aidl/           AIDL interface definitions (`:aidl`)
+│   ├── rish/           Native part of the rish CLI (`:rish`)
+│   ├── shared/         Constants shared by client and server (`:shared`)
+│   ├── api/            Client library (rikka.shizuku.Shizuku, `:api`)
+│   ├── provider/       Client-side ShizukuProvider (`:provider`)
+│   └── server-shared/  Shared server base classes (`:server-shared`)
+├── tools/            Project scripts (e.g. `tools/md2html.py` generating the website)
+└── docs/             Docs, website and artwork
 ```
 
 > The 6 modules inside `api/` have their `projectDir` rewritten to `api/<name>` in `settings.gradle`,
-> which is why their directories are invisible at the top level.
+> which is why there are no top-level folders named `aidl` or `api` matching `:aidl`/`:api` directly there.
+> Hidden-API compile-time stubs come from the Maven dependency `dev.rikka.hidden:stub` (see the version
+> catalog in `settings.gradle`), not a local module.
 
 ---
 
@@ -344,9 +365,9 @@ one-click injection, storage proxy and other features of its own.
 <details>
 <summary><b>Q: How does a third-party tool use the storage proxy?</b></summary>
 
-A: Give it a normal Shizuku grant first, then turn on its "Storage proxy" switch separately in
-"App management → Storage proxy". With a Shizuku grant but without the switch, the API refuses
-explicitly and records the audit line.
+A: Give it a normal Shizuku grant first, then turn on its switch separately in the "Storage proxy" page
+opened from the overflow (⋮) menu on the App management page. With a Shizuku grant but without the switch,
+the API refuses explicitly and records the audit line.
 
 </details>
 
@@ -408,10 +429,12 @@ process is one-way with no promised outcome or timeline.
 <details>
 <summary><b>Q: Why does the package request so many "dangerous permissions"?</b></summary>
 
-A: All are needed for features: `QUERY_ALL_PACKAGES` shows names and icons of authorised apps;
-`WRITE_SECURE_SETTINGS` enables one-tap wireless debugging and accessibility management; DeviceAdmin is
-Dhizuku mode itself; `STORAGE_PROXY` is the storage-proxy capability marker (the real switch is in-app).
-The app never uses them silently in the background, and the permission whitelist is local and revocable.
+A: All are needed for features: `QUERY_ALL_PACKAGES` lists installed apps (grant list, app management,
+downloads, etc.); `WRITE_SECURE_SETTINGS` enables one-tap wireless debugging and accessibility management;
+DeviceAdmin is Dhizuku mode itself; `com.churan.shizako.permission.STORAGE_PROXY` is a capability-marker
+permission declared for third-party apps to request (Shizako itself does not request it — the real gate is
+Shizuku authorisation plus the per-app switch on the in-app "Storage proxy" page). The app never uses them
+silently in the background, and the permission whitelist is local and revocable.
 
 </details>
 
