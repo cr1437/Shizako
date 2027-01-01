@@ -250,7 +250,7 @@ class DhizukuProvider : ContentProvider() {
      * 进程 IO 通过 ParcelFileDescriptor 管道桥接：桥接线程（daemon）把
      * 管道一端的数据泵向进程流，进程退出后线程随流关闭自然结束。
      */
-    private class RemoteProcessBinder(private val process: Process) : Binder() {
+    private inner class RemoteProcessBinder(private val process: Process) : Binder() {
 
         override fun getInterfaceDescriptor(): String = "com.rosan.dhizuku.aidl.IDhizukuRemoteProcess"
 

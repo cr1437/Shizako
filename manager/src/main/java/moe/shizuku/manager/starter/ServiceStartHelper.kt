@@ -25,6 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ShizukuSettings
 import moe.shizuku.manager.adb.AdbAuthPendingException
+import moe.shizuku.manager.adb.AdbHandshakeProbe
 import moe.shizuku.manager.adb.AdbMdns
 import moe.shizuku.manager.adb.AdbStarter
 import moe.shizuku.manager.adb.LocalAdbPortScanner
