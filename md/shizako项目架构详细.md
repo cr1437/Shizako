@@ -667,7 +667,7 @@ extras: request_id, command, token, optional timeout_ms
 1. 必须显式指定组件。
 2. 令牌必须解密成功并常量时间比较。
 3. 绑定包当前签名必须匹配。
-4. API 34+ 校验真实发送方 UID/包名。
+4. API 34+ 校验真实发送方 UID/包名；取不到发送方身份时拒绝（fail closed）。
 5. API 24–33 没有可靠的广播发送方身份，静态签名验证的强度取决于令牌保密。
 6. 命令首词必须在白名单。
 7. shell 元字符默认拒绝，用户可逐项放行。
@@ -826,10 +826,12 @@ tar：
 - 替换恢复先把旧顶层条目移入 staging 回滚区再换入新条目；失败逆序回滚，回滚不完整时
   保留 staging，不删除旧备份。
 
-`restoreTarDirectory` 使用替换语义：先解到同文件系统的 staging，成功后替换顶层条目；
-失败只清 staging，旧数据保持不变。目标本身是受保护的用户存储根或 Android 容器时直接
-拒绝，具体应用目录（如 `Android/data/<pkg>`）才可恢复。管理器不再提供应用数据备份/恢复
-页面，当前入口只管理第三方应用的存储代理能力位与运行状态。
+`restoreTarDirectory(path, tar)` 的 `path` 是归档条目的父目录（与 `tarDirectory` 的
+`<目录名>/` 前缀对应）：先解到同文件系统的 staging，成功后替换 `path` 下的顶层条目；
+失败只清 staging，旧数据保持不变。每个顶层替换目标（如 `Android/data/<pkg>`）都会
+做受保护根 / Android 容器校验（`TarExtractor.extractReplacing`），受保护目标会拒绝并
+回滚。管理器不再提供应用数据备份/恢复页面，当前入口只管理第三方应用的存储代理
+能力位与运行状态。
 
 ## 14. 模块、更新、保活和终端
 
