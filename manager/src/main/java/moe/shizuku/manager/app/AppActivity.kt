@@ -164,14 +164,7 @@ abstract class AppActivity : MaterialActivity() {
         if (cached != null) {
             window.setBackgroundDrawable(cached)
         } else {
-            Thread {
-                val drawable = BackgroundHelper.loadDrawable(this)
-                runOnUiThread {
-                    if (drawable != null && !isFinishing && !isDestroyed) {
-                        window.setBackgroundDrawable(drawable)
-                    }
-                }
-            }.start()
+            requestBackgroundDecode()
         }
 
         // 自愈：处理图还没生成（模糊/亮暗那一步没跑成）就补一次，
@@ -179,7 +172,7 @@ abstract class AppActivity : MaterialActivity() {
         if (BackgroundHelper.isProcessedStale(this) && !backgroundProcessing) {
             backgroundProcessing = true
             Thread {
-                BackgroundHelper.process(this)
+                BackgroundHelper.processIfStale(this)
                 runOnUiThread {
                     backgroundProcessing = false
                     if (!isFinishing && !isDestroyed) {
@@ -188,6 +181,40 @@ abstract class AppActivity : MaterialActivity() {
                     }
                 }
             }.start()
+        }
+    }
+
+    /**
+     * 后台解码底图（缓存未命中时）。
+     *
+     * 【性能】同一次 Activity 生命周期里只允许一个解码在跑：设置页改模糊/亮暗、配置变化等
+     * 可能连续触发 [applyCustomBackground]，以前每次都会各起一个线程解出整张位图，
+     * 瞬时内存直接翻几倍。后到的调用直接复用正在进行的那一次，完成后统一换窗口底。
+     */
+    private val backgroundDecodeInFlight = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    private fun requestBackgroundDecode() {
+        if (!backgroundDecodeInFlight.compareAndSet(false, true)) return
+        try {
+            Thread {
+                val drawable = try {
+                    BackgroundHelper.loadDrawable(this)
+                } catch (t: Throwable) {
+                    null
+                }
+                runOnUiThread {
+                    try {
+                        if (drawable != null && !isFinishing && !isDestroyed) {
+                            window?.setBackgroundDrawable(drawable)
+                        }
+                    } finally {
+                        backgroundDecodeInFlight.set(false)
+                    }
+                }
+            }.start()
+        } catch (t: Throwable) {
+            // 线程没起来（极少见）：复位标志，下次调用还能再试
+            backgroundDecodeInFlight.set(false)
         }
     }
 

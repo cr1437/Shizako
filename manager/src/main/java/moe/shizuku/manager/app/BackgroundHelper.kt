@@ -153,8 +153,25 @@ object BackgroundHelper {
         processedFile(context).delete()
     }
 
-    /** 按当前模糊/亮暗生成处理图。 */
+    /**
+     * 按当前模糊/亮暗生成处理图。
+     *
+     * 并发调用会串行执行：两个 Activity 同时走自愈、或自愈与设置页的「松手重算」撞上时，
+     * 以前会各起一个线程同时写同一个 `custom_bg_proc.png`，可能互相截断。
+     */
+    @Synchronized
     fun process(context: Context) {
+        processLocked(context)
+    }
+
+    /** 仅在处理图缺失/过期时重算（Activity 自愈用）；后到的并发调用等锁释放后直接跳过。 */
+    @Synchronized
+    fun processIfStale(context: Context) {
+        if (!isProcessedStale(context)) return
+        processLocked(context)
+    }
+
+    private fun processLocked(context: Context) {
         try {
             val src = sourceFile(context)
             if (!src.exists()) {

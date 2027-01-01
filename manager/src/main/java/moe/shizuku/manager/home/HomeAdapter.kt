@@ -56,7 +56,9 @@ class HomeAdapter(
             append(running).append('|').append(adbPermission).append('|')
             append(grantedCount.count).append('|').append(grantedCount.fromCache).append('|')
             append(dhizukuActive).append('|').append(isPrimaryUser).append('|')
-            append(status.uid).append('|').append(status.apiVersion).append('|').append(status.seContext)
+            append(status.uid).append('|').append(status.apiVersion).append('|')
+            // patchVersion 也要进指纹：状态卡会显示 apiVersion.patchVersion，只补丁号变化时同样要重绑
+            append(status.patchVersion).append('|').append(status.seContext)
         }
         if (signature == lastSignature) return
         lastSignature = signature

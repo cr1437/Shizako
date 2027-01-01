@@ -31,7 +31,8 @@ object AppIconCache : CoroutineScope {
 
     private val dispatcher: CoroutineDispatcher
 
-    private var appIconLoaders = mutableMapOf<Int, AppIconLoader>()
+    // 会从 dispatcher 的多个线程并发访问：必须用并发容器，普通 HashMap 并发写可能损坏表
+    private val appIconLoaders = java.util.concurrent.ConcurrentHashMap<Int, AppIconLoader>()
 
     init {
         // Initialize app icon lru cache
@@ -77,8 +78,9 @@ object AppIconCache : CoroutineScope {
         var loader = appIconLoaders[size]
         if (loader == null) {
             val shrinkNonAdaptiveIcons = BuildUtils.atLeast30 && context.applicationInfo.loadIcon(context.packageManager) is AdaptiveIconDrawable
-            loader = AppIconLoader(size, shrinkNonAdaptiveIcons, context)
-            appIconLoaders[size] = loader
+            val created = AppIconLoader(size, shrinkNonAdaptiveIcons, context)
+            // 并发首次加载只留一个：putIfAbsent 在锁外构建，避免在 map 内部做 IPC（loadIcon）
+            loader = appIconLoaders.putIfAbsent(size, created) ?: created
         }
         val bitmap = loader.loadIcon(info, false)
         put(info.packageName, userId, size, bitmap)
