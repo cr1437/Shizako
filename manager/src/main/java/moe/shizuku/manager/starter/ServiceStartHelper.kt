@@ -39,6 +39,12 @@ object ServiceStartHelper {
 
     private const val TAG = "ServiceStartHelper"
 
+    /** 僵死恢复：adb_wifi_enabled 关→开之间保持关闭的时长（给系统真正停掉监听） */
+    private const val FORCE_REFRESH_OFF_MS = 1_200L
+
+    /** 僵死恢复：重新开启后等 adbd 起监听 + mDNS 注册的时长 */
+    private const val FORCE_REFRESH_SETTLE_MS = 2_000L
+
     /**
      * Whether Shizako is able to enable wireless debugging by itself, so an
      * ADB (wireless debugging) start can be performed without user interaction.
@@ -165,6 +171,28 @@ object ServiceStartHelper {
                     // Android 17 上可能一直不回调或解析到旧端口（issue #34），而 /proc
                     // 在真实 App 域又被 SELinux 拒绝；串行等待会把 mDNS 6 秒白白耗掉，
                     // 后续本机扫描来不及完成。现在 mDNS 成功会立即 cancel 本机扫描。
+                    port = raceForWirelessPort(appContext)
+                }
+
+                // ③½ 「设置里显示已开启、但实际没有任何 ADB TLS 监听」的僵死恢复
+                //    （参考 Shizuku PR #2853 的做法）：
+                //    重启后系统可能先报 adb_wifi_enabled=1 而 adbd 的无线监听还没起来 /
+                //    端口已失效；Wi-Fi 切换后旧监听同样会死掉。这时直接把开关再写 1 是
+                //    无操作 —— 必须先写 0 再写 1，强制 adbd 重启无线 TLS 监听并重新
+                //    注册 mDNS，端口发现才有东西可找。
+                //    只在「开了无线调试却一个端口都没找到」时触发，正常启动路径
+                //    不多付这段等待，也不影响正在工作的连接。
+                if (port <= 0 && wirelessEnabled && canAdbAutoStart(appContext)) {
+                    Log.i(TAG, "wireless debugging is enabled but no live ADB port; forcing refresh")
+                    runCatching {
+                        Settings.Global.putInt(cr, "adb_wifi_enabled", 0)
+                        delay(FORCE_REFRESH_OFF_MS)
+                        Settings.Global.putInt(cr, "adb_wifi_enabled", 1)
+                        Settings.Global.putInt(cr, Settings.Global.ADB_ENABLED, 1)
+                        Settings.Global.putLong(cr, "adb_allowed_connection_time", 0L)
+                    }
+                    // adbd 重启监听 + mDNS 重新注册需要一点时间
+                    delay(FORCE_REFRESH_SETTLE_MS)
                     port = raceForWirelessPort(appContext)
                 }
 
