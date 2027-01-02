@@ -10,6 +10,11 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
  * 下拉刷新容器：沿用 SwipeRefreshLayout 的手势与边界判断，额外把下拉进度（0..1）
  * 回调给页面，用来驱动 Material 3 的 LoadingIndicator。
  *
+ * 事件跟踪必须放在 [dispatchTouchEvent]：RecyclerView 接管手势后会
+ * requestDisallowInterceptTouchEvent，父布局的 onInterceptTouchEvent / onTouchEvent
+ * 收不到 UP / CANCEL，如果只在那些回调里复位，pullProgress 会永远停在 >0，
+ * 顶部指示器松手后不消失。
+ *
  * SwipeRefreshLayout 自带的圆圈箭头由调用方设置成透明色隐藏，只保留它的刷新触发逻辑。
  */
 class PullRefreshLayout @JvmOverloads constructor(
@@ -26,28 +31,20 @@ class PullRefreshLayout @JvmOverloads constructor(
     private var tracking = false
     private var lastProgress = 0f
 
-    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downY = ev.y
                 tracking = true
-                lastProgress = 0f
+                // 每次新手势都从 0 开始，避免上一轮残留的进度让指示器常驻
+                emit(0f)
             }
-            MotionEvent.ACTION_MOVE -> updatePull(ev.y)
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> resetPull()
-        }
-        return super.onInterceptTouchEvent(ev)
-    }
-
-    override fun onTouchEvent(ev: MotionEvent): Boolean {
-        val handled = super.onTouchEvent(ev)
-        when (ev.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
                 if (tracking) updatePull(ev.y)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> resetPull()
         }
-        return handled
+        return super.dispatchTouchEvent(ev)
     }
 
     private fun updatePull(y: Float) {

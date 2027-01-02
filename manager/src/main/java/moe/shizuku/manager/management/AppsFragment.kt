@@ -138,12 +138,14 @@ class AppsFragment : Fragment() {
             when (it.status) {
                 Status.SUCCESS -> {
                     binding.swipeRefresh.isRefreshing = false
+                    pullProgress = 0f
                     updateLoadingIndicator()
                     shizakoPackages = it.data ?: emptyList()
                     rebuildList()
                 }
                 Status.ERROR -> {
                     binding.swipeRefresh.isRefreshing = false
+                    pullProgress = 0f
                     updateLoadingIndicator()
                     val tr = it.error
                     Toast.makeText(context, Objects.toString(tr, "unknown"), Toast.LENGTH_SHORT).show()
@@ -176,6 +178,9 @@ class AppsFragment : Fragment() {
             updateLoadingIndicator()
         }
         binding.swipeRefresh.setOnRefreshListener {
+            // 松手触发刷新后下拉进度归零：刷新期间由 isRefreshing 维持指示器，
+            // 刷新结束后即使手势进度残留也不会让指示器一直停在顶部。
+            pullProgress = 0f
             if (isServiceAvailable()) {
                 viewModel.load()
             } else {
