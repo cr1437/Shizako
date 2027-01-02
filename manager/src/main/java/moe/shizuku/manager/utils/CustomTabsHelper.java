@@ -11,6 +11,7 @@ import androidx.browser.customtabs.CustomTabsIntent;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import moe.shizuku.manager.R;
+import moe.shizuku.manager.ui.glass.GlassWindow;
 import rikka.core.util.ClipboardUtils;
 import rikka.html.text.HtmlCompat;
 
@@ -76,11 +77,13 @@ public class CustomTabsHelper {
                 try {
                     ClipboardUtils.put(context, url);
 
-                    new MaterialAlertDialogBuilder(context)
+                    android.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
                             .setTitle(R.string.dialog_cannot_open_browser_title)
                             .setMessage(HtmlCompat.fromHtml(context.getString(R.string.toast_copied_to_clipboard_with_text, url)))
                             .setPositiveButton(android.R.string.ok, null)
-                            .show();
+                            .create();
+                    dialog.show();
+                    GlassWindow.applyIfGlass(dialog);
                 } catch (Throwable ignored) {
                 }
             }

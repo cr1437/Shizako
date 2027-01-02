@@ -8,6 +8,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.MainActivity
 import moe.shizuku.manager.R
 import moe.shizuku.manager.app.AppActivity
+import moe.shizuku.manager.ui.glass.GlassWindow
 import moe.shizuku.manager.ktx.toHtml
 import rikka.html.text.HtmlCompat
 
@@ -65,6 +66,7 @@ class LegacyIsNotSupportedActivity : AppActivity() {
                     }
                     .setCancelable(false)
                     .show()
+                    .also { GlassWindow.applyIfGlass(it) }
         } else {
             MaterialAlertDialogBuilder(this)
                     .setTitle(getString(R.string.dialog_legacy_not_support_title, label))
@@ -76,6 +78,7 @@ class LegacyIsNotSupportedActivity : AppActivity() {
                     }
                     .setCancelable(false)
                     .show()
+                    .also { GlassWindow.applyIfGlass(it) }
         }
     }
 }
