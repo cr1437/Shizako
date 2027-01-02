@@ -28,6 +28,23 @@ internal object DhizukuTransferPolicy {
             "$ownerPackage.dhizuku_server.provider"
         }
 
+    /**
+     * 某个包可能使用的全部 Dhizuku Provider authority。
+     * 官方与兼容 fork 的命名有两种，并且官方 APK 同时声明了两者，所以都要认。
+     */
+    fun providerAuthorities(packageName: String): List<String> = listOf(
+        providerAuthority(packageName),
+        "$packageName.server.provider",
+        "$packageName.dhizuku_server.provider",
+    ).distinct()
+
+    /** 该应用的 ContentProvider authority 列表里是否声明了 Dhizuku 服务（即它是一款 Dhizuku 管理器）。 */
+    fun isDhizukuManager(packageName: String, declaredAuthorities: Collection<String>): Boolean {
+        if (packageName.isBlank()) return false
+        val expected = providerAuthorities(packageName)
+        return declaredAuthorities.any { it in expected }
+    }
+
     fun permissionAction(ownerPackage: String): String =
         if (ownerPackage == OFFICIAL_PACKAGE) {
             "$ownerPackage.action.request.permission"

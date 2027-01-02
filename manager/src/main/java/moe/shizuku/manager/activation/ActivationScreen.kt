@@ -152,6 +152,8 @@ fun ActivationScreen(
     onClearDhizukuProfileOwner: () -> Unit,
     /** 打开「转移设备所有者」目标选择（Android 9+） */
     onTransferDhizukuOwner: () -> Unit,
+    /** 反向转移：把 Device Owner 归还给其它 Dhizuku 兼容管理器 */
+    onTransferDhizukuBack: () -> Unit = {},
     onOpenTerminal: () -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -499,6 +501,17 @@ fun ActivationScreen(
                         ),
                         enabled = !state.clearingDhizuku && !state.transferringDhizukuOut,
                         onClick = onTransferDhizukuOwner,
+                    )
+                    // 反向转移：归还给其它已安装的 Dhizuku 兼容管理器
+                    HintSecondaryButton(
+                        palette = palette,
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(
+                            if (state.transferringDhizukuOut) R.string.dhizuku_transfer_out_running
+                            else R.string.dhizuku_transfer_back_action
+                        ),
+                        enabled = !state.clearingDhizuku && !state.transferringDhizukuOut,
+                        onClick = onTransferDhizukuBack,
                     )
                 }
                 HintSecondaryButton(

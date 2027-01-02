@@ -117,6 +117,7 @@ class ActivationFragment : Fragment() {
                 onClearDhizukuAdmin = ::clearDhizukuAdmin,
                 onClearDhizukuProfileOwner = ::clearDhizukuProfileOwner,
                 onTransferDhizukuOwner = ::chooseDhizukuTransferTarget,
+                onTransferDhizukuBack = ::chooseDhizukuTransferBackTarget,
                 onOpenTerminal = ::openTerminal,
                 onCollapsedChange = { expanded -> shell.appBar.setExpanded(expanded, true) },
             )
@@ -589,6 +590,41 @@ class ActivationFragment : Fragment() {
                     .toTypedArray()
                 MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.dhizuku_transfer_out_title)
+                    .setItems(labels) { _, which ->
+                        confirmDhizukuTransferOut(targets[which])
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+                    .also { GlassWindow.applyIfGlass(it) }
+            }
+        }.start()
+    }
+
+    /**
+     * 反向转移：把 Shizako 持有的 Device Owner 归还给其它已安装的 Dhizuku 兼容管理器。
+     * 与普通转出共用同一套系统 transferOwnership 流程，只是候选限定为管理器类应用。
+     */
+    private fun chooseDhizukuTransferBackTarget() {
+        val context = context ?: return
+        if (transferringDhizukuOut) return
+        val appContext = context.applicationContext ?: context
+        Thread {
+            val targets = DhizukuOwnershipTransfer.findManagerTransferTargets(appContext)
+            view?.post {
+                if (!isAdded) return@post
+                if (targets.isEmpty()) {
+                    Toast.makeText(
+                        appContext,
+                        R.string.dhizuku_transfer_back_no_target,
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    return@post
+                }
+                val labels = targets
+                    .map { "${it.label} - ${it.packageName}" }
+                    .toTypedArray()
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.dhizuku_transfer_back_title)
                     .setItems(labels) { _, which ->
                         confirmDhizukuTransferOut(targets[which])
                     }

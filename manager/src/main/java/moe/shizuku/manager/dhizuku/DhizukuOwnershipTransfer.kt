@@ -275,6 +275,40 @@ object DhizukuOwnershipTransfer {
         return out.sortedWith(compareBy({ it.label.lowercase() }, { it.packageName }))
     }
 
+    /**
+     * 可接收 Device Owner 的其它 Dhizuku 管理器：在普通可转移目标里筛出声明了
+     * Dhizuku 服务 Provider 的应用（官方 / 兼容 fork 命名均可）。
+     *
+     * 用于「反向转移」：Shizako 自己持有 Device Owner 时，把权限归还给另一款
+     * 已安装的 Dhizuku 兼容管理器（例如官方 Dhizuku）。系统仍要求目标具备
+     * `<support-transfer-ownership />` 的 DeviceAdmin，因此这里复用普通目标的筛选结果。
+     */
+    fun findManagerTransferTargets(context: Context): List<DhizukuTransferTarget> {
+        val appContext = context.applicationContext ?: context
+        val pm = appContext.packageManager
+        val managers = HashSet<String>()
+        runCatching {
+            for (pi in pm.getInstalledPackages(PackageManager.GET_PROVIDERS)) {
+                val packageName = pi.packageName ?: continue
+                if (packageName == BuildConfig.APPLICATION_ID) continue
+                val authorities = ArrayList<String>()
+                pi.providers?.forEach { provider ->
+                    provider.authority?.split(';')?.forEach { authority ->
+                        val trimmed = authority.trim()
+                        if (trimmed.isNotEmpty()) authorities.add(trimmed)
+                    }
+                }
+                if (DhizukuTransferPolicy.isDhizukuManager(packageName, authorities)) {
+                    managers.add(packageName)
+                }
+            }
+        }.onFailure {
+            LOGGER.w("Dhizuku: failed to scan manager providers: ${it.javaClass.simpleName}")
+        }
+        if (managers.isEmpty()) return emptyList()
+        return findTransferTargets(appContext).filter { it.packageName in managers }
+    }
+
     /** 解析目标应用自己的 device_admin XML 是否声明 `<support-transfer-ownership />`。 */
     private fun declaresTransferOwnership(
         packageManager: PackageManager,

@@ -8,6 +8,49 @@ import org.junit.Test
 class DhizukuTransferPolicyTest {
 
     @Test
+    fun managerAuthoritiesCoverOfficialAndForkNaming() {
+        assertEquals(
+            listOf(
+                "com.rosan.dhizuku.server.provider",
+                "com.rosan.dhizuku.dhizuku_server.provider",
+            ),
+            DhizukuTransferPolicy.providerAuthorities("com.rosan.dhizuku"),
+        )
+        assertEquals(
+            listOf(
+                "example.dhizuku.fork.dhizuku_server.provider",
+                "example.dhizuku.fork.server.provider",
+            ),
+            DhizukuTransferPolicy.providerAuthorities("example.dhizuku.fork"),
+        )
+    }
+
+    @Test
+    fun dhizukuManagerDetectionRequiresDeclaredProviderAuthority() {
+        assertTrue(
+            DhizukuTransferPolicy.isDhizukuManager(
+                "com.rosan.dhizuku",
+                listOf("com.rosan.dhizuku.server.provider", "com.rosan.dhizuku.fileprovider"),
+            ),
+        )
+        assertTrue(
+            DhizukuTransferPolicy.isDhizukuManager(
+                "example.dhizuku.fork",
+                listOf("example.dhizuku.fork.dhizuku_server.provider"),
+            ),
+        )
+        assertFalse(
+            DhizukuTransferPolicy.isDhizukuManager(
+                "com.example.otheradmin",
+                listOf("com.example.otheradmin.fileprovider"),
+            ),
+        )
+        assertFalse(
+            DhizukuTransferPolicy.isDhizukuManager("", listOf("com.rosan.dhizuku.server.provider")),
+        )
+    }
+
+    @Test
     fun officialDhizukuUsesOfficialWireNames() {
         assertEquals(
             "com.rosan.dhizuku.server.provider",

@@ -47,6 +47,9 @@
     <string name="dhizuku_transfer_out_success">设备所有者已转移给 %1$s</string>
     <string name="dhizuku_transfer_out_not_owner">Shizako 当前不是设备所有者</string>
     <string name="dhizuku_transfer_out_target_unavailable">目标应用已不存在，或不再支持接收设备所有者</string>
+    <string name="dhizuku_transfer_back_action">归还给其他管理器</string>
+    <string name="dhizuku_transfer_back_title">选择要归还设备所有者的管理器</string>
+    <string name="dhizuku_transfer_back_no_target">没有找到可接收设备所有者的其他管理器。需要先安装兼容 Dhizuku 且声明支持所有权转移的管理器。</string>
     <string name="dhizuku_device_admin_enabled">Shizako酱 当前是设备管理员</string>
     <string name="dhizuku_device_admin_desc">设备所有者未激活。Dhizuku 特权暂不可用；如果不再需要这层管理权限，可以在这里关闭。</string>
     <string name="dhizuku_device_admin_disabled">设备管理员已关闭</string>

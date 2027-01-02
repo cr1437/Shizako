@@ -4,6 +4,7 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.SystemClock
 import android.os.UserManager
 import moe.shizuku.manager.BuildConfig
@@ -169,6 +170,8 @@ object DhizukuSettings {
             ?: return "DevicePolicyManager unavailable"
         if (!dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) return null
         return try {
+            // 退出 Device Owner 后 Shizako 就没有任何特权了，能清理的残留必须在这之前清
+            cleanupDeviceOwnerResidue(context, dpm)
             dpm.clearDeviceOwnerApp(BuildConfig.APPLICATION_ID)
             // 软开关与本地白名单一起复位，否则 UI 还显示「已激活」、授权列表还留着旧 uid
             ShizukuSettings.setDhizukuEnabled(false)
@@ -176,10 +179,65 @@ object DhizukuSettings {
             synchronized(whitelistLock) {
                 runCatching { prefs().edit().remove(KEY_GRANTED_UIDS).commit() }
             }
+            // 部分 ROM 上 clearDeviceOwnerApp 只清掉 Owner 身份，设备管理员组件还挂着：
+            // 继续撤销 active admin，避免系统设置里残留「设备管理员」。
+            if (!dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID) &&
+                !dpm.isProfileOwnerApp(BuildConfig.APPLICATION_ID) &&
+                dpm.isAdminActive(adminComponent)
+            ) {
+                runCatching { dpm.removeActiveAdmin(adminComponent) }
+                val removalError = awaitAdminRemoved(dpm)
+                if (removalError != null) return removalError
+            }
             if (dpm.isDeviceOwnerApp(BuildConfig.APPLICATION_ID)) "still device owner" else null
         } catch (t: Throwable) {
             t.message ?: t.javaClass.simpleName
         }
+    }
+
+    /**
+     * Device Owner 退出前清理可撤销的策略残留（best-effort）。
+     *
+     * Android 退出 Device Owner 不会自动回滚此前施加的策略：委派 scope、锁任务、
+     * 禁相机/截屏/状态栏、锁屏禁用特性等都可能留在系统里。退出前仍持有 DO 权限，
+     * 先逐项恢复默认，再调用 [DevicePolicyManager.clearDeviceOwnerApp]。
+     */
+    private fun cleanupDeviceOwnerResidue(context: Context, dpm: DevicePolicyManager) {
+        // 1) 给应用写的委派 scopes（授权面板 / 批量模板 / 转发调用写入的）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val candidates = LinkedHashSet<String>()
+            runCatching {
+                context.packageManager.getInstalledApplications(0)
+                    .forEach { candidates.add(it.packageName) }
+            }
+            synchronized(whitelistLock) {
+                runCatching {
+                    val uids = (preferencesIfAvailable()
+                        ?.getStringSet(KEY_GRANTED_UIDS, emptySet()) ?: emptySet())
+                        .mapNotNull { it.toIntOrNull() }
+                    uids.forEach { uid ->
+                        context.packageManager.getPackagesForUid(uid)
+                            ?.let { candidates.addAll(it) }
+                    }
+                }
+            }
+            for (packageName in candidates) {
+                runCatching {
+                    val scopes = dpm.getDelegatedScopes(adminComponent, packageName)
+                    if (!scopes.isNullOrEmpty()) {
+                        dpm.setDelegatedScopes(adminComponent, packageName, emptyList())
+                    }
+                }
+            }
+        }
+        // 2) 可安全复位的其他 Owner 策略
+        runCatching { dpm.setLockTaskPackages(adminComponent, emptyArray()) }
+        runCatching { dpm.setCameraDisabled(adminComponent, false) }
+        runCatching { dpm.setScreenCaptureDisabled(adminComponent, false) }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching { dpm.setStatusBarDisabled(adminComponent, false) }
+        }
+        runCatching { dpm.setKeyguardDisabledFeatures(adminComponent, 0) }
     }
 
     /**

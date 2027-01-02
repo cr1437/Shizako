@@ -592,7 +592,12 @@ com.churan.shizako/moe.shizuku.manager.dhizuku.DhizukuAdminReceiver
 ```
 
 DO 无法按普通管理员移除；正式包只能由 DO 自己调
-`DevicePolicyManager.clearDeviceOwnerApp()`。
+`DevicePolicyManager.clearDeviceOwnerApp()`。退出前先在仍是 DO 时清理策略残留
+（各应用委派 scopes、锁任务、禁相机/截屏/状态栏、锁屏禁用特性等），退出后再兜底移除
+仍残留的 active admin。`res/xml/dhizuku_device_admin.xml` 必须与官方 Dhizuku 一样声明
+完整的 `<uses-policies>`（相机、锁屏特性、全局代理、密码/锁屏等）与
+`<support-transfer-ownership />`：非 coexistence 路径下系统会按声明位校验 Device Owner
+API，缺声明会被 `SecurityException` 拒绝。
 
 管理身份分四态：`NONE`、`DEVICE_ADMIN`、`PROFILE_OWNER`、`DEVICE_OWNER`，由
 `DhizukuAdminState` 统一判定，优先级为 Device Owner > Profile Owner > 普通 Device Admin。
@@ -620,6 +625,9 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 `DevicePolicyManager.transferOwnership(admin, target, bundle)`，并轮询
 `isDeviceOwnerApp(target)` 确认结果。成功后关闭 Dhizuku 软开关并清空本地授权白名单；
 失败按原因提示，状态不变。目标枚举与转移都在后台线程执行。
+同一卡片还提供「归还给其他管理器」：候选在普通可转移目标中筛选声明了 Dhizuku 服务
+Provider（`<pkg>.server.provider` / `<pkg>.dhizuku_server.provider`）的应用，供把
+Device Owner 交还给其它已安装的 Dhizuku 兼容管理器（如官方 Dhizuku）。
 
 如果设备已有其它兼容 Dhizuku 的 Device Owner，激活入口可通过 Dhizuku 协议接管：
 

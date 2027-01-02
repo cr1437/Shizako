@@ -51,6 +51,9 @@
     <string name="dhizuku_transfer_out_success">Device Owner transferred to %1$s</string>
     <string name="dhizuku_transfer_out_not_owner">Shizako is not the Device Owner</string>
     <string name="dhizuku_transfer_out_target_unavailable">The target app is no longer available or does not support receiving Device Owner</string>
+    <string name="dhizuku_transfer_back_action">Return to another manager</string>
+    <string name="dhizuku_transfer_back_title">Choose the manager to return Device Owner to</string>
+    <string name="dhizuku_transfer_back_no_target">No other manager can receive Device Owner. Install a Dhizuku-compatible manager that declares support for ownership transfer first.</string>
     <string name="dhizuku_device_admin_enabled">Shizako is an active Device Admin</string>
     <string name="dhizuku_device_admin_desc">Device Owner is not active. Remove the unused Device Admin permission here if you no longer need it.</string>
     <string name="dhizuku_device_admin_disabled">Device Admin disabled</string>

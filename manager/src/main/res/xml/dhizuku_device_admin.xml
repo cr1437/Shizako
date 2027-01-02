@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <device-admin xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Dhizuku 兼容管理器声明与官方 Dhizuku 一致的策略集：
+        DevicePolicyManager 在非 coexistence 路径下会校验 DeviceAdminInfo 的 uses-policy 位，
+        清单里没声明的策略调用会被系统以 SecurityException 拒绝（例如 disable-keyguard-features
+        对应的 setKeyguardDisabledFeatures）。
+    -->
+    <uses-policies>
+        <limit-password />
+        <expire-password />
+        <reset-password />
+        <watch-login />
+        <force-lock />
+        <wipe-data />
+        <encrypted-storage />
+        <disable-camera />
+        <set-global-proxy />
+        <disable-keyguard-features />
+    </uses-policies>
     <!-- Android 9+ 只允许把设备所有权迁移给显式声明该能力的 DeviceAdminReceiver。 -->
     <support-transfer-ownership />
-    <uses-policies />
 </device-admin>
