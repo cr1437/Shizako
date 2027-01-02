@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.widget.SearchView
 import androidx.activity.addCallback
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.isVisible
 import androidx.core.view.MenuItemCompat
 import androidx.core.view.updatePadding
@@ -28,6 +29,8 @@ import moe.shizuku.manager.databinding.FragmentAppsBinding
 import moe.shizuku.manager.dhizuku.DhizukuApp
 import moe.shizuku.manager.dhizuku.loadDhizukuApps
 import moe.shizuku.manager.dhizuku.pruneUninstalledDhizukuGrants
+import moe.shizuku.manager.ui.glass.GlassViewButtons
+import moe.shizuku.manager.ui.hint.resolveHintPalette
 import rikka.lifecycle.Status
 import rikka.recyclerview.fixEdgeEffect
 import rikka.shizuku.Shizuku
@@ -87,6 +90,10 @@ class AppsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val binding = binding ?: return
+        // 顶部刷新指示器：用当前强调色并放大到 44dp，避免在亮色壁纸上变成淡灰小点
+        val palette = resolveHintPalette(requireContext())
+        binding.loadingIndicator.setIndicatorColor(palette.accent.toArgb())
+        binding.loadingIndicator.setIndicatorSize((44f * resources.displayMetrics.density).toInt())
         adapter = AppsAdapter(requireContext())
         // F1：多选状态变化 → 更新标题「已选 N 项」与底部操作栏；授权变化 → 刷新计数与白名单
         adapter.setListener(object : AppsAdapter.Listener {
@@ -188,6 +195,13 @@ class AppsFragment : Fragment() {
         }
         binding.activationPromptAction.setOnClickListener(goActivate)
         binding.appsOfflineBannerAction.setOnClickListener(goActivate)
+        // 玻璃风格下：离线提示条改为淡强调色玻璃 + 细描边，按钮用强调色玻璃胶囊
+        GlassViewButtons.styleBanner(
+            binding.appsOfflineBanner,
+            binding.appsOfflineBannerText,
+            requireContext(),
+        )
+        GlassViewButtons.stylePrimary(requireContext(), binding.appsOfflineBannerAction)
 
         // F1~F7：底部多选操作栏 + 返回键处理
         setupBatchBar()
@@ -266,6 +280,13 @@ class AppsFragment : Fragment() {
     private fun updateActivationState() {
         val binding = binding ?: return
         val available = isServiceAvailable()
+        // 服务掉线后旧的 Shizuku 应用列表不能继续留在统一列表里：下拉刷新 / onResume 时
+        // binder 死亡回调可能还没到，这里先清掉再重建成「仅 Dhizuku 应用」。
+        if (!available && shizakoPackages.isNotEmpty()) {
+            shizakoPackages = emptyList()
+            rebuildList()
+            return
+        }
         val showList = available || dhizukuApps.isNotEmpty()
         binding.activationPrompt.isVisible = !showList
         binding.swipeRefresh.isVisible = showList

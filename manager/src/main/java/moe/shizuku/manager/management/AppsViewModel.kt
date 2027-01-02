@@ -51,7 +51,7 @@ class AppsViewModel(context: Context) : ViewModel() {
                 // 服务离线时拿不到 binder 列表（getPackages() 会返回空）。此时读上次在线
                 // 保存的快照，绝不把「读不到列表」当成 0 个授权。
                 if (!AuthorizationManager.isServiceAvailable()) {
-                    postOfflineCount(request)
+                    postOffline(request, packageRequest, onlyCount)
                     return@launch
                 }
 
@@ -64,7 +64,7 @@ class AppsViewModel(context: Context) : ViewModel() {
 
                 // 加载过程中服务掉线：本轮数字不可信，不写缓存，回退到上次快照。
                 if (!AuthorizationManager.isServiceAvailable()) {
-                    postOfflineCount(request)
+                    postOffline(request, packageRequest, onlyCount)
                     return@launch
                 }
 
@@ -86,7 +86,9 @@ class AppsViewModel(context: Context) : ViewModel() {
                 if (!countStillLatest && !packagesStillLatest) return@launch
                 // 与 binder 掉线竞争失败的异常同样回退到快照；服务仍在时保留原有错误语义。
                 if (!AuthorizationManager.isServiceAvailable()) {
-                    if (countStillLatest) postOfflineCount(request)
+                    if (countStillLatest || packagesStillLatest) {
+                        postOffline(request, packageRequest, onlyCount)
+                    }
                 } else {
                     if (packagesStillLatest) _packages.postValue(Resource.error(e, null))
                     if (countStillLatest) {
@@ -99,19 +101,26 @@ class AppsViewModel(context: Context) : ViewModel() {
 
     /**
      * 离线分支：有快照就显示「上次记录」；从未缓存过则按 0 兜底（不崩溃）。
-     * 离线只更新展示用数量，不刷新 [packages]，也不提供授权编辑。
+     *
+     * 完整列表请求（[onlyCount] 为 false）在离线时必须发出一个结果：统一应用列表页
+     * 只展示 Dhizuku 应用并清掉旧的 Shizuku 条目；否则下拉刷新触发的 load() 在
+     * binder 掉线时永远不回调，刷新手势会一直停在 Loading 状态。
      */
-    private fun postOfflineCount(request: Long) {
-        if (request != loadSequence.get()) return
-        val cached = AuthorizedAppsSnapshot.getCount()
-        _grantedCount.postValue(
-            Resource.success(
-                if (cached != null) {
-                    AuthorizedAppsCount(cached, fromCache = true)
-                } else {
-                    AuthorizedAppsCount(0, fromCache = false)
-                }
+    private fun postOffline(request: Long, packageRequest: Long, onlyCount: Boolean) {
+        if (request == loadSequence.get()) {
+            val cached = AuthorizedAppsSnapshot.getCount()
+            _grantedCount.postValue(
+                Resource.success(
+                    if (cached != null) {
+                        AuthorizedAppsCount(cached, fromCache = true)
+                    } else {
+                        AuthorizedAppsCount(0, fromCache = false)
+                    }
+                )
             )
-        )
+        }
+        if (!onlyCount && packageRequest == packageSequence.get()) {
+            _packages.postValue(Resource.success(emptyList()))
+        }
     }
 }

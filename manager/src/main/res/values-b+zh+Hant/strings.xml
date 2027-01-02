@@ -473,7 +473,7 @@
     <string name="app_perm_dialog_shizako_desc">允許該應用透過 Shizako 呼叫系統特權介面</string>
     <string name="app_perm_dialog_dhizuku_title">Dhizuku 授權</string>
     <string name="app_perm_dialog_dhizuku_desc">允許該應用借用裝置擁有者特權</string>
-    <string name="apps_offline_banner">Shizako 服務未啟用，目前只顯示 Dhizuku 應用</string>
+    <string name="apps_offline_banner">Shizako 未啟用 · 僅顯示 Dhizuku</string>
     <string name="batch_choose_channel_title">選擇批次通道</string>
     <string name="batch_choose_channel_shizako">Shizako 權限（%1$d 個應用）</string>
     <string name="batch_choose_channel_dhizuku">Dhizuku 授權（%1$d 個應用）</string>

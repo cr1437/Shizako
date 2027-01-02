@@ -58,9 +58,16 @@ class DownloadProgressDialog private constructor(
         private set
 
     init {
-        // AlertDialog 的 window 没有 Activity 的 ViewTree owner，直接挂 ComposeView 会因拿不到
-        // LifecycleOwner 崩溃；把宿主 Activity 的三个 owner 显式挂到 ComposeView 上。
+        // AlertDialog 的 window 没有 Activity 的 ViewTree owner。Compose 的 WindowRecomposer
+        // 会从对话框根视图（decorView / AlertDialogLayout）向上找 ViewTreeLifecycleOwner，
+        // 只挂在 ComposeView 上不够，首帧就会抛 IllegalStateException 闪退。
+        // 因此宿主 Activity 的三个 owner 必须同时挂到 decorView（对话框根）与 ComposeView。
         context.findComponentActivity()?.let { owner ->
+            dialog.window?.decorView?.let { root ->
+                root.setViewTreeLifecycleOwner(owner)
+                root.setViewTreeViewModelStoreOwner(owner)
+                root.setViewTreeSavedStateRegistryOwner(owner)
+            }
             progressView.setViewTreeLifecycleOwner(owner)
             progressView.setViewTreeViewModelStoreOwner(owner)
             progressView.setViewTreeSavedStateRegistryOwner(owner)

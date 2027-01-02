@@ -22,6 +22,7 @@ import moe.shizuku.manager.authorization.AuthorizationManager
 import moe.shizuku.manager.databinding.AppListItemBinding
 import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.ktx.toHtml
+import moe.shizuku.manager.ui.glass.GlassViewButtons
 import moe.shizuku.manager.ui.glass.GlassWindow
 import moe.shizuku.manager.utils.AppIconCache
 import moe.shizuku.manager.utils.ShizukuSystemApis
@@ -165,6 +166,8 @@ class AppViewHolder(private val binding: AppListItemBinding) : BaseViewHolder<Ma
                 switchWidget.isChecked = dhizukuGranted
             }
             if (both) {
+                // 玻璃风格下「管理」按主操作按钮的强调色玻璃胶囊渲染（与激活页主按钮一致）
+                GlassViewButtons.stylePrimary(context, manageAction)
                 manageAction.setOnClickListener {
                     val latest = data
                     if (latest.key == app.key) {

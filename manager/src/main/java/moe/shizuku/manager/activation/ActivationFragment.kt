@@ -579,8 +579,8 @@ class ActivationFragment : Fragment() {
                 if (!isAdded) return@post
                 if (targets.isEmpty()) {
                     Toast.makeText(
-                        appContext,
-                        R.string.dhizuku_transfer_out_no_target,
+                        context,
+                        getString(R.string.dhizuku_transfer_out_no_target),
                         Toast.LENGTH_LONG,
                     ).show()
                     return@post
@@ -614,8 +614,8 @@ class ActivationFragment : Fragment() {
                 if (!isAdded) return@post
                 if (targets.isEmpty()) {
                     Toast.makeText(
-                        appContext,
-                        R.string.dhizuku_transfer_back_no_target,
+                        context,
+                        getString(R.string.dhizuku_transfer_back_no_target),
                         Toast.LENGTH_LONG,
                     ).show()
                     return@post
@@ -662,12 +662,12 @@ class ActivationFragment : Fragment() {
                 transferringDhizukuOut = false
                 when (result) {
                     DhizukuTransferResult.Success -> Toast.makeText(
-                        appContext,
+                        context,
                         getString(R.string.dhizuku_transfer_out_success, targetLabel),
                         Toast.LENGTH_LONG,
                     ).show()
                     is DhizukuTransferResult.Failure -> Toast.makeText(
-                        appContext,
+                        context,
                         getString(
                             R.string.home_dhizuku_activate_failed,
                             getString(DhizukuOwnershipTransfer.messageRes(result)),

@@ -100,7 +100,7 @@
     <string name="app_perm_dialog_shizako_desc">Let this app call privileged system APIs through Shizako.</string>
     <string name="app_perm_dialog_dhizuku_title">Dhizuku access</string>
     <string name="app_perm_dialog_dhizuku_desc">Let this app borrow Device Owner privileges.</string>
-    <string name="apps_offline_banner">Shizako service is not running; showing Dhizuku apps only.</string>
+    <string name="apps_offline_banner">Shizako offline · Dhizuku only</string>
     <string name="batch_choose_channel_title">Choose batch channel</string>
     <string name="batch_choose_channel_shizako">Shizako access (%1$d apps)</string>
     <string name="batch_choose_channel_dhizuku">Dhizuku access (%1$d apps)</string>
