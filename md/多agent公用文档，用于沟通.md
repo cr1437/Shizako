@@ -491,6 +491,26 @@
   之后要走一遍应用引导向导，免责声明必须滚到底才能勾选）。测试接收端 APK 在
   `E:/build-env/dotarget/`（未提交仓库）。
 
+### API 37 AVD 上启动 MT 管理器会反复触发 system_server 重启（2027-01-02）
+
+- 触发：`ShizakoNoGoogleAPI37` 上安装 MT 管理器 2.26.14 并 `am start`，随后
+  `dumpsys window` 报 `Can't find service: window`，system_server 换新 pid，
+  Shizako 的 boot 广播重新走一遍；同机启动官方 demo 无此现象。
+- 影响：API 37 上 MT 的完整 UI 流程不可稳定复现；API 36 AVD 同一 APK 稳定。
+- 处理：MT 相关验证固定在 API 36 AVD 做（API 36 同样走 ≥34 的 BAL 路径）；
+  API 37 只用于「装完包后看进程/日志」级别的验证。
+
+### 手工组装最小可安装测试 APK（2027-01-02）
+
+- 场景：验证「某应用声明了某权限」的候选识别，不想为一个测试拉 Gradle 模块。
+- 方法：`aapt2 link --manifest ... -I <android.jar> --min-sdk-version 24
+  --target-sdk-version 34 -o base.apk` → 用 `javac`（可写空类）/ `d8 --output .`
+  生成 `classes.dex` 用 zip 写进 base.apk → `zipalign` → `apksigner.bat sign
+  --ks ~/.android/debug.keystore --ks-pass pass:android`。Android 15+ 会拒绝无 dex
+  的 APK（`INSTALL_FAILED_INVALID_APK ... code is missing`），必须带一个空 dex。
+- 注意：`android.jar` 在 `E:/build-env/sdk/platforms/android-37.2/android.jar`，
+  不在 build-tools 目录。
+
 ## 手机 / 测试数据
 
 ### 真机 SAF 行为不能由模拟器完全替代

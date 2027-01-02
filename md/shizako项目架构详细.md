@@ -255,6 +255,27 @@ server 的 `checkCallerPermission()`：
 - 其他调用方检查 Android 运行时权限。
 - 每次调用写审计。
 
+授权弹窗与列表授权的两个关键行为：
+
+- 弹窗（`showPermissionConfirmation`）在 API 34+ 走 PendingIntent +
+  `MODE_BACKGROUND_ACTIVITY_START_ALLOWED`，避免后台启动 Activity 被 BAL 拦掉导致
+  「客户端等 10 秒超时、用户根本没看到弹窗」。server 是 app_process，没有 ActivityThread：
+  system context 由专用带 Looper 线程懒初始化一次（`ActivityThread.systemMain()`），
+  且 PendingIntent 必须用 server 自己 uid 所属包的 context 创建（shell 身份即
+  `com.android.shell`）——用 system context 的 "android" 包名会被 `getIntentSender`
+  以包归属校验拒绝。任一步失败回退旧的 `startActivity`。
+- 列表授权（`updateFlagsForUid` 的 allowed 分支）在写入 `record.allowed` 后立即
+  force-stop 该客户端包：像 MT 管理器这类把「请求 Shell 权限失败」状态缓存在进程内
+  的客户端，在管理器里补授权后不重启就一直用旧失败态并提示超时；force-stop 后下次
+  启动即读新授权。弹窗内授权（`dispatchPermissionConfirmationResult`）不 force-stop
+  ——等待结果的客户端收到回调会自己继续。
+- 用户服务（`UserService.create`）不调用 `LoadedApk.makeApplication`，与上游
+  Shizuku-API 2026-11 的回退一致：直接用 `createPackageContextAsUser` 得到的包 Context
+  交给服务构造函数（没有 Context 构造函数时回退无参构造），并用该 Context 的
+  ClassLoader 加载服务类。Android 17（SDK 37）的 `makeApplicationInner` 会对这个手工
+  构建的 LoadedApk 上的空字段调用 `equals()` 抛 NPE，导致所有 UserService 启动失败，
+  客户端即使已授权仍会报「请求 Shell 权限超时」。
+
 应用列表枚举（`BINDER_TRANSACTION_getApplications`，事务 10001）在读取参数前调用
 `enforceManagerPermission`，只允许管理器 UID 调用；未授权第三方即使持有 Binder 也会被拒绝。
 
@@ -617,7 +638,13 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。`granted_uids` 的所有读改写
 必须经同一把锁（授权弹窗、批量授权、列表清理会并发修改）。已卸载应用残留授权的清理
 只在 `PackageManager` 明确返回无包时批量执行，不得在列表读取里隐式 revoke。
-`isPermissionGranted` 必须与特权事务共用 `isDeviceOwnerActive()` 门禁；所有权转移的权限
+「Dhizuku 应用」页列出**所有支持 Dhizuku 的应用**而不只是已授权白名单：识别依据是
+manifest 请求了 `<某包名>.permission.API` 且该前缀核对为一个真实 Dhizuku 服务端
+（官方包、本应用或 `<prefix>.dhizuku_server.provider` 能解析到；dhizuku-api 客户端库
+会把自己的 `${dhizuku}.permission.API` 合并进宿主 manifest）；白名单里存在但静态
+未识别的 uid 也兜底补入。每个条目带授权状态徽章，未授权应用可直接授权（写白名单，
+Provider 侧仍有 `isDeviceOwnerActive()` 门禁）；已授权应用保留撤销对话框。列表按
+已授权优先、名称排序。`isPermissionGranted` 必须与特权事务共用 `isDeviceOwnerActive()` 门禁；所有权转移的权限
 回调只接受旧 owner 应用 uid；`DhizukuProvider` 的远程进程 IO 用 AutoClose 流，并在客户端
 binder 死亡时结束子进程。授权列表页 `AppsFragment.onResume` 从授权弹窗返回时必须无条件
 重新查询服务与白名单（后台线程），不得用「数据新鲜」缓存跳过，否则刚撤销/重授的条目会
@@ -865,6 +892,10 @@ ADB 模块：
 - `FotaAgent` 负责三星 system UID 路径的可用性校验与前台触发。
 - `AdbPairingRunner` 是通知配对和自动配对共用的配对事务；密钥只在成功后提交。
 - 自动配对的无障碍配置必须继续限制 packageNames，不能在运行时扩大为全屏读取。
+- `ServiceStartHelper.startAdb` 在「无线调试显示已开启但端口发现失败」且持有
+  WRITE_SECURE_SETTINGS 时，会把 `adb_wifi_enabled` 关→开强制刷新一次（约 1.2s 关闭
+  + 2s 等待注册）再重试端口发现 —— 覆盖重启后系统已报 enabled 而 adbd TLS 监听
+  尚未建立/已失效、Wi-Fi 变化后监听僵死等场景；正常路径不多付这段等待。
 
 终端：
 
