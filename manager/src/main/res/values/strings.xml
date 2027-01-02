@@ -89,6 +89,18 @@
     <string name="dhizuku_what_body">In Dhizuku mode Shizako is the Device Owner and can lend that privilege to other apps. The apps below borrowed it — tap "Revoke" to take it back; they will ask again next time.</string>
     <string name="apps_tab_shizako">Shizako apps</string>
     <string name="apps_tab_dhizuku">Dhizuku apps</string>
+    <!-- 应用列表：统一 Shizako / Dhizuku 应用，名称旁通道徽章 -->
+    <string name="app_badge_shizako">Shizako</string>
+    <string name="app_badge_dhizuku">Dhizuku</string>
+    <string name="app_manage_action">Manage</string>
+    <string name="app_perm_dialog_shizako_title">Shizako access</string>
+    <string name="app_perm_dialog_shizako_desc">Let this app call privileged system APIs through Shizako.</string>
+    <string name="app_perm_dialog_dhizuku_title">Dhizuku access</string>
+    <string name="app_perm_dialog_dhizuku_desc">Let this app borrow Device Owner privileges.</string>
+    <string name="apps_offline_banner">Shizako service is not running; showing Dhizuku apps only.</string>
+    <string name="batch_choose_channel_title">Choose batch channel</string>
+    <string name="batch_choose_channel_shizako">Shizako access (%1$d apps)</string>
+    <string name="batch_choose_channel_dhizuku">Dhizuku access (%1$d apps)</string>
     <string name="dhizuku_permission_warning_template"><![CDATA[Let <b>%1$s</b> borrow Shizako\'s Device Owner power?]]></string>
     <string name="dhizuku_mode_off_toast">Dhizuku mode is off</string>
 

@@ -297,8 +297,8 @@ class ToolboxFragment : Fragment() {
                 }
                 add(entry(R.drawable.ic_dhizuku_24dp, R.string.activation_method_dhizuku,
                     R.string.toolbox_summary_dhizuku, FeatureLevel.ADVANCED) {
-                    // Dhizuku 的授权管理在「被调教的小可爱们」的第二页 —— 同样按次级页 push
-                    openDestination(R.id.apps_fragment)
+                    // Dhizuku 的激活与设备所有者管理统一放在「一站式激活」页
+                    openDestination(R.id.activation_fragment)
                 })
             },
         ),

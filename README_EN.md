@@ -186,7 +186,7 @@ shows the authorisation dialog — your nod is what counts.
   revoked on the "Dhizuku-authorized apps" page
 - The compatibility layer is written independently (wire protocol aligned with Dhizuku-API), does not depend
   on the GPL Dhizuku-API library, and Shizako stays Apache-2.0
-- Supports transferring Device Owner to another app: on the "Apps → Dhizuku apps" tab tap "Transfer device
+- Supports transferring Device Owner to another app: on the "One-stop activation" page (Dhizuku card) tap "Transfer device
   owner" (Android 9+; target must be an installed Device Admin declaring `<support-transfer-ownership />`).
   After transfer succeeds, Dhizuku mode turns off automatically and the local whitelist is cleared. Shizako
   itself also declares `<support-transfer-ownership />`, so it can receive ownership from another owner.

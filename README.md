@@ -155,9 +155,9 @@ Shizako 通过 Shizuku API 与特权服务通信。用官方 `dev.rikka.shizuku:
 - 这只提供 Dhizuku-API 的 Device Owner 通道；普通 Shizuku 兼容主服务仍要通过 Root、无线调试或电脑 ADB 启动
 - 被设为 Device Owner 后，Dhizuku-API 应用把 Shizako 当 Dhizuku 用，**不用改代码**
 - 特权转发全部发生在 Shizako 进程内，系统看到调用者是 Shizako 自己 —— 没给第三方开系统 binder 后门
-- 每个 Dhizuku-API 应用首次借用都会弹授权框，同意后记入本地白名单，可在「Dhizuku 授权的应用」页面收回
+- 每个 Dhizuku-API 应用首次借用都会弹授权框，同意后记入本地白名单，可在「被调教的小可爱们」应用列表（带 Dhizuku 徽章的行）收回
 - 兼容层为独立编写（wire 协议对齐 Dhizuku-API），不依赖 GPL 许可的 Dhizuku-API 库，Shizako 保持 Apache-2.0
-- 支持把设备所有者移交给其他应用：在「被调教的小可爱们 → Dhizuku 应用」页点击「转移设备所有者」（Android 9+，目标须为已安装且声明 `<support-transfer-ownership />` 的 Device Admin）；转出成功后 Dhizuku 模式自动关闭、本地白名单清空。Shizako 自身也声明了 `<support-transfer-ownership />`，可作为接收方从其他 Device Owner 接收所有权
+- 支持把设备所有者移交给其他应用：在「一站式激活」页的 Dhizuku 卡片点击「转移设备所有者」（Android 9+，目标须为已安装且声明 `<support-transfer-ownership />` 的 Device Admin）；转出成功后 Dhizuku 模式自动关闭、本地白名单清空。Shizako 自身也声明了 `<support-transfer-ownership />`，可作为接收方从其他 Device Owner 接收所有权
 
 ### <img src="docs/assets/icons/readme/shield-check.svg" width="19" height="19" alt="" /> 与官方 Shizuku 共存，以及「怎么确认你装的是官方构建」
 

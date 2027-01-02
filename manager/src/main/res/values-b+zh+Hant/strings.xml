@@ -465,6 +465,18 @@
 <string name="api_log_unavailable">讀不到日誌，先啟動 Shizako 服務（日誌由服務端寫入）。</string>
 <string name="settings_bg_dim">亮暗</string>
 <string name="apps_tab_dhizuku">Dhizuku 應用</string>
+    <!-- 應用列表：統一 Shizako / Dhizuku 應用，名稱旁通道徽章 -->
+    <string name="app_badge_shizako">Shizako</string>
+    <string name="app_badge_dhizuku">Dhizuku</string>
+    <string name="app_manage_action">管理</string>
+    <string name="app_perm_dialog_shizako_title">Shizako 權限</string>
+    <string name="app_perm_dialog_shizako_desc">允許該應用透過 Shizako 呼叫系統特權介面</string>
+    <string name="app_perm_dialog_dhizuku_title">Dhizuku 授權</string>
+    <string name="app_perm_dialog_dhizuku_desc">允許該應用借用裝置擁有者特權</string>
+    <string name="apps_offline_banner">Shizako 服務未啟用，目前只顯示 Dhizuku 應用</string>
+    <string name="batch_choose_channel_title">選擇批次通道</string>
+    <string name="batch_choose_channel_shizako">Shizako 權限（%1$d 個應用）</string>
+    <string name="batch_choose_channel_dhizuku">Dhizuku 授權（%1$d 個應用）</string>
 <string name="settings_check_update_summary">從 GitHub 檢查新版本</string>
 <string name="update_available_title">發現新版本</string>
 <string name="settings_lab_summary">實驗開關（Shizuku Connectors、備份恢復）</string>

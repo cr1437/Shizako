@@ -913,11 +913,12 @@ fun HintPrimaryButton(
     val container by androidx.compose.animation.animateColorAsState(
         targetValue = when (visual) {
             VISUAL_DISABLED -> palette.glassFillTop.copy(alpha = 0.06f)
-            VISUAL_PRESSED -> palette.accent.copy(alpha = 0.20f)
-            else -> palette.glassFillTop
+            VISUAL_PRESSED -> palette.accent.copy(alpha = 0.30f)
+            else -> palette.accent.copy(alpha = 0.20f)
         },
         label = "container",
     )
+    val containerSurface = Contrast.flatten(container, palette.cardSurface)
     // 投影用 animateDp 驱动、在 graphicsLayer 里读（文档：给阴影做动画用 graphicsLayer 更省）
     val elevation by transition.animateDp(label = "elevation") { s ->
         when (s) {
@@ -943,7 +944,11 @@ fun HintPrimaryButton(
             .drawBehind {
                 drawRoundRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(palette.glassEdge, Color.Transparent),
+                        colors = if (enabled) {
+                            listOf(palette.accent.copy(alpha = 0.55f), Color.Transparent)
+                        } else {
+                            listOf(palette.glassEdge, Color.Transparent)
+                        },
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height),
                     ),
@@ -963,8 +968,8 @@ fun HintPrimaryButton(
             text = text,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Medium,
-            // 透明玻璃按钮不再依赖实心强调色底，文字跟随自适应调色板。
-            color = if (enabled) palette.onCard else palette.variant.copy(alpha = 0.38f),
+            // 强调色玻璃底上的文字按实际合成底色保证对比度，不再依赖实心强调色块。
+            color = if (enabled) ensureReadable(palette.accent, containerSurface) else palette.variant.copy(alpha = 0.38f),
             // 玻璃胶囊没有 M3 Button 那套默认内边距，自己补上，
             // 否则 wrap_content 时按钮只有一个字那么大
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
@@ -1065,9 +1070,9 @@ fun HintSecondaryButton(
     )
     val container by androidx.compose.animation.animateColorAsState(
         targetValue = when {
-            !enabled -> palette.glassFillTop.copy(alpha = 0.06f)
-            pressed -> palette.accent.copy(alpha = 0.22f)
-            else -> palette.glassFillTop
+            !enabled -> palette.glassFillTop.copy(alpha = 0.04f)
+            pressed -> palette.accent.copy(alpha = 0.14f)
+            else -> Color.Transparent
         },
         label = "container",
     )
@@ -1087,7 +1092,11 @@ fun HintSecondaryButton(
             .drawBehind {
                 drawRoundRect(
                     brush = Brush.linearGradient(
-                        colors = listOf(palette.glassEdge.copy(alpha = 0.5f), Color.Transparent),
+                        colors = listOf(
+                            if (enabled) palette.outline.copy(alpha = 0.55f)
+                            else palette.glassEdge.copy(alpha = 0.5f),
+                            Color.Transparent,
+                        ),
                         start = Offset(0f, 0f),
                         end = Offset(size.width, size.height),
                     ),

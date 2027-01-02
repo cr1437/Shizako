@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- KernelSU 风格列表页（应用管理）：大标题折叠栏 + 两页（Shizako 授权 / Dhizuku 授权） -->
+<!-- KernelSU 风格列表页（应用管理）：大标题折叠栏 + 统一应用列表（Shizako / Dhizuku 合并在同一列表，应用名旁带通道徽章） -->
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -70,113 +70,144 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <!-- 两页：Shizako 授权应用 / Dhizuku 授权应用。
-                 与设置里「界面风格」同款滑块：玻璃 = GlassOptionSlider（可拖动 + 弹簧吸附），
-                 MD3 = M3 分段按钮，在 AppsFragment 里以 Compose 组合。 -->
-            <androidx.compose.ui.platform.ComposeView
-                android:id="@+id/apps_segmented"
+            <!-- Shizako 服务没在跑、但还有 Dhizuku 应用可管理时的轻量提示条。
+                 服务在线或完全没有可显示内容（此时显示整页激活提示）时隐藏。 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/apps_offline_banner"
+                style="?attr/ksuCardStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginEnd="16dp"
-                android:layout_marginTop="6dp"
-                android:layout_marginBottom="10dp" />
+                android:visibility="gone"
+                tools:visibility="visible">
 
-            <!-- 页容器：切页时两层交叉淡入淡出（和页面转场同一组曲线）。
-                 0dp + weight=1：TabLayout 之外的高度全给它，否则 wrap_content 父容器里
-                 match_parent 的子层会被量成 0 高（整页空白）。 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/apps_offline_banner_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/apps_offline_banner"
+                        android:textAppearance="?textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnSurface" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/apps_offline_banner_action"
+                        style="?attr/borderlessButtonStyle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        android:maxLines="1"
+                        android:minWidth="0dp"
+                        android:minHeight="40dp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:text="@string/apps_need_activation_action" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1">
 
-                <!-- 第一页：Shizako 授权应用（列表 / 未激活提示都在这层里） -->
-                <FrameLayout
-                    android:id="@+id/page_shizako"
+                <moe.shizuku.manager.ui.widget.PullRefreshLayout
+                    android:id="@+id/swipe_refresh"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent">
 
-                    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-                        android:id="@+id/swipe_refresh"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent">
-
-                        <rikka.widget.borderview.BorderRecyclerView
-                            android:id="@android:id/list"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:clipToPadding="false"
-                            android:scrollbarStyle="insideOverlay"
-                            android:scrollbars="vertical"
-                            app:borderBottomVisibility="never"
-                            app:borderTopDrawable="@null"
-                            app:borderTopVisibility="whenTop"
-                            app:layoutManager="@string/main_layout_manager" />
-                    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
-
-                    <!-- 未激活（服务没在跑）：列表区换成「请先激活」提示（Tab 还在，能切到 Dhizuku 页） -->
-                    <LinearLayout
-                        android:id="@+id/activation_prompt"
+                    <rikka.widget.borderview.BorderRecyclerView
+                        android:id="@android:id/list"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:background="?attr/ksuPageBackground"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        android:padding="32dp"
-                        android:visibility="gone"
-                        tools:visibility="visible">
+                        android:clipToPadding="false"
+                        android:scrollbarStyle="insideOverlay"
+                        android:scrollbars="vertical"
+                        app:borderBottomVisibility="never"
+                        app:borderTopDrawable="@null"
+                        app:borderTopVisibility="whenTop"
+                        app:layoutManager="@string/main_layout_manager" />
+                </moe.shizuku.manager.ui.widget.PullRefreshLayout>
 
-                        <ImageView
-                            android:id="@+id/activation_prompt_icon"
-                            android:layout_width="56dp"
-                            android:layout_height="56dp"
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_system_icon"
-                            android:tint="?colorPrimary"
-                            android:tintMode="src_in" />
+                <!-- Material 3 Expressive 加载指示器：替换 SwipeRefreshLayout 默认圆圈箭头，
+                     下拉过程中随手指进度出现，松手刷新时在顶部转圈（形变波浪小控件）。 -->
+                <com.google.android.material.loadingindicator.LoadingIndicator
+                    android:id="@+id/loading_indicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:importantForAccessibility="no"
+                    android:visibility="gone" />
 
-                        <TextView
-                            android:id="@+id/activation_prompt_title"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
-                            android:gravity="center"
-                            android:text="@string/apps_need_activation_title"
-                            android:textAppearance="?textAppearanceTitleMedium" />
-
-                        <TextView
-                            android:id="@+id/activation_prompt_body"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:gravity="center"
-                            android:text="@string/apps_need_activation_body"
-                            android:textAppearance="?textAppearanceBodyMedium" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/activation_prompt_action"
-                            style="?attr/ksuActionButtonStyle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="20dp"
-                            android:text="@string/apps_need_activation_action" />
-                    </LinearLayout>
-                </FrameLayout>
-
-                <!-- 第二页：Dhizuku 授权管理（Compose）。
-                 初始用 invisible（而不是 gone）：参与布局测量 → Compose 页在打开时
-                 就完成首次组合/排版，切换过来时不会在转场中间现场付这笔账（切走后仍会置 GONE）。 -->
-                <FrameLayout
-                    android:id="@+id/dhizuku_container"
+                <!-- 服务没在跑且没有任何可显示的 Dhizuku 应用：整页「请先激活」提示 -->
+                <LinearLayout
+                    android:id="@+id/activation_prompt"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:visibility="invisible" />
+                    android:background="?attr/ksuPageBackground"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="32dp"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <ImageView
+                        android:id="@+id/activation_prompt_icon"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_system_icon"
+                        android:tint="?colorPrimary"
+                        android:tintMode="src_in" />
+
+                    <TextView
+                        android:id="@+id/activation_prompt_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:gravity="center"
+                        android:text="@string/apps_need_activation_title"
+                        android:textAppearance="?textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/activation_prompt_body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:text="@string/apps_need_activation_body"
+                        android:textAppearance="?textAppearanceBodyMedium" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/activation_prompt_action"
+                        style="?attr/ksuActionButtonStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:text="@string/apps_need_activation_action" />
+                </LinearLayout>
             </FrameLayout>
         </LinearLayout>
     </FrameLayout>
 
     <!-- ══════════ 多选底部操作栏（F1/F2/F3/F7）══════════
-         只在选中某一页进入多选后出现；两页的选择态独立维护（各自退出不影响对方）。 -->
+         只在列表进入多选后出现；选中项可以同时包含 Shizako 与 Dhizuku 应用，
+         执行批量操作时按应用所属通道分流（同时支持两边的由用户选择通道）。 -->
     <LinearLayout
         android:id="@+id/batch_bar"
         android:layout_width="match_parent"

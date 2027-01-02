@@ -32,6 +32,7 @@ import moe.shizuku.manager.dhizuku.DhizukuSettings
 import moe.shizuku.manager.dhizuku.DhizukuAdminState
 import moe.shizuku.manager.dhizuku.DhizukuOwnershipTransfer
 import moe.shizuku.manager.dhizuku.DhizukuTransferResult
+import moe.shizuku.manager.dhizuku.DhizukuTransferTarget
 import moe.shizuku.manager.starter.ServiceStartHelper
 import moe.shizuku.manager.starter.FotaAgent
 import moe.shizuku.manager.starter.Starter
@@ -64,6 +65,9 @@ class ActivationFragment : Fragment() {
 
     /** 正在用已配对信息启动服务（按钮转「正在启动…」） */
     private var adbStarting = false
+
+    /** 正在把设备所有者转移给其它应用 */
+    private var transferringDhizukuOut = false
 
     /** 服务起来/挂掉时自动刷新状态：配对成功后自动启动也靠它把页面刷新出来 */
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
@@ -112,6 +116,7 @@ class ActivationFragment : Fragment() {
                 onClearDhizukuOwner = ::clearDhizukuOwner,
                 onClearDhizukuAdmin = ::clearDhizukuAdmin,
                 onClearDhizukuProfileOwner = ::clearDhizukuProfileOwner,
+                onTransferDhizukuOwner = ::chooseDhizukuTransferTarget,
                 onOpenTerminal = ::openTerminal,
                 onCollapsedChange = { expanded -> shell.appBar.setExpanded(expanded, true) },
             )
@@ -181,6 +186,7 @@ class ActivationFragment : Fragment() {
             pairingConfirmed = AdbPairingState.isPaired(preferences),
             canAutoAdbStart = ServiceStartHelper.canAdbAutoStart(context),
             adbStarting = adbStarting,
+            transferringDhizukuOut = transferringDhizukuOut,
             adbCommand = Starter.adbCommand,
         )
     }
@@ -552,6 +558,84 @@ class ActivationFragment : Fragment() {
                     Toast.makeText(
                         context,
                         getString(R.string.dhizuku_clear_profile_owner_failed, error),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+                refreshStatus()
+            }
+        }.start()
+    }
+
+    // ---------- 设备所有者转移（Android 9+，目标须声明 support-transfer-ownership） ----------
+
+    private fun chooseDhizukuTransferTarget() {
+        val context = context ?: return
+        if (transferringDhizukuOut) return
+        val appContext = context.applicationContext ?: context
+        Thread {
+            val targets = DhizukuOwnershipTransfer.findTransferTargets(appContext)
+            view?.post {
+                if (!isAdded) return@post
+                if (targets.isEmpty()) {
+                    Toast.makeText(
+                        appContext,
+                        R.string.dhizuku_transfer_out_no_target,
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    return@post
+                }
+                val labels = targets
+                    .map { "${it.label} - ${it.packageName}" }
+                    .toTypedArray()
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.dhizuku_transfer_out_title)
+                    .setItems(labels) { _, which ->
+                        confirmDhizukuTransferOut(targets[which])
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+                    .also { GlassWindow.applyIfGlass(it) }
+            }
+        }.start()
+    }
+
+    private fun confirmDhizukuTransferOut(target: DhizukuTransferTarget) {
+        val context = context ?: return
+        if (transferringDhizukuOut) return
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.dhizuku_transfer_out_confirm_title)
+            .setMessage(getString(R.string.dhizuku_transfer_out_confirm_message, target.label))
+            .setPositiveButton(R.string.dhizuku_transfer_out_confirm_action) { _, _ ->
+                startDhizukuTransferOut(target)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+            .also { GlassWindow.applyIfGlass(it) }
+    }
+
+    private fun startDhizukuTransferOut(target: DhizukuTransferTarget) {
+        val context = context ?: return
+        if (transferringDhizukuOut) return
+        transferringDhizukuOut = true
+        uiState = uiState.copy(transferringDhizukuOut = true)
+        val appContext = context.applicationContext ?: context
+        val targetLabel = target.label
+        Thread {
+            val result = DhizukuOwnershipTransfer.transferTo(appContext, target)
+            view?.post {
+                transferringDhizukuOut = false
+                when (result) {
+                    DhizukuTransferResult.Success -> Toast.makeText(
+                        appContext,
+                        getString(R.string.dhizuku_transfer_out_success, targetLabel),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    is DhizukuTransferResult.Failure -> Toast.makeText(
+                        appContext,
+                        getString(
+                            R.string.home_dhizuku_activate_failed,
+                            getString(DhizukuOwnershipTransfer.messageRes(result)),
+                        ),
                         Toast.LENGTH_LONG,
                     ).show()
                 }

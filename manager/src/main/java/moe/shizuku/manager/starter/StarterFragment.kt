@@ -124,6 +124,7 @@ class StarterFragment : Fragment() {
                         .setMessage(message)
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
+                        .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
                 }
             }
             binding.text1.text = output
@@ -163,6 +164,7 @@ class StarterFragment : Fragment() {
                     .setMessage(R.string.start_failed_system_timeout)
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
+                    .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
             }.also { handler.postDelayed(it, SYSTEM_START_TIMEOUT_MS) }
         }
     }

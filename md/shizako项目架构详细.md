@@ -600,8 +600,8 @@ DO 无法按普通管理员移除；正式包只能由 DO 自己调
 该调用明确是异步的，成功判定最多等待 15 秒，不能因短暂仍处于 active admin 就误报失败。
 Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留的 active admin；
 托管资料中的 owner 不允许自行清除时直接显示系统错误。Device Owner 只能走
-`clearDeviceOwnerApp()`。激活页与「Dhizuku 应用」页共用这套身份语义，任何 Owner
-状态都不得进入普通管理员撤销入口。
+`clearDeviceOwnerApp()`。激活页统一承载 Dhizuku 的普通 Device Admin、Profile Owner 与 Device Owner 三类撤销入口，
+任何 Owner 状态都不得进入普通管理员撤销入口。
 
 普通 Device Admin 不等于 Device Owner，也不能提供 Dhizuku 的 DO 能力。Dhizuku 模式是
 独立于 Shizuku 兼容主服务的特权通道：它只让 Dhizuku-API 应用借用 Shizako 的 Device Owner
@@ -614,7 +614,7 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 - `remoteProcess`、`setDelegatedScopes`、`remoteTransact` 共用调用方授权检查。
 - 委派 scope 需要 API 26 守卫；软件模式关闭或不是 DO 时应返回不可用。
 
-当 Shizako 自己持有 Device Owner（Android 9+）时，Dhizuku 页面提供「转移设备所有者」：
+当 Shizako 自己持有 Device Owner（Android 9+）时，一站式激活页的 Dhizuku 卡片提供「转移设备所有者」：
 候选目标只从已安装、exported 且受 `BIND_DEVICE_ADMIN` 保护、其 device_admin XML 声明了
 `<support-transfer-ownership />` 的 Device Admin 应用里选取（排除本应用）；确认后调用系统
 `DevicePolicyManager.transferOwnership(admin, target, bundle)`，并轮询
@@ -638,17 +638,26 @@ Profile Owner 必须先走 `clearProfileOwner(adminComponent)`，再清理残留
 授权白名单保存在 CE prefs `dhizuku.xml` 的 `granted_uids`。`granted_uids` 的所有读改写
 必须经同一把锁（授权弹窗、批量授权、列表清理会并发修改）。已卸载应用残留授权的清理
 只在 `PackageManager` 明确返回无包时批量执行，不得在列表读取里隐式 revoke。
-「Dhizuku 应用」页列出**所有支持 Dhizuku 的应用**而不只是已授权白名单：识别依据是
-manifest 请求了 `<某包名>.permission.API` 且该前缀核对为一个真实 Dhizuku 服务端
-（官方包、本应用或 `<prefix>.dhizuku_server.provider` 能解析到；dhizuku-api 客户端库
-会把自己的 `${dhizuku}.permission.API` 合并进宿主 manifest）；白名单里存在但静态
-未识别的 uid 也兜底补入。每个条目带授权状态徽章，未授权应用可直接授权（写白名单，
-Provider 侧仍有 `isDeviceOwnerActive()` 门禁）；已授权应用保留撤销对话框。列表按
-已授权优先、名称排序。`isPermissionGranted` 必须与特权事务共用 `isDeviceOwnerActive()` 门禁；所有权转移的权限
-回调只接受旧 owner 应用 uid；`DhizukuProvider` 的远程进程 IO 用 AutoClose 流，并在客户端
-binder 死亡时结束子进程。授权列表页 `AppsFragment.onResume` 从授权弹窗返回时必须无条件
-重新查询服务与白名单（后台线程），不得用「数据新鲜」缓存跳过，否则刚撤销/重授的条目会
-继续显示旧状态。
+应用管理页（`AppsFragment`）把 Shizako 与 Dhizuku 支持的应用合并为**统一列表**：
+Shizako 应用来自 `AuthorizationManager.getPackages()`；Dhizuku 候选列出**所有支持
+Dhizuku 的应用**而不只是已授权白名单，识别依据是 manifest 请求了
+`<某包名>.permission.API` 且该前缀核对为一个真实 Dhizuku 服务端（官方包、本应用或
+`<prefix>.dhizuku_server.provider` 能解析到；dhizuku-api 客户端库会把自己的
+`${dhizuku}.permission.API` 合并进宿主 manifest）；白名单里存在但静态未识别的 uid
+也兜底补入。同一包（同 uid）同时支持两条通道时只保留一行并显示两枚通道徽章
+（Shizako / Dhizuku，仅表示通道类型，授权状态由开关表达）。只属于单一通道的行用开关直接
+切换该通道授权（Shizako 走 `AuthorizationManager`，Dhizuku 写白名单，Provider 侧仍有
+`isDeviceOwnerActive()` 门禁）；同时支持两条通道的行只保留「管理」入口，在弹窗里展开
+两个通道的开关（递进披露）。批量操作按选中应用所属通道分流，同时覆盖两条通道时先让
+用户选择目标通道，模板套用则由 `BatchFlow` 同时处理两边。Shizako 服务离线但仍有
+Dhizuku 应用时，列表保留 Dhizuku 应用并在顶部显示离线提示条（不整页遮住）；
+`AppsFragment.onResume` 与列表清理必须无条件重新查询 Shizako 服务与 Dhizuku 白名单
+（后台线程），不得用「数据新鲜」缓存跳过，否则刚撤销/重授的条目会继续显示旧状态。
+Dhizuku 的激活、取消设备所有者 / 设备管理员 / 配置文件所有者、转移设备所有者统一在
+一站式激活页（`ActivationFragment` / `ActivationScreen`）提供；工具箱的 Dhizuku 入口
+也指向该页，应用列表页不再保留 Dhizuku 分页。`isPermissionGranted` 必须与特权事务共用
+`isDeviceOwnerActive()` 门禁；所有权转移的权限回调只接受旧 owner 应用 uid；
+`DhizukuProvider` 的远程进程 IO 用 AutoClose 流，并在客户端 binder 死亡时结束子进程。
 用户解锁前，`DhizukuProvider` 的全部 Device Owner 能力必须 fail closed；
 CE prefs 延迟到解锁后初始化，解锁后的同一进程可直接恢复读取，无需重启。
 `DhizukuPermissionActivity` 用真实启动方 UID 校验 extras 中的 uid。Android 16 起系统默认

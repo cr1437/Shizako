@@ -107,6 +107,7 @@ class StorageProxyActivity : AppActivity() {
                     .setMessage(text)
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
+                    .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
             }
         }, "storage-info").start()
     }

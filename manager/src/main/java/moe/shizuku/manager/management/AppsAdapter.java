@@ -1,18 +1,19 @@
 package moe.shizuku.manager.management;
 
 import android.content.Context;
-import android.content.pm.PackageInfo;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 import rikka.recyclerview.BaseRecyclerViewAdapter;
 import rikka.recyclerview.ClassCreatorPool;
 
+/**
+ * 统一应用列表：Shizako 与 Dhizuku 两条授权通道的应用合并在同一张表里，
+ * 每一行由 [ManagedApp] 携带自己所属的通道徽章。
+ */
 public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
 
     /**
@@ -23,17 +24,17 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         void onSelectionChanged();
 
         void onEnterSelectionMode();
+
+        /** 单应用的 Shizako / Dhizuku 授权状态发生变化，调用方刷新计数与白名单。 */
+        void onPermissionChanged();
     }
 
     private final Context context;
-    private List<PackageInfo> fullData = new ArrayList<>();
+    private List<ManagedApp> fullData = new ArrayList<>();
     private String query = "";
 
-    /** 【性能】应用标签的小写缓存：搜索时不再对全表反复 loadLabel。 */
-    private final Map<String, String> labelCache = new HashMap<>();
-
     private boolean selectionMode = false;
-    /** 按包名记选择（不是 position）：列表刷新/搜索过滤后选择不会串位 */
+    /** 按 item key 记选择（不是 position）：列表刷新/搜索过滤后选择不会串位 */
     private final LinkedHashSet<String> selected = new LinkedHashSet<>();
     private Listener listener;
 
@@ -41,7 +42,7 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         super();
         this.context = context.getApplicationContext();
 
-        getCreatorPool().putRule(PackageInfo.class, AppViewHolder.CREATOR);
+        getCreatorPool().putRule(ManagedApp.class, AppViewHolder.CREATOR);
         getCreatorPool().putRule(Object.class, EmptyViewHolder.CREATOR);
         setHasStableIds(true);
     }
@@ -52,7 +53,13 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
 
     @Override
     public long getItemId(int position) {
-        return getItemAt(position).hashCode();
+        Object item = getItemAt(position);
+        // Dhizuku-only 行的 PackageInfo 是每次合并时新建的合成对象，不能用它的 identity
+        // hash 做稳定 ID，否则每次刷新列表都会换 ID、导致滚动位置跳动；统一按 key 来。
+        if (item instanceof ManagedApp) {
+            return ((ManagedApp) item).getKey().hashCode();
+        }
+        return item.hashCode();
     }
 
     @Override
@@ -60,15 +67,14 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         return new ClassCreatorPool();
     }
 
-    public void updateData(List<PackageInfo> data) {
+    public void updateData(List<ManagedApp> data) {
         fullData = data != null ? data : new ArrayList<>();
-        // 列表数据换了：标签缓存一并失效；被卸载/消失的应用从选择集里剔除
-        labelCache.clear();
+        // 列表数据换了：被卸载/消失的应用从选择集里剔除
         if (!selected.isEmpty()) {
             LinkedHashSet<String> alive = new LinkedHashSet<>();
-            for (PackageInfo pi : fullData) {
-                if (pi.packageName != null && selected.contains(pi.packageName)) {
-                    alive.add(pi.packageName);
+            for (ManagedApp app : fullData) {
+                if (selected.contains(app.getKey())) {
+                    alive.add(app.getKey());
                 }
             }
             if (alive.size() != selected.size()) {
@@ -88,10 +94,10 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
     private void applyFilter() {
         getItems().clear();
         String q = query.trim().toLowerCase(Locale.ROOT);
-        List<PackageInfo> result = new ArrayList<>();
-        for (PackageInfo pi : fullData) {
-            if (q.isEmpty() || matches(pi, q)) {
-                result.add(pi);
+        List<ManagedApp> result = new ArrayList<>();
+        for (ManagedApp app : fullData) {
+            if (q.isEmpty() || matches(app, q)) {
+                result.add(app);
             }
         }
         if (result.isEmpty()) {
@@ -102,25 +108,17 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         notifyDataSetChanged();
     }
 
-    private boolean matches(PackageInfo pi, String q) {
-        if (pi.packageName != null && pi.packageName.toLowerCase(Locale.ROOT).contains(q)) {
+    private boolean matches(ManagedApp app, String q) {
+        if (app.getPackageName() != null
+                && app.getPackageName().toLowerCase(Locale.ROOT).contains(q)) {
             return true;
         }
-        if (pi.applicationInfo != null) {
-            return cachedLabel(pi).contains(q);
-        }
-        return false;
+        String label = app.getLabel();
+        return label != null && label.toLowerCase(Locale.ROOT).contains(q);
     }
 
-    private String cachedLabel(PackageInfo pi) {
-        String key = pi.packageName + '/' + pi.applicationInfo.uid;
-        String label = labelCache.get(key);
-        if (label == null) {
-            CharSequence cs = pi.applicationInfo.loadLabel(context.getPackageManager());
-            label = cs != null ? cs.toString().toLowerCase(Locale.ROOT) : "";
-            labelCache.put(key, label);
-        }
-        return label;
+    public boolean hasData() {
+        return !fullData.isEmpty();
     }
 
     // ---------------- 多选（F1） ----------------
@@ -129,8 +127,8 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         return selectionMode;
     }
 
-    public boolean isSelected(String packageName) {
-        return packageName != null && selected.contains(packageName);
+    public boolean isSelected(ManagedApp app) {
+        return app != null && selected.contains(app.getKey());
     }
 
     public int selectedCount() {
@@ -149,9 +147,9 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         notifyListener();
     }
 
-    /** 长按：未进入多选则先进入，然后切换该行选中态。 */
-    public void onItemLongClick(PackageInfo info) {
-        if (info == null || info.packageName == null) {
+    /** 长按：未进入多选则先进入多选，再切换该行选中态。 */
+    public void onItemLongClick(ManagedApp app) {
+        if (app == null) {
             return;
         }
         if (!selectionMode) {
@@ -160,37 +158,34 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
                 listener.onEnterSelectionMode();
             }
         }
-        toggleSelection(info);
+        toggleSelection(app);
     }
 
-    public void toggleSelection(PackageInfo info) {
-        if (info == null || info.packageName == null) {
+    public void toggleSelection(ManagedApp app) {
+        if (app == null) {
             return;
         }
-        if (!selected.remove(info.packageName)) {
-            selected.add(info.packageName);
+        String key = app.getKey();
+        if (!selected.remove(key)) {
+            selected.add(key);
         }
         notifyDataSetChanged();
         notifyListener();
     }
 
     public void selectAll() {
-        for (PackageInfo pi : visiblePackages()) {
-            if (pi.packageName != null) {
-                selected.add(pi.packageName);
-            }
+        for (ManagedApp app : visibleApps()) {
+            selected.add(app.getKey());
         }
         notifyDataSetChanged();
         notifyListener();
     }
 
     public void invertSelection() {
-        for (PackageInfo pi : visiblePackages()) {
-            if (pi.packageName == null) {
-                continue;
-            }
-            if (!selected.remove(pi.packageName)) {
-                selected.add(pi.packageName);
+        for (ManagedApp app : visibleApps()) {
+            String key = app.getKey();
+            if (!selected.remove(key)) {
+                selected.add(key);
             }
         }
         notifyDataSetChanged();
@@ -203,29 +198,37 @@ public class AppsAdapter extends BaseRecyclerViewAdapter<ClassCreatorPool> {
         notifyListener();
     }
 
-    /** 当前可见（经过搜索过滤）的 PackageInfo。 */
-    private List<PackageInfo> visiblePackages() {
-        List<PackageInfo> out = new ArrayList<>();
+    /** 当前可见（经过搜索过滤）的应用。 */
+    private List<ManagedApp> visibleApps() {
+        List<ManagedApp> out = new ArrayList<>();
         for (Object item : getItems()) {
-            if (item instanceof PackageInfo) {
-                out.add((PackageInfo) item);
+            if (item instanceof ManagedApp) {
+                out.add((ManagedApp) item);
             }
         }
         return out;
     }
 
     /** 选中项（按列表顺序，批量执行时按界面顺序走）。 */
-    public List<PackageInfo> selectedPackages() {
-        List<PackageInfo> out = new ArrayList<>();
+    public List<ManagedApp> selectedApps() {
+        List<ManagedApp> out = new ArrayList<>();
         for (Object item : getItems()) {
-            if (item instanceof PackageInfo) {
-                PackageInfo pi = (PackageInfo) item;
-                if (pi.packageName != null && selected.contains(pi.packageName)) {
-                    out.add(pi);
+            if (item instanceof ManagedApp) {
+                ManagedApp app = (ManagedApp) item;
+                if (selected.contains(app.getKey())) {
+                    out.add(app);
                 }
             }
         }
         return out;
+    }
+
+    /** 某一行授权状态变化后刷新该行与外部监听（Shizako 计数 / Dhizuku 白名单）。 */
+    public void notifyAppChanged(ManagedApp app) {
+        notifyDataSetChanged();
+        if (listener != null) {
+            listener.onPermissionChanged();
+        }
     }
 
     private void notifyListener() {

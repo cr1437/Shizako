@@ -370,6 +370,7 @@ class ModuleWebViewActivity : AppActivity() {
                 webView?.post { showNextReviewIfIdle() }
             }
             .show()
+            .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
     }
 
     // ---------------- 下载 ----------------

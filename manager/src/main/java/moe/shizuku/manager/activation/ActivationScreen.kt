@@ -98,6 +98,8 @@ data class ActivationUiState(
     val clearingDhizukuAdmin: Boolean = false,
     /** 正在撤销 Profile Owner（非 Device Owner） */
     val clearingDhizukuProfileOwner: Boolean = false,
+    /** 正在把设备所有者转移给其它应用 */
+    val transferringDhizukuOut: Boolean = false,
     val supportsWirelessAdb: Boolean = true,
     val isMiui: Boolean = false,
     val adbCommand: String = "",
@@ -148,6 +150,8 @@ fun ActivationScreen(
     onClearDhizukuAdmin: () -> Unit,
     /** 撤销 Profile Owner；只在真实状态为 [DhizukuAdminState.PROFILE_OWNER] 时可用 */
     onClearDhizukuProfileOwner: () -> Unit,
+    /** 打开「转移设备所有者」目标选择（Android 9+） */
+    onTransferDhizukuOwner: () -> Unit,
     onOpenTerminal: () -> Unit,
     onCollapsedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -395,7 +399,9 @@ fun ActivationScreen(
             }
         }}
 
-        item { Box(modifier = Modifier.itemEntrance(4)) {
+        } // end if (methodsVisible)
+
+        item { Box(modifier = Modifier.itemEntrance(3)) {
             MethodCard(
                 iconRes = R.drawable.ic_dhizuku_24dp,
                 titleRes = R.string.activation_method_dhizuku,
@@ -419,6 +425,7 @@ fun ActivationScreen(
                 if (state.dhizukuAdminState != DhizukuAdminState.DEVICE_OWNER) {
                     HintPrimaryButton(
                         palette = palette,
+                        modifier = Modifier.fillMaxWidth(),
                         text = stringResource(
                             if (state.activatingDhizuku && state.externalDhizukuOwnerLabel != null)
                                 R.string.dhizuku_transfer_running
@@ -457,6 +464,7 @@ fun ActivationScreen(
                     )
                     HintSecondaryButton(
                         palette = palette,
+                        modifier = Modifier.fillMaxWidth(),
                         text = stringResource(
                             if (clearing) R.string.dhizuku_clear_admin_running
                             else if (profileOwner) R.string.dhizuku_clear_profile_owner_action
@@ -473,23 +481,34 @@ fun ActivationScreen(
                     // issue #12：设备所有者状态必须能自己退出（adb 帮不上忙）
                     HintSecondaryButton(
                         palette = palette,
+                        modifier = Modifier.fillMaxWidth(),
                         text = stringResource(
                             if (state.clearingDhizuku) R.string.dhizuku_clear_owner_running
                             else R.string.dhizuku_clear_owner_action
                         ),
-                        enabled = !state.clearingDhizuku,
+                        enabled = !state.clearingDhizuku && !state.transferringDhizukuOut,
                         onClick = onClearDhizukuOwner,
+                    )
+                    // 把设备所有者交给另一个声明了 support-transfer-ownership 的 Device Admin 应用
+                    HintSecondaryButton(
+                        palette = palette,
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(
+                            if (state.transferringDhizukuOut) R.string.dhizuku_transfer_out_running
+                            else R.string.dhizuku_transfer_out_action
+                        ),
+                        enabled = !state.clearingDhizuku && !state.transferringDhizukuOut,
+                        onClick = onTransferDhizukuOwner,
                     )
                 }
                 HintSecondaryButton(
                     palette = palette,
+                    modifier = Modifier.fillMaxWidth(),
                     text = stringResource(R.string.activation_method_action_view_command),
                     onClick = onViewDhizukuCommand,
                 )
             }
         }}
-
-        } // end if (methodsVisible)
 
         item { Box(modifier = Modifier.itemEntrance(5)) { TerminalCard(state, palette, onOpenTerminal) } }
 

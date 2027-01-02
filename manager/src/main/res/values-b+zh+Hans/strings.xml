@@ -83,6 +83,18 @@
     <string name="dhizuku_what_body">Dhizuku 模式下，Shizako酱 是设备所有者，可以把这份特权分给别的应用。这里列的就是借到特权的应用 —— 不想给了就点「收回特权」，下次它要用来敲门重新申请。</string>
     <string name="apps_tab_shizako">Shizako 应用</string>
     <string name="apps_tab_dhizuku">Dhizuku 应用</string>
+    <!-- 应用列表：统一 Shizako / Dhizuku 应用，名称旁通道徽章 -->
+    <string name="app_badge_shizako">Shizako</string>
+    <string name="app_badge_dhizuku">Dhizuku</string>
+    <string name="app_manage_action">管理</string>
+    <string name="app_perm_dialog_shizako_title">Shizako 权限</string>
+    <string name="app_perm_dialog_shizako_desc">允许该应用通过 Shizako 调用系统特权接口</string>
+    <string name="app_perm_dialog_dhizuku_title">Dhizuku 授权</string>
+    <string name="app_perm_dialog_dhizuku_desc">允许该应用借用设备所有者特权</string>
+    <string name="apps_offline_banner">Shizako 服务未激活，当前只显示 Dhizuku 应用</string>
+    <string name="batch_choose_channel_title">选择批量通道</string>
+    <string name="batch_choose_channel_shizako">Shizako 权限（%1$d 个应用）</string>
+    <string name="batch_choose_channel_dhizuku">Dhizuku 授权（%1$d 个应用）</string>
     <string name="dhizuku_revoke_message">不再让 %1$s 借用设备所有者特权吗？</string>
     <string name="dhizuku_revoke_confirm">收回</string>
     <string name="dhizuku_permission_warning_template"><![CDATA[要让<b>%1$s</b>借用 Shizako酱 的设备所有者特权吗？]]></string>

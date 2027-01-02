@@ -21,7 +21,7 @@ import moe.shizuku.manager.utils.Logger.LOGGER
  * 解析的，不是相对 applicationId。拼错的话 `dpm set-device-owner` 会报 Unknown admin，
  * 授权应用的 `setDelegatedScopes` 也会抛 SecurityException（issue #13）。
  *
- * 不想再要 Device Owner 时，在应用内「Dhizuku 应用」页点「取消设备所有者」即可
+ * 不想再要 Device Owner 时，在应用内「一站式激活」页的 Dhizuku 卡片点「取消设备所有者」即可
  * （App 自己调 `clearDeviceOwnerApp`）；`adb shell dpm remove-active-admin` 对
  * 正式包这种非 testOnly 的 admin 无效，会抛 SecurityException（issue #12）。
  * 激活后 Shizako 以 Device Owner 身份替已授权应用转发系统级 binder，

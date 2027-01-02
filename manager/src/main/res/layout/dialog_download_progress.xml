@@ -15,14 +15,12 @@
         android:textColor="?attr/colorOnSurfaceVariant"
         android:layout_marginBottom="12dp" />
 
-    <ProgressBar
+    <!-- Material 3 Expressive 波浪进度条（Compose LinearWavyProgressIndicator） -->
+    <androidx.compose.ui.platform.ComposeView
         android:id="@+id/download_progress_bar"
-        style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:max="100"
-        android:progress="0" />
+        android:layout_marginTop="4dp" />
 
     <LinearLayout
         android:layout_width="match_parent"

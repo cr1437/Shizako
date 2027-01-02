@@ -8,6 +8,7 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import moe.shizuku.manager.R
+import moe.shizuku.manager.app.BackgroundHelper
 import java.util.function.Consumer
 
 /**
@@ -70,12 +71,16 @@ object GlassWindow {
     /** 给任意窗口套上玻璃窗口效果。 */
     @JvmStatic
     fun applyTo(window: Window, background: Drawable?) {
-        // 自定义背景图明暗与主题相反时，主题里的文字已经翻成亮/暗字：
-        // 此时窗口底不能再是固定的浅/深玻璃色，而是用与主题一致的实色表面，保证弹窗内文字可读。
-        if (moe.shizuku.manager.app.AppActivity.textAdaptationMode(window.context) !=
+        // 1) 自定义背景图明暗与主题相反时，主题里的文字已经翻成亮/暗字：
+        //    窗口底不能再是固定的浅/深玻璃色，必须用与主题一致的实色表面。
+        // 2) 设置了自定义背景图时：半透明弹窗会把后面的壁纸直接透进来（模糊不可用时就是
+        //    一张清晰图片），看起来像弹窗后面莫名冒出一张图。弹窗改用不透明表面，把壁纸
+        //    挡在弹窗外；页面本身的玻璃效果保持不动。
+        val customBackground = BackgroundHelper.isEnabled(window.context)
+        val flipped = moe.shizuku.manager.app.AppActivity.textAdaptationMode(window.context) !=
             moe.shizuku.manager.app.GlassTextAdaptation.MODE_NONE
-        ) {
-            applyFlippedSurface(window)
+        if (flipped || customBackground) {
+            applyOpaqueSurface(window, useCardColor = !flipped)
             return
         }
 
@@ -100,22 +105,34 @@ object GlassWindow {
         applyBlurApi31(window, bg)
     }
 
-    /** 背景明暗与主题相反时的弹窗底：使用主题里已翻转的有效表面色（不透明，配对应文字色）。 */
-    private fun applyFlippedSurface(window: Window) {
+    /**
+     * 不透明弹窗底。
+     *
+     * - 背景明暗与主题相反（[useCardColor] 为 false）：取主题里已翻转的有效表面色
+     *   `colorSurface`，与翻转后的文字颜色成对；
+     * - 自定义背景图（[useCardColor] 为 true）：Miuix 用卡片色（白 / #242424），
+     *   其余取主题 `colorSurface`，保证弹窗不再透出后面的壁纸图片。
+     */
+    private fun applyOpaqueSurface(window: Window, useCardColor: Boolean) {
         val context = window.context
-        val color = com.google.android.material.color.MaterialColors.getColor(
-            context,
-            com.google.android.material.R.attr.colorSurface,
-            android.graphics.Color.rgb(28, 27, 31),
-        )
-        val radius = (if (moe.shizuku.manager.app.ThemeHelper.isUsingMiuix()) 16f else 28f) *
-            context.resources.displayMetrics.density
+        val miuix = moe.shizuku.manager.app.ThemeHelper.isUsingMiuix()
+        val color = if (useCardColor && miuix) {
+            context.getColor(R.color.miuix_card_background)
+        } else {
+            com.google.android.material.color.MaterialColors.getColor(
+                context,
+                com.google.android.material.R.attr.colorSurface,
+                android.graphics.Color.rgb(28, 27, 31),
+            )
+        }
+        val radius = (if (miuix) 16f else 28f) * context.resources.displayMetrics.density
         val bg = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = radius
             setColor(color)
         }
         window.setBackgroundDrawable(bg)
         window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.setDimAmount(DIM_NO_BLUR)
         if (isSupported) {
             window.setBackgroundBlurRadius(0)
