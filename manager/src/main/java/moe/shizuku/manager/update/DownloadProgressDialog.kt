@@ -22,9 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.lifecycle.ViewTreeLifecycleOwner
-import androidx.lifecycle.ViewTreeViewModelStoreOwner
-import androidx.savedstate.ViewTreeSavedStateRegistryOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import moe.shizuku.manager.R
 import moe.shizuku.manager.ui.glass.GlassWindow
@@ -61,9 +61,9 @@ class DownloadProgressDialog private constructor(
         // AlertDialog 的 window 没有 Activity 的 ViewTree owner，直接挂 ComposeView 会因拿不到
         // LifecycleOwner 崩溃；把宿主 Activity 的三个 owner 显式挂到 ComposeView 上。
         context.findComponentActivity()?.let { owner ->
-            ViewTreeLifecycleOwner.set(progressView, owner)
-            ViewTreeViewModelStoreOwner.set(progressView, owner)
-            ViewTreeSavedStateRegistryOwner.set(progressView, owner)
+            progressView.setViewTreeLifecycleOwner(owner)
+            progressView.setViewTreeViewModelStoreOwner(owner)
+            progressView.setViewTreeSavedStateRegistryOwner(owner)
         }
         progressView.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
         progressView.setShizakoContent {

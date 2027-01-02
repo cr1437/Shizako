@@ -77,7 +77,7 @@ public class CustomTabsHelper {
                 try {
                     ClipboardUtils.put(context, url);
 
-                    android.app.AlertDialog dialog = new MaterialAlertDialogBuilder(context)
+                    android.app.Dialog dialog = new MaterialAlertDialogBuilder(context)
                             .setTitle(R.string.dialog_cannot_open_browser_title)
                             .setMessage(HtmlCompat.fromHtml(context.getString(R.string.toast_copied_to_clipboard_with_text, url)))
                             .setPositiveButton(android.R.string.ok, null)
