@@ -642,6 +642,7 @@ class AppsFragment : Fragment() {
                 clearingDeviceOwner = dhizukuClearingOwner,
                 clearingDeviceAdmin = dhizukuClearingAdmin,
                 onRevoke = ::revokeDhizuku,
+                onGrant = ::grantDhizuku,
                 onRefresh = { refreshDhizuku() },
                 onActivate = ::activateDhizuku,
                 onViewCommand = ::showDhizukuCommand,
@@ -725,6 +726,17 @@ class AppsFragment : Fragment() {
             .setNegativeButton(android.R.string.cancel, null)
             .show()
             .also { moe.shizuku.manager.ui.glass.GlassWindow.applyIfGlass(it) }
+    }
+
+    /**
+     * 给一个支持 Dhizuku 但还没授权的应用直接授权（写入本地白名单）。
+     *
+     * 白名单本身不区分激活状态，Provider 在给 binder 前会重新校验 Device Owner 与
+     * 软开关，所以这里不做额外的激活检查 —— 与 Shizako 页的开关语义一致。
+     */
+    private fun grantDhizuku(app: DhizukuApp) {
+        DhizukuSettings.grant(app.uid)
+        refreshDhizuku()
     }
 
     /** 激活设备所有者：和激活页同一个命令、同一套反馈 */

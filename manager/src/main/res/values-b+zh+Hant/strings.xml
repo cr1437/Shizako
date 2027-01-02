@@ -358,12 +358,12 @@
 <string name="dhizuku_refresh">刷新列表</string>
 <string name="toolbox_group_device">設備與激活</string>
 <string name="setup_activate_dhizuku_failed">設備所有者激活失敗</string>
-<string name="dhizuku_manage_empty">還沒有授權任何應用。\n支持 Dhizuku 的應用會在第一次使用時來敲門申請。</string>
+<string name="dhizuku_manage_empty">沒有發現支援 Dhizuku 的應用。\n裝置上基於 Dhizuku API 開發的應用會顯示在這裡。</string>
 <string name="setup_activate_not_running">服務還沒醒來</string>
 <string name="module_access_mode">訪問模式</string>
 <string name="download_app_scene_desc">搞機工具箱：性能調度、溫控、日誌、電源管理。</string>
 <string name="toolbox_summary_dhizuku">設備所有者模式的指令與狀態</string>
-<string name="dhizuku_manage_title">Dhizuku 授權的應用</string>
+<string name="dhizuku_manage_title">支援 Dhizuku 的應用</string>
 <string name="settings_greeting_morning">主人，早上好</string>
 <string name="settings_auto_update_summary">每天自動檢查 GitHub 新版本，發現更新後推送通知</string>
 <string name="settings_auto_update">自動更新</string>
@@ -403,6 +403,9 @@
 <string name="about_bilibili" translatable="false">Bilibili</string>
 <string name="home_info_abi">ABI</string>
 <string name="dhizuku_revoke_action">收回特權</string>
+    <string name="dhizuku_status_granted">已授權</string>
+    <string name="dhizuku_status_not_granted">未授權</string>
+    <string name="dhizuku_grant_action">授權</string>
 <string name="dhizuku_clear_owner_section">裝置擁有者</string>
 <string name="dhizuku_clear_owner_summary">Shizako酱 只是借了「裝置擁有者」身分，把特權分享給上面的應用。不需要 Dhizuku 模式時就從這裡交還 —— 之後 Shizako酱 就是一般應用，可以直接解除安裝。</string>
 <string name="dhizuku_clear_owner_action">取消裝置擁有者</string>

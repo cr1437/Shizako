@@ -1,8 +1,11 @@
 package moe.shizuku.manager.dhizuku
 
+import android.annotation.SuppressLint
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.os.Process
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,15 +49,18 @@ import moe.shizuku.manager.ui.hint.HintPalette
 import moe.shizuku.manager.ui.hint.HintPrimaryButton
 import moe.shizuku.manager.ui.hint.HintSecondaryButton
 import moe.shizuku.manager.ui.hint.HintSectionTitle
+import moe.shizuku.manager.ui.hint.ensureReadable
 import moe.shizuku.manager.ui.hint.itemEntrance
 import moe.shizuku.manager.utils.AppIconCache
 
-/** 一个已授权的 Dhizuku 应用。 */
+/** 一个（候选）Dhizuku 客户端应用。[granted] 表示当前是否在本地授权白名单里。 */
 data class DhizukuApp(
     val uid: Int,
     val packageName: String,
     val label: String,
     val info: ApplicationInfo?,
+    /** 当前是否已授权：true = 在白名单里，false = 支持但还没授权 */
+    val granted: Boolean = true,
 )
 
 /**
@@ -75,6 +81,8 @@ fun DhizukuAppsScreen(
     clearingDeviceOwner: Boolean,
     clearingDeviceAdmin: Boolean,
     onRevoke: (DhizukuApp) -> Unit,
+    /** 给一个支持 Dhizuku 但还没授权的应用主动授权（不必等它自己发起弹窗） */
+    onGrant: (DhizukuApp) -> Unit = {},
     onRefresh: () -> Unit,
     onActivate: () -> Unit,
     onViewCommand: () -> Unit,
@@ -305,14 +313,24 @@ fun DhizukuAppsScreen(
                                     color = palette.variant,
                                 )
                             }
+                            // 状态徽章：已授权 / 未授权一眼可辨（未授权的行不会有「撤销」按钮）
+                            DhizukuGrantBadge(palette = palette, granted = app.granted)
                         }
-                        // 多选态下收起「撤销」按钮：这一下点哪儿都只改选择，避免误触
+                        // 多选态下收起「授权 / 撤销」按钮：这一下点哪儿都只改选择，避免误触
                         if (!selectionMode) {
-                            HintSecondaryButton(
-                                palette = palette,
-                                text = stringResource(R.string.dhizuku_revoke_action),
-                                onClick = { onRevoke(app) },
-                            )
+                            if (app.granted) {
+                                HintSecondaryButton(
+                                    palette = palette,
+                                    text = stringResource(R.string.dhizuku_revoke_action),
+                                    onClick = { onRevoke(app) },
+                                )
+                            } else {
+                                HintPrimaryButton(
+                                    palette = palette,
+                                    text = stringResource(R.string.dhizuku_grant_action),
+                                    onClick = { onGrant(app) },
+                                )
+                            }
                         }
                     }
                 }
@@ -334,6 +352,39 @@ fun DhizukuAppsScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * 授权状态徽章：已授权用强调色胶囊，未授权用描边胶囊。
+ * 和 Shizako 页的开关一样承担「一眼看出能不能用」的职责。
+ */
+@Composable
+private fun DhizukuGrantBadge(palette: HintPalette, granted: Boolean) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(
+                if (granted) {
+                    palette.accent.copy(alpha = 0.18f)
+                } else {
+                    palette.glassEdge.copy(alpha = 0.5f)
+                }
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+    ) {
+        Text(
+            text = stringResource(
+                if (granted) R.string.dhizuku_status_granted
+                else R.string.dhizuku_status_not_granted
+            ),
+            style = MaterialTheme.typography.labelSmall,
+            color = if (granted) {
+                ensureReadable(palette.accent, palette.cardSurface)
+            } else {
+                palette.variant
+            },
+        )
     }
 }
 
@@ -369,18 +420,92 @@ private fun DhizukuIcon(app: DhizukuApp) {
     }
 }
 
-/** 读一遍本地授权白名单（uid → 包名 / 名称 / 图标信息）。纯查询，不修改任何状态。 */
+/**
+ * 某个权限前缀（`<owner包名>.permission.API` 的 owner 包名）是否指向一个真实存在的
+ * Dhizuku 服务端：官方 Dhizuku、Shizako 自己，或任何解析得出 `*.dhizuku_server.provider`
+ * 的包（Dhizuku-API 客户端库就是按这个规则拼 authority 的）。
+ *
+ * 只看「`.permission.API` 结尾」会把无关应用自定义的权限误认进来，所以必须再核对
+ * 前缀确实是一个 Dhizuku 服务端 —— 与 Shizako 页「声明了 Shizuku API 权限」同一思路，
+ * 只是 Dhizuku 客户端的标记来自 dhizuku-api 库合并进 manifest 的
+ * `<uses-permission>${dhizuku}.permission.API />`。
+ */
+private fun isDhizukuServerPackage(prefix: String, packageManager: PackageManager): Boolean {
+    if (prefix == moe.shizuku.manager.BuildConfig.APPLICATION_ID) return true
+    if (prefix == DhizukuTransferPolicy.OFFICIAL_PACKAGE) return true
+    // 兼容实现（含 Shizako）的 provider authority：`<owner包名>.dhizuku_server.provider`
+    return runCatching {
+        packageManager.resolveContentProvider("$prefix.dhizuku_server.provider", 0) != null
+    }.getOrDefault(false)
+}
+
+/**
+ * 列出设备上**所有支持 Dhizuku 的应用**及各自授权状态（纯查询，不修改任何状态）。
+ *
+ * 与 Shizako 页「列出所有声明了 Shizuku API 权限的应用」对齐：
+ * - 识别依据：manifest 里声明了 `<某包名>.permission.API`，且「某包名」核对为
+ *   一个真实存在的 Dhizuku 服务端（见 [isDhizukuServerPackage]）；
+ * - 白名单里存在、但静态没识别出来的 uid 也补进去（老式客户端 / 自行集成），
+ *   它们必然是已授权状态；
+ * - 未授权的应用同样显示，让主人在这里主动授权，而不必等应用自己发起弹窗。
+ *
+ * 排序：已授权在前，再按名称。列表里已卸载的授权 uid 由
+ * [pruneUninstalledDhizukuGrants] 在刷新前清掉。
+ */
+@SuppressLint("PackageManagerGetInstalledPackages")
 fun loadDhizukuApps(packageManager: PackageManager): List<DhizukuApp> {
+    val grantedUids = DhizukuSettings.grantedUids().toHashSet()
     val out = ArrayList<DhizukuApp>()
+    val seen = HashSet<Int>()
+
+    val installed = runCatching {
+        packageManager.getInstalledPackages(PackageManager.GET_PERMISSIONS)
+    }.getOrNull().orEmpty()
+    for (pi in installed) {
+        val info = pi.applicationInfo ?: continue
+        if (info.uid < Process.FIRST_APPLICATION_UID) continue // 系统进程没有客户端身份
+        val pkg = pi.packageName ?: continue
+        if (pkg == moe.shizuku.manager.BuildConfig.APPLICATION_ID) continue
+        if (seen.contains(info.uid)) continue // 共享 uid 的包只列一次
+        val perms = pi.requestedPermissions ?: continue
+        val supported = perms.any { perm ->
+            if (!perm.endsWith(".permission.API")) return@any false
+            val prefix = perm.removeSuffix(".permission.API")
+            prefix.contains('.') && isDhizukuServerPackage(prefix, packageManager)
+        }
+        if (!supported) continue
+        seen.add(info.uid)
+        val label = runCatching {
+            packageManager.getApplicationLabel(info).toString()
+        }.getOrDefault(pkg)
+        out.add(
+            DhizukuApp(
+                uid = info.uid,
+                packageName = pkg,
+                label = label,
+                info = info,
+                granted = info.uid in grantedUids,
+            )
+        )
+    }
+
+    // 白名单兜底：静态识别不到但确实已授权的 uid 也要出现（撤销入口不能丢）
     for (uid in DhizukuSettings.grantedUids()) {
-        val packageName = packageManager.getPackagesForUid(uid)?.firstOrNull() ?: continue
-        val info = runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
+        if (seen.contains(uid)) continue
+        val pkg = runCatching { packageManager.getPackagesForUid(uid)?.firstOrNull() }
+            .getOrNull() ?: continue
+        val info = runCatching { packageManager.getApplicationInfo(pkg, 0) }.getOrNull()
         val label = info?.let {
             runCatching { packageManager.getApplicationLabel(it).toString() }.getOrNull()
-        } ?: packageName
-        out.add(DhizukuApp(uid, packageName, label, info))
+        } ?: pkg
+        out.add(DhizukuApp(uid, pkg, label, info, granted = true))
     }
-    return out
+
+    return out.sortedWith(
+        compareByDescending<DhizukuApp> { it.granted }
+            .thenBy { it.label.lowercase() }
+            .thenBy { it.packageName }
+    )
 }
 
 /**
