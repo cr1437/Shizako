@@ -491,27 +491,115 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
         int userIdToUse = isWorkProfileUser ? 0 : userId;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             // Android 14+ 收紧了后台启动 Activity（BAL）：服务进程直接 startActivity 会被系统
-            // 静默丢掉 —— 用户在终端里敲 rish 只会看到 “Request timeout”，连授权弹窗都不会出现。
-            // 用 PendingIntent + BACKGROUND_ACTIVITY_START_ALLOWED 发送，等同于用户自己点的行为。
+            // 静默丢掉 —— 用户在终端里敲 rish / MT 管理器首次请求权限时只会看到 “Request timeout”，
+            // 连授权弹窗都不会出现。用 PendingIntent + BACKGROUND_ACTIVITY_START_ALLOWED 发送，
+            // 等同于用户自己点的行为。
+            // 注意：server 跑在 app_process 里，默认没有 ActivityThread（currentActivityThread()
+            // 为 null），旧代码直接调 .getSystemContext() 每次必 NPE 并静默回退到被 BAL 拦的
+            // startActivity —— 这条安全路径从未生效。system context 由
+            // [obtainSystemContextForPendingIntent] 懒初始化。
             try {
-                Context systemContext = ActivityThread.currentActivityThread().getSystemContext();
-                PendingIntent pendingIntent = PendingIntent.getActivity(
-                        systemContext,
-                        requestCode,
-                        intent,
-                        PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                if (pendingIntent != null) {
-                    ActivityOptions options = ActivityOptions.makeBasic();
-                    options.setPendingIntentBackgroundActivityStartMode(
-                            ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
-                    pendingIntent.send(null, 0, null, null, null, null, options.toBundle());
-                    return;
+                Context systemContext = obtainSystemContextForPendingIntent();
+                if (systemContext != null) {
+                    PendingIntent pendingIntent = PendingIntent.getActivity(
+                            systemContext,
+                            requestCode,
+                            intent,
+                            PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    if (pendingIntent != null) {
+                        ActivityOptions options = ActivityOptions.makeBasic();
+                        options.setPendingIntentBackgroundActivityStartMode(
+                                ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED);
+                        pendingIntent.send(null, 0, null, null, null, null, options.toBundle());
+                        return;
+                    }
                 }
             } catch (Throwable e) {
                 LOGGER.w(e, "showPermissionConfirmation: pending intent path failed, fallback to startActivity");
             }
         }
         ActivityManagerApis.startActivityNoThrow(intent, null, userIdToUse);
+    }
+
+    /**
+     * 给授权弹窗的 PendingIntent 用的 system Context（仅 API 34+ 需要）。
+     *
+     * server 是 app_process 守护进程，默认没有 ActivityThread：直接取
+     * `ActivityThread.currentActivityThread().getSystemContext()` 必 NPE（旧实现就是这样
+     * 每次都落回 fallback）。这里与 user service starter（见 `UserService.create`）同样
+     * 做法：调用一次 `ActivityThread.systemMain()` 建立它。
+     *
+     * ActivityThread 的构造会创建 Handler（`Handler.<init>` 要求当前线程已有 Looper），
+     * 而这里通常在 binder 线程被调用 —— 直接调会抛
+     * “Can't create handler inside thread ... that has not called Looper.prepare()”。
+     * 所以放到一条专用的、带 Looper 守护线程里初始化；拿到 system context 后该线程继续
+     * `Looper.loop()` 处理 Handler 消息。结果（成功 / 永久失败）缓存，失败时返回 null，
+     * 调用方沿用旧的 startActivity 路径。
+     */
+    private static volatile Context sPendingIntentSystemContext;
+    private static volatile boolean sSystemContextUnavailable;
+
+    private static Context obtainSystemContextForPendingIntent() {
+        Context cached = sPendingIntentSystemContext;
+        if (cached != null) return cached;
+        if (sSystemContextUnavailable) return null;
+        synchronized (ShizukuService.class) {
+            cached = sPendingIntentSystemContext;
+            if (cached != null) return cached;
+            if (sSystemContextUnavailable) return null;
+
+            final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+            final Context[] result = new Context[1];
+            final Throwable[] error = new Throwable[1];
+            try {
+                Thread thread = new Thread(() -> {
+                    try {
+                        Looper.prepare();
+                        ActivityThread activityThread = ActivityThread.currentActivityThread();
+                        if (activityThread == null) {
+                            activityThread = ActivityThread.systemMain();
+                        }
+                        Context systemContext = activityThread.getSystemContext();
+                        // PendingIntent.getActivity 会以 context 的包名去 getIntentSender：
+                        // system context 的包名是 "android"（uid 1000），shell（uid 2000）创建
+                        // 会被拒（"is not allowed to send as package android"）。换成 server 自己
+                        // uid 所属的包（shell 身份即 com.android.shell）；root 仍用 system context。
+                        Context result0 = systemContext;
+                        try {
+                            int myUid = android.os.Process.myUid();
+                            if (myUid != 0 && systemContext != null) {
+                                java.util.List<String> pkgs = PackageManagerApis.getPackagesForUidNoThrow(myUid);
+                                if (pkgs != null && !pkgs.isEmpty() && pkgs.get(0) != null) {
+                                    result0 = systemContext.createPackageContext(
+                                            pkgs.get(0), Context.CONTEXT_IGNORE_SECURITY);
+                                }
+                            }
+                        } catch (Throwable ignored) {
+                        }
+                        result[0] = result0;
+                        latch.countDown();
+                        Looper.loop();
+                    } catch (Throwable e) {
+                        error[0] = e;
+                        latch.countDown();
+                    }
+                }, "shizako-permission-dialog");
+                thread.setDaemon(true);
+                thread.start();
+                if (latch.await(3, java.util.concurrent.TimeUnit.SECONDS)
+                        && result[0] != null && error[0] == null) {
+                    sPendingIntentSystemContext = result[0];
+                    LOGGER.i("obtainSystemContextForPendingIntent: system context ready");
+                    return result[0];
+                }
+            } catch (Throwable e) {
+                error[0] = e;
+            }
+            sSystemContextUnavailable = true;
+            LOGGER.w(error[0] != null ? error[0] : new IllegalStateException("system context unavailable"),
+                    "obtainSystemContextForPendingIntent failed; PendingIntent path disabled");
+            return null;
+        }
     }
 
     @Override
@@ -652,6 +740,15 @@ public class ShizukuService extends Service<ShizukuUserServiceManager, ShizukuCl
             for (ClientRecord record : records) {
                 if (allowed) {
                     record.allowed = true;
+                    // 授权后把正在运行的客户端进程也重启一下（与撤销分支对称）。
+                    // 理由：部分客户端（如 MT 管理器）在启动时把「请求 Shell 权限失败」
+                    // 的状态缓存在进程里，之后在管理器应用列表里补授权，它们不重启就一直
+                    // 用着旧的失败壳并提示「请求 Shell 权限超时…请关闭授权再重新启动」。
+                    // 管理器这边直接把进程停掉，用户再回到该应用时一定以新进程重新建立
+                    // binder 并读到新授权，不用手动强停。
+                    // 弹窗内授权（dispatchPermissionConfirmationResult）不走这里：那条路径
+                    // 客户端正在等待权限结果，收到后自己继续，不能把等待者杀掉。
+                    ActivityManagerApis.forceStopPackageNoThrow(record.packageName, UserHandleCompat.getUserId(record.uid));
                 } else {
                     record.allowed = false;
                     ActivityManagerApis.forceStopPackageNoThrow(record.packageName, UserHandleCompat.getUserId(record.uid));
